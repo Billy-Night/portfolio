@@ -143,12 +143,13 @@ document.addEventListener('keydown', (e) => {
   }
 })
 
-window.addEventListener('scroll', () => {
-  if (window.scrollY > navHeight) {
-    header.classList.add('small-nav')
-    bar.classList.add('nav--rounded')
-  } else {
-    header.classList.remove('small-nav')
-    bar.classList.remove('nav--rounded')
-  }
-})
+// After scrolling past its own height, the header becomes a smaller floating
+// bar (the styles are in Header.astro). It is checked once straight away too,
+// for a page that opens already scrolled, such as a reload or a link to a section.
+const updateFloating = () => {
+  const floating = window.scrollY > navHeight
+  header.classList.toggle('small-nav', floating)
+  bar.classList.toggle('nav--rounded', floating)
+}
+window.addEventListener('scroll', updateFloating, { passive: true })
+updateFloating()

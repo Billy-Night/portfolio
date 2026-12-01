@@ -214,7 +214,9 @@ const linkedIn =
   .nav__glass-back {
     background: var(--glass-bg-dark);
     transition:
-      var(--transition-lift),
+      transform 180ms ease,
+      box-shadow 0.3s ease,
+      border-radius 0.3s ease,
       background-color 0.3s ease,
       border-color 0.3s ease;
     border: var(--glass-border-faint);
@@ -228,19 +230,27 @@ const linkedIn =
   .header:has(.menu--open) .nav__glass-back {
     background-color: transparent;
     border-color: transparent;
+    box-shadow: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 
+  /* max-width, margin and padding are set here, at their "no effect" values, so that
+     .small-nav below has something to animate from */
   .header {
     height: auto;
     position: sticky;
     top: 0;
     z-index: 5;
     width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding-left: 0;
+    padding-right: 0;
     transition:
       top 0.3s ease-in-out,
-      width 0.3s ease-in-out;
+      max-width 0.3s ease-in-out,
+      padding 0.3s ease-in-out;
   }
 
   /* position and z-index keep the bar above the open menu, so the logo and the close button stay in view */
@@ -265,16 +275,19 @@ const linkedIn =
     width: 40px;
   }
 
+  /* After scrolling, src/scripts/header.js adds these two classes: the header becomes
+     a narrower bar floating just below the top of the screen (.small-nav), with
+     rounded corners and a shadow (.nav--rounded, on the bar inside it) */
   .small-nav {
     max-width: 1280px;
     top: 10px;
-    margin: 0 auto;
     padding-left: var(--page-gutter);
     padding-right: var(--page-gutter);
   }
 
   .nav--rounded {
     border-radius: 10px;
+    box-shadow: var(--shadow-soft);
   }
 
   .nav__actions {
