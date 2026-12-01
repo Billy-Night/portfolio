@@ -1,4 +1,4 @@
-// Header: the full-screen menu and its button, the language switch, and the smaller header after scrolling.
+// Header: the full-screen menu and its button, the logo's morph, the language switch, and the smaller header after scrolling.
 // Used by src/components/Header.astro.
 
 import { gsap } from 'gsap'
@@ -28,6 +28,28 @@ const iconMorph = gsap.timeline({
 iconLines.forEach((line, i) => iconMorph.to(line, { morphSVG: CROSS[i] }, 0))
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+// The logo: while the pointer or the keyboard is on it, the bird morphs into
+// the N, and back when it leaves. The N is the shape in src/assets/art/N.512.svg,
+// scaled from its 512px canvas to 520px and centred on the logo's 650px canvas
+// (so if that file changes, this path must be worked out again). One stray
+// point from the file's top edge is left out. The bird's eye is a separate
+// small shape, which just fades out.
+const LOGO_N =
+  'M585 585H402.12L158.07 165.35H138.54C138.54 165.35 200.37 278.33 200.37 381.49V585H65V65.7H246.58L491.93 484.65H511.46C511.46 484.65 449.63 378.68 449.63 269.21V65.7H585Z'
+const logoLink = header.querySelector('.nav__link')
+const [birdBody, birdEye] = logoLink.querySelectorAll('.nav__logo path')
+const logoMorph = gsap
+  .timeline({ paused: true, defaults: { ease: 'power2.inOut' } })
+  .to(birdBody, { morphSVG: LOGO_N, duration: 0.5 }, 0)
+  .to(birdEye, { opacity: 0, duration: 0.15 }, 0)
+
+const showN = () => !reducedMotion.matches && logoMorph.play()
+const showBird = () => logoMorph.reverse()
+logoLink.addEventListener('mouseenter', showN)
+logoLink.addEventListener('mouseleave', showBird)
+logoLink.addEventListener('focus', () => logoLink.matches(':focus-visible') && showN())
+logoLink.addEventListener('blur', showBird)
 
 // Hovering the button empties each line and fills it again. The top line
 // travels forwards (left to right) and the bottom one backwards, and the bottom

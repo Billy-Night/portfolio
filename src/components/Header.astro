@@ -2,6 +2,8 @@
 import { GITHUB, LINKEDIN } from './icons'
 import HamburgerIcon from '../assets/art/hamburger-menu.svg'
 import GlobeIcon from '../assets/art/globe.svg'
+// The same file the structured data points to, drawn inline so its shape can be animated
+import BirdLogo from '../../public/assets/nightingale_logo_gold.svg'
 import {
   pathsOf,
   routes,
@@ -79,11 +81,8 @@ const linkedIn =
   <!-- The bar: the logo and the menu button. It stays above the open menu. -->
   <div class="nav__list-full nav__glass-back">
     <a class="nav__link" href={r('home')} aria-label={labels.homeLabel}>
-      <img
-        class="nav__logo"
-        src="/assets/nightingale_logo_gold.svg"
-        alt={labels.logoAlt}
-      />
+      <!-- src/scripts/header.js morphs the bird into the favicon's N while the pointer is on it -->
+      <BirdLogo class="nav__logo" role="img" aria-label={labels.logoAlt} />
     </a>
     <div class="nav__actions">
       <!-- The language switch. A <details> element opens and closes without any script;
@@ -347,7 +346,7 @@ const linkedIn =
 
   /* The language of the current page */
   .lang__option[aria-current] {
-    color: var(--gold);
+    color: var(--bright-gold);
   }
 
   .menu-btn--hamburger {
@@ -419,7 +418,7 @@ const linkedIn =
   /* The size follows the screen's width and its height, so the five links fit on a laptop */
   .menu__link {
     display: inline-block;
-    color: var(--gold);
+    color: var(--bright-gold);
     text-decoration: none;
     font-size: clamp(2.5rem, min(7vw, 9vh), 5rem);
     line-height: var(--leading-title);
@@ -469,7 +468,7 @@ const linkedIn =
 
   .menu__social {
     display: block;
-    color: var(--gold);
+    color: var(--bright-gold);
   }
 
   .menu__social:hover {
