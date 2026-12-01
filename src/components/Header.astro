@@ -89,7 +89,11 @@ const linkedIn =
            src/scripts/header.js only adds closing it with Escape or a click elsewhere. -->
       <details class="lang">
         <summary class="lang__button" aria-label={labels.langLabel}>
-          <GlobeIcon class="lang__globe" role="presentation" aria-hidden="true" />
+          <GlobeIcon
+            class="lang__globe"
+            role="presentation"
+            aria-hidden="true"
+          />
           <svg
             class="lang__chevron"
             xmlns="http://www.w3.org/2000/svg"
@@ -159,7 +163,7 @@ const linkedIn =
         <p class="menu__section-title">{labels.basedTitle}</p>
         <p class="menu__section-text">Capbreton, Landes, France</p>
       </div>
-      <div class="menu__section menu__section--right">
+      <div class="menu__section">
         <p class="menu__section-title">{labels.reachTitle}</p>
         <ul class="menu__socials">
           <li>
@@ -239,6 +243,9 @@ const linkedIn =
   /* max-width, margin and padding are set here, at their "no effect" values, so that
      .small-nav below has something to animate from */
   .header {
+    /* How far the menu's bottom sections sit from the sides of the screen. Phones use a
+       smaller value, and line the logo and the menu button up with it (see the end). */
+    --menu-edge: var(--page-gutter);
     height: auto;
     position: sticky;
     top: 0;
@@ -440,7 +447,7 @@ const linkedIn =
     z-index: 0;
     display: flex;
     flex-direction: column;
-    padding: 6rem var(--page-gutter) 1.5rem;
+    padding: 6rem var(--menu-edge) 1.5rem;
     overflow-y: auto;
     background: var(--page-background);
     font-family: var(--mono);
@@ -494,10 +501,6 @@ const linkedIn =
     margin-top: 2rem;
   }
 
-  .menu__section--right {
-    text-align: right;
-  }
-
   .menu__section-title {
     margin: 0 0 0.5rem;
     color: var(--txt-body);
@@ -517,7 +520,6 @@ const linkedIn =
     padding: 0;
     margin: 0;
     display: flex;
-    justify-content: flex-end;
     gap: 1rem;
   }
 
@@ -534,6 +536,33 @@ const linkedIn =
     display: block;
     width: 24px;
     height: 24px;
+  }
+
+  /* Phones */
+  @media (max-width: 600px) {
+    .header {
+      --menu-edge: 0.75rem;
+    }
+
+    /* The logo and the menu button sit the same distance from the screen's edges as the
+       menu's two bottom sections. The 1px is the bar's border. */
+    .nav__list-full {
+      padding-left: calc(var(--menu-edge) - 2px);
+      padding-right: calc(var(--menu-edge) - 2px);
+    }
+
+    /* The floating bar is itself one page gutter in from the edges, which puts its logo
+       and button further in. A menu opened from it moves its bottom sections in to
+       match, so that the logo and button need not move. */
+    .small-nav .menu {
+      padding-left: calc(var(--page-gutter) + var(--menu-edge));
+      padding-right: calc(var(--page-gutter) + var(--menu-edge));
+    }
+
+    /* A smaller address, so it sits comfortably beside "Reach out" */
+    .menu__section-text {
+      font-size: 0.8125rem;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

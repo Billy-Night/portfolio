@@ -20,7 +20,9 @@ const pageContent = document.querySelectorAll('main, footer')
 // into the two strokes of a cross, drawn on the same 220px canvas. Playing the
 // timeline makes the cross; reversing it brings the lines back.
 const iconLines = menuBtn.querySelectorAll('path')
-const CROSS = ['M40 40L180 180', 'M40 180L180 40']
+// The cross is drawn against the right edge of the canvas, where the lines end,
+// so the button's icon keeps the same right-hand edge in both shapes.
+const CROSS = ['M80 40L220 180', 'M80 180L220 40']
 const iconMorph = gsap.timeline({
   paused: true,
   defaults: { duration: 0.35, ease: 'power2.inOut' },
