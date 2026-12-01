@@ -1,85 +1,118 @@
-// Header: fade the other links on hover, the mobile menu button, and the smaller header after scrolling.
+// Header: the full-screen menu and its button, and the smaller header after scrolling.
 // Used by src/components/Header.astro.
+
+import { gsap } from 'gsap'
+import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin'
+
+gsap.registerPlugin(MorphSVGPlugin)
 
 const header = document.querySelector('.header')
 const navHeight = header.getBoundingClientRect().height
-const nav = document.querySelector('.nav__list-full')
-const navHamBtn = document.querySelector('.menu-btn--hamburger')
-const navHamImg = navHamBtn.querySelector('img')
-const navLinksMini = document.querySelectorAll('.nav__link--mini')
-const navList = document.querySelector('.nav__list')
+const bar = header.querySelector('.nav__list-full')
+const menuBtn = header.querySelector('.menu-btn--hamburger')
+const menu = header.querySelector('.menu')
+// Everything the open menu covers
+const pageContent = document.querySelectorAll('main, footer')
 
-const handlerHover = function (e) {
-  if (e.target.classList.contains('nav__link')) {
-    const link = e.target
-    //console.log(link);
-    const siblings = link
-      .closest('.nav__list-full')
-      .querySelectorAll('.nav__link')
-    // const logo = link.closest('.nav').querySelector('img')
-    // console.log(logo)
+// The button's icon: the two lines of src/assets/art/hamburger-menu.svg morph
+// into the two strokes of a cross, drawn on the same 220px canvas. Playing the
+// timeline makes the cross; reversing it brings the lines back.
+const iconLines = menuBtn.querySelectorAll('path')
+const CROSS = ['M40 40L180 180', 'M40 180L180 40']
+const iconMorph = gsap.timeline({
+  paused: true,
+  defaults: { duration: 0.35, ease: 'power2.inOut' },
+})
+iconLines.forEach((line, i) => iconMorph.to(line, { morphSVG: CROSS[i] }, 0))
 
-    siblings.forEach((el) => {
-      if (el !== link) el.style.opacity = this
-    })
-    // logo.style.opacity = this
-  }
-}
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
-if (nav) {
-  nav.addEventListener('mouseover', handlerHover.bind(0.5))
-  nav.addEventListener('mouseout', handlerHover.bind(1))
-}
+// Hovering the button empties each line and fills it again. The top line
+// travels forwards (left to right) and the bottom one backwards, and the bottom
+// one starts later and takes longer, so the two never move together.
+// pathLength makes each line 1 unit long whatever its shape, so a dash of 1
+// with a gap of 1 is the whole line, and the dash offset slides it out of view:
+// towards -1 it leaves by the end of the line, towards 1 by the start.
+// These are set as SVG attributes, not styles: GSAP rounds a style in px to a
+// whole number, which would make the lines jump instead of slide.
+const [topLine, bottomLine] = iconLines
+const dashOffset = (value) => ({ attr: { 'stroke-dashoffset': value } })
+iconLines.forEach((line) => {
+  line.setAttribute('pathLength', '1')
+  line.setAttribute('stroke-dasharray', '1 1')
+  line.setAttribute('stroke-dashoffset', '0')
+})
+
+const iconHover = gsap
+  .timeline({ paused: true })
+  .to(topLine, { ...dashOffset(-1), duration: 0.3, ease: 'power2.in' }, 0)
+  .fromTo(
+    topLine,
+    dashOffset(1),
+    { ...dashOffset(0), duration: 0.45, ease: 'power2.out', immediateRender: false },
+    0.3,
+  )
+  .to(bottomLine, { ...dashOffset(1), duration: 0.45, ease: 'power2.in' }, 0.1)
+  .fromTo(
+    bottomLine,
+    dashOffset(-1),
+    { ...dashOffset(0), duration: 0.6, ease: 'power2.out', immediateRender: false },
+    0.55,
+  )
+
+// One full run per hover: moving off and on again mid-run does not restart it
+menuBtn.addEventListener('mouseenter', () => {
+  if (!reducedMotion.matches && !iconHover.isActive()) iconHover.restart()
+})
 
 let menuOpen = false
 
-// The button tells screen readers whether the menu is open, and its label says
-// what pressing it will do. Both labels come from Header.astro.
-const setMenuState = (open) => {
+const setMenuOpen = (open) => {
   menuOpen = open
-  navHamBtn.setAttribute('aria-expanded', String(open))
-  navHamBtn.setAttribute(
+  // Header.astro's styles show the menu with this class
+  menu.classList.toggle('menu--open', open)
+
+  // The button tells screen readers whether the menu is open, and its label says
+  // what pressing it will do. Both labels come from Header.astro.
+  menuBtn.setAttribute('aria-expanded', String(open))
+  menuBtn.setAttribute(
     'aria-label',
-    open ? navHamBtn.dataset.labelClose : navHamBtn.dataset.labelOpen,
+    open ? menuBtn.dataset.labelClose : menuBtn.dataset.labelOpen,
   )
+
+  // With reduced motion the icon changes at once, without the morph
+  if (reducedMotion.matches) iconMorph.pause(open ? iconMorph.duration() : 0)
+  else if (open) iconMorph.play()
+  else iconMorph.reverse()
+
+  // While the menu is open the page behind it does not scroll, and the
+  // keyboard and screen readers cannot reach it.
+  document.documentElement.style.overflow = open ? 'hidden' : ''
+  pageContent.forEach((el) => (el.inert = open))
 }
 
-const openMenu = () => {
-  navLinksMini.forEach((e) => e.classList.add('nav__links-mob'))
-  navHamImg.src = '/assets/icons/close.svg'
-  navList.classList.add('nav__dropdown')
-  setMenuState(true)
-}
+menuBtn.addEventListener('click', () => setMenuOpen(!menuOpen))
 
-const closeMenu = () => {
-  navLinksMini.forEach((e) => e.classList.remove('nav__links-mob'))
-  navList.classList.remove('nav__dropdown')
-  navHamImg.src = '/assets/icons/ham_menu.svg'
-  setMenuState(false)
-}
+// A link to a section of the current page does not load a new page, so the
+// menu has to close itself.
+menu.addEventListener('click', (e) => {
+  if (e.target.closest('a')) setMenuOpen(false)
+})
 
-if (navHamBtn) {
-  navHamBtn.addEventListener('click', () => (menuOpen ? closeMenu() : openMenu()))
-
-  // Escape closes the menu and puts the keyboard focus back on the button
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && menuOpen) {
-      closeMenu()
-      navHamBtn.focus()
-    }
-  })
-}
-
-// Close the menu whenever the window crosses the mobile breakpoint, in either
-// direction, so the desktop links never keep the mobile menu's classes.
-window.matchMedia('(max-width: 800px)').addEventListener('change', closeMenu)
+// Escape closes the menu and puts the keyboard focus back on the button
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && menuOpen) {
+    setMenuOpen(false)
+    menuBtn.focus()
+  }
+})
 
 window.addEventListener('scroll', () => {
   if (window.scrollY > navHeight) {
     header.classList.add('small-nav')
-    nav.classList.add('nav--rounded')
+    bar.classList.add('nav--rounded')
   } else {
     header.classList.remove('small-nav')
-    nav.classList.remove('nav--rounded')
+    bar.classList.remove('nav--rounded')
   }
 })

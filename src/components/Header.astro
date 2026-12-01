@@ -1,6 +1,14 @@
 ---
 import { GITHUB, LINKEDIN } from './icons'
-import { otherLang, pathsOf, routes, type Lang, type PageRoute, type RouteKey } from '../i18n/routes'
+import HamburgerIcon from '../assets/art/hamburger-menu.svg'
+import {
+  otherLang,
+  pathsOf,
+  routes,
+  type Lang,
+  type PageRoute,
+  type RouteKey,
+} from '../i18n/routes'
 
 interface Props {
   lang: Lang
@@ -8,26 +16,46 @@ interface Props {
   route: PageRoute
 }
 
-const {
-  lang,
-  route,
-} = Astro.props
+const { lang, route } = Astro.props
 
 const alt = otherLang(lang)
 const r = (key: RouteKey) => routes[key][lang]
 
 const labels = {
   en: {
-    projects: 'Projects', about: 'About', contact: 'Contact', services: 'Services', landes: 'Landes',
-    logoAlt: 'Billy Nightingale logo', menuIconAlt: 'Menu icon',
-    homeLabel: 'Home', menuLabel: 'Open menu', menuCloseLabel: 'Close menu',
+    projects: 'Projects',
+    about: 'About',
+    contact: 'Contact',
+    services: 'Services',
+    landes: 'Landes',
+    logoAlt: 'Billy Nightingale logo',
+    homeLabel: 'Home',
+    menuLabel: 'Open menu',
+    navLabel: 'Main menu',
+    menuCloseLabel: 'Close menu',
   },
   fr: {
-    projects: 'Projets', about: 'À propos', contact: 'Contact', services: 'Services', landes: 'Landes',
-    logoAlt: 'Logo Billy Nightingale', menuIconAlt: 'Icône du menu',
-    homeLabel: 'Accueil', menuLabel: 'Ouvrir le menu', menuCloseLabel: 'Fermer le menu',
+    projects: 'Projets',
+    about: 'À propos',
+    contact: 'Contact',
+    services: 'Services',
+    landes: 'Landes',
+    logoAlt: 'Logo Billy Nightingale',
+    homeLabel: 'Accueil',
+    menuLabel: 'Ouvrir le menu',
+    navLabel: 'Menu principal',
+    menuCloseLabel: 'Fermer le menu',
   },
 }[lang]
+
+// The page links of the menu, in order
+const links = [
+  { href: `${r('home')}#projects`, text: labels.projects },
+  { href: r('about'), text: labels.about },
+  { href: r('contact'), text: labels.contact },
+  { href: r('services'), text: labels.services },
+  { href: r('landes'), text: labels.landes },
+]
 
 const linkedIn =
   lang === 'fr'
@@ -36,55 +64,89 @@ const linkedIn =
 ---
 
 <header class="header">
-  <nav class="nav__list-full nav__glass-back">
+  <!-- The bar: the logo and the menu button. It stays above the open menu. -->
+  <div class="nav__list-full nav__glass-back">
     <a class="nav__link" href={r('home')} aria-label={labels.homeLabel}>
-      <img class="nav__logo" src="/assets/nightingale_logo_gold.svg" alt={labels.logoAlt} />
+      <img
+        class="nav__logo"
+        src="/assets/nightingale_logo_gold.svg"
+        alt={labels.logoAlt}
+      />
     </a>
-    <ul class="nav__list" id="nav-list">
-      <li><a class="nav__link nav__link--mini" href={pathsOf(route)[alt]}>{alt.toUpperCase()}</a></li>
-      <li><a class="nav__link nav__link--mini" href={`${r('home')}#projects`}>{labels.projects}</a></li>
-      <li><a class="nav__link nav__link--mini" href={r('about')}>{labels.about}</a></li>
-      <li><a class="nav__link nav__link--mini" href={r('contact')}>{labels.contact}</a></li>
-      <li><a class="nav__link nav__link--mini" href={r('services')}>{labels.services}</a></li>
-      <li><a class="nav__link nav__link--mini" href={r('landes')}>{labels.landes}</a></li>
-      <li class="mob__hide">
-        <a class="nav__link" href={linkedIn} target="_blank" rel="noopener" aria-label="LinkedIn">
-          <svg
-            class="social__icons"
-            fill="currentColor"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 448 512"
-            width="30"
-            height="30"
-          >
-            <path d={LINKEDIN}></path>
-          </svg>
-        </a>
-      </li>
-      <li class="mob__hide">
-        <a class="nav__link" href="https://github.com/Billy-Night" target="_blank" rel="noopener" aria-label="GitHub">
-          <svg
-            class="social__icons"
-            fill="currentColor"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 448 512"
-          >
-            <path d={GITHUB}></path>
-          </svg>
-        </a>
-      </li>
-    </ul>
     <button
       class="menu-btn--hamburger"
       type="button"
       aria-label={labels.menuLabel}
       aria-expanded="false"
-      aria-controls="nav-list"
+      aria-controls="site-menu"
       data-label-open={labels.menuLabel}
       data-label-close={labels.menuCloseLabel}
     >
-      <img src="/assets/icons/ham_menu.svg" alt={labels.menuIconAlt} class="menu-btn__icon" />
+      <!-- Decorative: the button's aria-label names it. src/scripts/header.js
+           morphs its two lines into a cross while the menu is open, and redraws
+           them when the pointer moves onto the button. -->
+      <HamburgerIcon class="menu-btn__icon" aria-hidden="true" />
     </button>
+  </div>
+
+  <!-- The menu: covers the whole screen, at every screen width. Hidden until
+       src/scripts/header.js adds the class menu--open. -->
+  <nav class="menu" id="site-menu" aria-label={labels.navLabel}>
+    <div class="menu__inner">
+      <ul class="menu__list">
+        {
+          links.map((link) => (
+            <li>
+              <a class="menu__link" href={link.href}>
+                {link.text}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="menu__extras">
+        <li>
+          <a class="menu__link menu__link--small" href={pathsOf(route)[alt]}
+            >{alt.toUpperCase()}</a>
+        </li>
+        <li>
+          <a
+            class="menu__link"
+            href={linkedIn}
+            target="_blank"
+            rel="noopener"
+            aria-label="LinkedIn"
+          >
+            <svg
+              class="social__icons"
+              fill="currentColor"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 448 512"
+            >
+              <path d={LINKEDIN}></path>
+            </svg>
+          </a>
+        </li>
+        <li>
+          <a
+            class="menu__link"
+            href="https://github.com/Billy-Night"
+            target="_blank"
+            rel="noopener"
+            aria-label="GitHub"
+          >
+            <svg
+              class="social__icons"
+              fill="currentColor"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 448 512"
+            >
+              <path d={GITHUB}></path>
+            </svg>
+          </a>
+        </li>
+      </ul>
+    </div>
   </nav>
 </header>
 
@@ -93,16 +155,27 @@ const linkedIn =
 </script>
 
 <!-- This component's own styles. They apply only to this component's elements; a selector in :global(...) also
-     reaches elements written elsewhere. How styles are organised: src/styles/README.md
-     Keep the order of these rules: the open-menu rules (.nav__links-mob, .nav__dropdown) must come
-     after the phone rules that hide the links, or the menu opens empty. -->
+     reaches elements written elsewhere. How styles are organised: src/styles/README.md -->
 <style>
   .nav__glass-back {
     background: var(--glass-bg-dark);
-    transition: var(--transition-lift);
+    transition:
+      var(--transition-lift),
+      background-color 0.3s ease,
+      border-color 0.3s ease;
     border: var(--glass-border-faint);
     -webkit-backdrop-filter: var(--glass-blur-rich);
     backdrop-filter: var(--glass-blur-rich);
+  }
+
+  /* While the menu is open the bar loses its own colour, outline and blur (the blur also
+     strengthens colours, which would leave a visible band), so it reads as part of the menu
+     behind it. The border stays, transparent, so the logo and the button do not move. */
+  .header:has(.menu--open) .nav__glass-back {
+    background-color: transparent;
+    border-color: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   .header {
@@ -116,50 +189,27 @@ const linkedIn =
       width 0.3s ease-in-out;
   }
 
+  /* position and z-index keep the bar above the open menu, so the logo and the close button stay in view */
   .nav__list-full {
+    position: relative;
+    z-index: 1;
     max-width: 100%;
     overflow: hidden;
     margin: 0;
-    font-family: var(--mono);
-    font-size: var(--text-base);
     padding: 1rem;
     display: flex;
     flex-direction: row;
     justify-content: space-between;
-    text-transform: uppercase;
+    align-items: center;
+  }
+
+  .nav__link {
+    display: inline-block;
   }
 
   .nav__logo {
     height: 40px;
     width: 40px;
-  }
-
-  .nav__list {
-    list-style-type: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-flow: row wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  .nav__link {
-    color: var(--gold);
-    text-decoration: none;
-    display: inline-block;
-  }
-
-  .social__icons {
-    width: 20px;
-    height: 20px;
-    fill: var(--gold);
-    vertical-align: -0.125em;
-  }
-
-  :global(a:hover) .social__icons {
-    fill: var(--white);
   }
 
   .small-nav {
@@ -175,14 +225,8 @@ const linkedIn =
     border-radius: 10px;
   }
 
-  @media screen and (max-width: 800px) {
-    .mob__hide {
-      display: none;
-    }
-  }
-
   .menu-btn--hamburger {
-    display: none;
+    display: flex;
     width: 40px;
     height: 40px;
     padding: 0px;
@@ -196,37 +240,99 @@ const linkedIn =
     cursor: pointer;
   }
 
-  .menu-btn__icon {
-    width: 18px;
-    height: 18px;
+  /* :global because the hamburger is an imported SVG file, so its elements are written elsewhere */
+  .menu-btn--hamburger :global(.menu-btn__icon) {
+    width: 40px;
+    height: 40px;
   }
 
-  @media screen and (max-width: 800px) {
-    .nav__list-full {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .nav__link--mini {
-      display: none;
-    }
-
-    .menu-btn--hamburger {
-      display: flex;
-    }
+  /* The SVG file draws thin black lines on a 220px canvas: recolour and thicken them.
+     The width is in canvas units: 11 of 220 is 2px at the icon's 40px, so change both together. */
+  .menu-btn--hamburger :global(.menu-btn__icon path) {
+    stroke: var(--gold);
+    stroke-width: 11px;
   }
 
-  .nav__links-mob {
-    display: inline-block;
-  }
-
-  .nav__dropdown {
+  /* The menu fills the screen behind the bar. While closed it is invisible, and
+     visibility: hidden also keeps its links out of keyboard and screen reader reach. */
+  .menu {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
     display: flex;
+    padding: 6rem var(--page-gutter) 2rem;
+    overflow-y: auto;
+    background: var(--page-background);
+    font-family: var(--mono);
+    text-transform: uppercase;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.3s ease,
+      visibility 0.3s;
+  }
+
+  .menu--open {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  /* margin: auto centres the links, and still lets a short screen scroll to the first one */
+  .menu__inner {
+    width: 100%;
+    max-width: var(--sec-width);
+    margin: auto;
+  }
+
+  .menu__list,
+  .menu__extras {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+  }
+
+  .menu__list {
     flex-direction: column;
-    align-items: start;
-    height: 92vh;
-    font-size: var(--title-4);
+    gap: 1rem;
+  }
+
+  .menu__extras {
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: var(--glass-border);
+  }
+
+  .menu__link {
+    display: inline-block;
+    color: var(--gold);
+    text-decoration: none;
+    font-size: var(--title-3);
+    line-height: var(--leading-title);
+    transition: opacity 0.2s ease;
+  }
+
+  .menu__link--small {
+    font-size: var(--text-l);
+  }
+
+  /* Hovering one link fades the others */
+  .menu__inner:has(.menu__link:hover) .menu__link:not(:hover) {
+    opacity: 0.5;
+  }
+
+  .social__icons {
+    display: block;
+    width: 24px;
+    height: 24px;
+    fill: var(--gold);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu {
+      transition: none;
+    }
   }
 </style>

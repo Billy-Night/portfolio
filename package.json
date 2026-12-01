@@ -21,7 +21,8 @@
   },
   "homepage": "https://github.com/Billy-Night/portfolio#readme",
   "dependencies": {
-    "astro": "^7.4.13"
+    "astro": "^7.4.13",
+    "gsap": "^3.15.1"
   },
   "private": true,
   "devDependencies": {
