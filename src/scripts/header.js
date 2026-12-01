@@ -1,4 +1,4 @@
-// Header: the full-screen menu and its button, and the smaller header after scrolling.
+// Header: the full-screen menu and its button, the language switch, and the smaller header after scrolling.
 // Used by src/components/Header.astro.
 
 import { gsap } from 'gsap'
@@ -99,9 +99,21 @@ menu.addEventListener('click', (e) => {
   if (e.target.closest('a')) setMenuOpen(false)
 })
 
-// Escape closes the menu and puts the keyboard focus back on the button
+// The language switch opens and closes by itself (it is a <details> element).
+// A click anywhere else closes it.
+const langSwitch = header.querySelector('.lang')
+document.addEventListener('click', (e) => {
+  if (langSwitch.open && !langSwitch.contains(e.target)) langSwitch.open = false
+})
+
+// Escape closes the language list if it is open, otherwise the menu, and puts
+// the keyboard focus back on the button that opened it
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && menuOpen) {
+  if (e.key !== 'Escape') return
+  if (langSwitch.open) {
+    langSwitch.open = false
+    langSwitch.querySelector('summary').focus()
+  } else if (menuOpen) {
     setMenuOpen(false)
     menuBtn.focus()
   }

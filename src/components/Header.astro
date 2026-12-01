@@ -1,8 +1,8 @@
 ---
 import { GITHUB, LINKEDIN } from './icons'
 import HamburgerIcon from '../assets/art/hamburger-menu.svg'
+import GlobeIcon from '../assets/art/globe.svg'
 import {
-  otherLang,
   pathsOf,
   routes,
   type Lang,
@@ -12,13 +12,13 @@ import {
 
 interface Props {
   lang: Lang
-  /** Current page — the language switch links to its translation */
+  /** Current page — the language switch links to it in each language */
   route: PageRoute
 }
 
 const { lang, route } = Astro.props
 
-const alt = otherLang(lang)
+const paths = pathsOf(route)
 const r = (key: RouteKey) => routes[key][lang]
 
 const labels = {
@@ -33,6 +33,9 @@ const labels = {
     menuLabel: 'Open menu',
     navLabel: 'Main menu',
     menuCloseLabel: 'Close menu',
+    langLabel: 'Language',
+    basedTitle: 'Based here',
+    reachTitle: 'Reach out',
   },
   fr: {
     projects: 'Projets',
@@ -45,6 +48,9 @@ const labels = {
     menuLabel: 'Ouvrir le menu',
     navLabel: 'Menu principal',
     menuCloseLabel: 'Fermer le menu',
+    langLabel: 'Langue',
+    basedTitle: 'Basé ici',
+    reachTitle: 'Me contacter',
   },
 }[lang]
 
@@ -55,6 +61,12 @@ const links = [
   { href: r('contact'), text: labels.contact },
   { href: r('services'), text: labels.services },
   { href: r('landes'), text: labels.landes },
+]
+
+// The language switch lists each language under its own name
+const languages: { code: Lang; name: string }[] = [
+  { code: 'en', name: 'English' },
+  { code: 'fr', name: 'Français' },
 ]
 
 const linkedIn =
@@ -73,79 +85,122 @@ const linkedIn =
         alt={labels.logoAlt}
       />
     </a>
-    <button
-      class="menu-btn--hamburger"
-      type="button"
-      aria-label={labels.menuLabel}
-      aria-expanded="false"
-      aria-controls="site-menu"
-      data-label-open={labels.menuLabel}
-      data-label-close={labels.menuCloseLabel}
-    >
-      <!-- Decorative: the button's aria-label names it. src/scripts/header.js
-           morphs its two lines into a cross while the menu is open, and redraws
-           them when the pointer moves onto the button. -->
-      <HamburgerIcon class="menu-btn__icon" aria-hidden="true" />
-    </button>
+    <div class="nav__actions">
+      <!-- The language switch. A <details> element opens and closes without any script;
+           src/scripts/header.js only adds closing it with Escape or a click elsewhere. -->
+      <details class="lang">
+        <summary class="lang__button" aria-label={labels.langLabel}>
+          <GlobeIcon class="lang__globe" role="presentation" aria-hidden="true" />
+          <svg
+            class="lang__chevron"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M6 9l6 6 6-6"></path>
+          </svg>
+        </summary>
+        <ul class="lang__list">
+          {
+            languages.map(({ code, name }) => (
+              <li>
+                <a
+                  class="lang__option"
+                  href={paths[code]}
+                  lang={code}
+                  hreflang={code}
+                  aria-current={code === lang ? 'page' : undefined}
+                >
+                  {name}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </details>
+      <button
+        class="menu-btn--hamburger"
+        type="button"
+        aria-label={labels.menuLabel}
+        aria-expanded="false"
+        aria-controls="site-menu"
+        data-label-open={labels.menuLabel}
+        data-label-close={labels.menuCloseLabel}
+      >
+        <!-- Decorative: the button's aria-label names it. src/scripts/header.js
+             morphs its two lines into a cross while the menu is open, and redraws
+             them when the pointer moves onto the button. -->
+        <HamburgerIcon class="menu-btn__icon" aria-hidden="true" />
+      </button>
+    </div>
   </div>
 
   <!-- The menu: covers the whole screen, at every screen width. Hidden until
-       src/scripts/header.js adds the class menu--open. -->
+       src/scripts/header.js adds the class menu--open. The page links sit in the
+       middle, with a small section in each bottom corner. -->
   <nav class="menu" id="site-menu" aria-label={labels.navLabel}>
-    <div class="menu__inner">
-      <ul class="menu__list">
-        {
-          links.map((link) => (
-            <li>
-              <a class="menu__link" href={link.href}>
-                {link.text}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-      <ul class="menu__extras">
-        <li>
-          <a class="menu__link menu__link--small" href={pathsOf(route)[alt]}
-            >{alt.toUpperCase()}</a>
-        </li>
-        <li>
-          <a
-            class="menu__link"
-            href={linkedIn}
-            target="_blank"
-            rel="noopener"
-            aria-label="LinkedIn"
-          >
-            <svg
-              class="social__icons"
-              fill="currentColor"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 448 512"
+    <ul class="menu__list">
+      {
+        links.map((link) => (
+          <li>
+            <a class="menu__link" href={link.href}>
+              {link.text}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="menu__footer">
+      <div class="menu__section">
+        <p class="menu__section-title">{labels.basedTitle}</p>
+        <p class="menu__section-text">Capbreton, Landes, France</p>
+      </div>
+      <div class="menu__section menu__section--right">
+        <p class="menu__section-title">{labels.reachTitle}</p>
+        <ul class="menu__socials">
+          <li>
+            <a
+              class="menu__social"
+              href={linkedIn}
+              target="_blank"
+              rel="noopener"
+              aria-label="LinkedIn"
             >
-              <path d={LINKEDIN}></path>
-            </svg>
-          </a>
-        </li>
-        <li>
-          <a
-            class="menu__link"
-            href="https://github.com/Billy-Night"
-            target="_blank"
-            rel="noopener"
-            aria-label="GitHub"
-          >
-            <svg
-              class="social__icons"
-              fill="currentColor"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 448 512"
+              <svg
+                class="social__icons"
+                fill="currentColor"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 448 512"
+              >
+                <path d={LINKEDIN}></path>
+              </svg>
+            </a>
+          </li>
+          <li>
+            <a
+              class="menu__social"
+              href="https://github.com/Billy-Night"
+              target="_blank"
+              rel="noopener"
+              aria-label="GitHub"
             >
-              <path d={GITHUB}></path>
-            </svg>
-          </a>
-        </li>
-      </ul>
+              <svg
+                class="social__icons"
+                fill="currentColor"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 448 512"
+              >
+                <path d={GITHUB}></path>
+              </svg>
+            </a>
+          </li>
+        </ul>
+      </div>
     </div>
   </nav>
 </header>
@@ -194,7 +249,6 @@ const linkedIn =
     position: relative;
     z-index: 1;
     max-width: 100%;
-    overflow: hidden;
     margin: 0;
     padding: 1rem;
     display: flex;
@@ -216,13 +270,84 @@ const linkedIn =
     max-width: 1280px;
     top: 10px;
     margin: 0 auto;
-    overflow: hidden;
     padding-left: var(--page-gutter);
     padding-right: var(--page-gutter);
   }
 
   .nav--rounded {
     border-radius: 10px;
+  }
+
+  .nav__actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  /* The language switch: a globe and a chevron, with the list of languages hanging below */
+  .lang {
+    position: relative;
+    font-family: var(--mono);
+  }
+
+  .lang__button {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    height: 40px;
+    color: var(--gold);
+    cursor: pointer;
+    list-style: none; /* removes the triangle a <summary> shows by default */
+  }
+
+  .lang__button::-webkit-details-marker {
+    display: none; /* the same, for older Safari */
+  }
+
+  .lang__globe {
+    width: 24px;
+    height: 24px;
+  }
+
+  .lang__chevron {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.2s ease;
+  }
+
+  .lang[open] .lang__chevron {
+    transform: rotate(180deg);
+  }
+
+  .lang__list {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    min-width: 9rem;
+    margin: 0;
+    padding: 0.5rem;
+    list-style-type: none;
+    background: var(--page-background);
+    border: var(--glass-border);
+    border-radius: var(--corner-rad);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .lang__option {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--corner-rad);
+    color: var(--txt-body);
+    text-decoration: none;
+  }
+
+  .lang__option:hover {
+    background: var(--glass-bg-light);
+  }
+
+  /* The language of the current page */
+  .lang__option[aria-current] {
+    color: var(--gold);
   }
 
   .menu-btn--hamburger {
@@ -260,7 +385,8 @@ const linkedIn =
     inset: 0;
     z-index: 0;
     display: flex;
-    padding: 6rem var(--page-gutter) 2rem;
+    flex-direction: column;
+    padding: 6rem var(--page-gutter) 1.5rem;
     overflow-y: auto;
     background: var(--page-background);
     font-family: var(--mono);
@@ -277,61 +403,88 @@ const linkedIn =
     opacity: 1;
   }
 
-  /* margin: auto centres the links, and still lets a short screen scroll to the first one */
-  .menu__inner {
-    width: 100%;
-    max-width: var(--sec-width);
-    margin: auto;
-  }
-
-  .menu__list,
-  .menu__extras {
+  /* margin: auto puts the links in the middle of the space above the two corner
+     sections, and still lets a short screen scroll to the first one */
+  .menu__list {
     list-style-type: none;
     padding: 0;
-    margin: 0;
+    margin: auto;
     display: flex;
-  }
-
-  .menu__list {
     flex-direction: column;
-    gap: 1rem;
-  }
-
-  .menu__extras {
     align-items: center;
-    gap: 1.5rem;
-    margin-top: 3rem;
-    padding-top: 1.5rem;
-    border-top: var(--glass-border);
+    gap: 0.5rem;
+    text-align: center;
   }
 
+  /* The size follows the screen's width and its height, so the five links fit on a laptop */
   .menu__link {
     display: inline-block;
     color: var(--gold);
     text-decoration: none;
-    font-size: var(--title-3);
+    font-size: clamp(2.5rem, min(7vw, 9vh), 5rem);
     line-height: var(--leading-title);
     transition: opacity 0.2s ease;
   }
 
-  .menu__link--small {
-    font-size: var(--text-l);
+  /* Hovering one link fades the others */
+  .menu__list:has(.menu__link:hover) .menu__link:not(:hover) {
+    opacity: 0.5;
   }
 
-  /* Hovering one link fades the others */
-  .menu__inner:has(.menu__link:hover) .menu__link:not(:hover) {
-    opacity: 0.5;
+  /* The two corner sections: "Based here" bottom left, "Reach out" bottom right */
+  .menu__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .menu__section--right {
+    text-align: right;
+  }
+
+  .menu__section-title {
+    margin: 0 0 0.5rem;
+    color: var(--txt-body);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    opacity: 0.7;
+  }
+
+  .menu__section-text {
+    margin: 0;
+    color: var(--gold);
+    font-size: var(--text-base);
+  }
+
+  .menu__socials {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+  }
+
+  .menu__social {
+    display: block;
+    color: var(--gold);
+  }
+
+  .menu__social:hover {
+    color: var(--white);
   }
 
   .social__icons {
     display: block;
     width: 24px;
     height: 24px;
-    fill: var(--gold);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .menu {
+    .menu,
+    .lang__chevron {
       transition: none;
     }
   }
