@@ -143,13 +143,100 @@ document.addEventListener('keydown', (e) => {
   }
 })
 
-// After scrolling past its own height, the header becomes a smaller floating
-// bar (the styles are in Header.astro). It is checked once straight away too,
-// for a page that opens already scrolled, such as a reload or a link to a section.
-const updateFloating = () => {
-  const floating = window.scrollY > navHeight
+// What the header does as the page scrolls (the styles are in Header.astro):
+// - past its own height it becomes a smaller floating bar;
+// - it slides up off the screen while the visitor scrolls down, and back on scrolling up.
+const SCROLL_TOLERANCE = 8 // px: smaller movements than this do not hide or show it
+const SLIDE_TIME = 300 // ms: how long the bar takes to slide away, as set in Header.astro
+let lastScrollY = window.scrollY // where the page was when the direction was last decided
+let knownScrollY = window.scrollY // where the page was at the latest scroll event
+let floatingTimer
+let slideInStarted = -Infinity // when the bar last began to slide back in
+
+const setFloating = (floating) => {
+  clearTimeout(floatingTimer)
+  floatingTimer = undefined
   header.classList.toggle('small-nav', floating)
   bar.classList.toggle('nav--rounded', floating)
 }
-window.addEventListener('scroll', updateFloating, { passive: true })
-updateFloating()
+
+// Bring the bar back, noting when, so a slide in progress can be recognised
+const showHeader = () => {
+  if (!header.classList.contains('header--hidden')) return
+  slideInStarted = performance.now()
+  header.classList.remove('header--hidden')
+}
+
+const updateOnScroll = () => {
+  const scrollY = window.scrollY
+  knownScrollY = scrollY
+
+  // Near the top of the page the header always shows, at full width
+  if (scrollY <= navHeight) {
+    const wasFloating = header.classList.contains('small-nav')
+    const offScreenOrSliding =
+      header.classList.contains('header--hidden') ||
+      performance.now() - slideInStarted < SLIDE_TIME
+    // A bar that is in view and at rest grows back to full width, animated.
+    // One that is still off screen or sliding in takes the full width at once,
+    // so that only the slide is seen (Header.astro, at .header--snap-shape).
+    const snap = wasFloating && offScreenOrSliding
+    if (snap) header.classList.add('header--snap-shape')
+    setFloating(false)
+    showHeader()
+    if (snap) {
+      void header.offsetHeight // makes the browser apply the change now, while the class is on
+      header.classList.remove('header--snap-shape')
+    }
+    lastScrollY = scrollY
+    return
+  }
+
+  // Wait until the page has moved far enough one way to be sure of the direction
+  const moved = scrollY - lastScrollY
+  if (Math.abs(moved) < SCROLL_TOLERANCE) return
+  lastScrollY = scrollY
+
+  // It never hides while it is in use: the menu or the language list is open,
+  // or the keyboard focus is inside it
+  const inUse = menuOpen || langSwitch.open || header.contains(document.activeElement)
+  const hide = moved > 0 && !inUse
+  const isFloating = header.classList.contains('small-nav')
+  if (hide) header.classList.add('header--hidden')
+  else showHeader()
+
+  if (hide && !isFloating) {
+    // Leaving the top of the page: the full-width bar only slides away. It takes
+    // its floating shape once it is off screen, ready for when it comes back.
+    // The timer is started once, not on every scroll event, or it would never
+    // run out while the page keeps moving.
+    floatingTimer ??= setTimeout(() => setFloating(true), SLIDE_TIME)
+  } else if (!isFloating) {
+    // Coming back before that, or staying visible because it is in use: it
+    // takes the floating shape straight away
+    setFloating(true)
+  }
+}
+window.addEventListener('scroll', updateOnScroll, { passive: true })
+
+// A page that opens already scrolled, such as a reload or a link to a section,
+// starts with the floating bar
+setFloating(window.scrollY > navHeight)
+
+// Tabbing into the hidden header brings it back, at once and without the slide.
+// The browser also jumps the page by about half a screen, to look for the
+// focused logo or button where the hidden bar was, off screen. So the page is
+// put back where it was: straight away in case the jump has already happened,
+// and again before the next frame is drawn in case it comes after this event.
+header.addEventListener('focusin', () => {
+  if (!header.classList.contains('header--hidden')) return
+  const scrollBefore = knownScrollY
+  header.classList.add('header--instant')
+  header.classList.remove('header--hidden')
+  void header.offsetHeight // makes the browser apply the change now, not at the next frame
+  header.classList.remove('header--instant')
+
+  const putBack = () => window.scrollTo({ top: scrollBefore, behavior: 'instant' })
+  putBack()
+  requestAnimationFrame(putBack)
+})

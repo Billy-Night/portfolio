@@ -214,7 +214,8 @@ const linkedIn =
   .nav__glass-back {
     background: var(--glass-bg-dark);
     transition:
-      transform 180ms ease,
+      transform 0.3s ease,
+      opacity 0.3s ease,
       box-shadow 0.3s ease,
       border-radius 0.3s ease,
       background-color 0.3s ease,
@@ -277,17 +278,58 @@ const linkedIn =
 
   /* After scrolling, src/scripts/header.js adds these two classes: the header becomes
      a narrower bar floating just below the top of the screen (.small-nav), with
-     rounded corners and a shadow (.nav--rounded, on the bar inside it) */
+     rounded corners and a shadow (.nav--rounded, on the bar inside it).
+     The change of shape is animated one way only. A browser uses the transition of
+     the state it is going to, so each class leaves the shape out of its own transition:
+     - to the floating bar: at once. The bar is invisible when it happens (see
+       .header--hidden), and it should come back already small;
+     - back to full width at the top of the page: animated, by the rules above. */
   .small-nav {
     max-width: 1280px;
     top: 10px;
     padding-left: var(--page-gutter);
     padding-right: var(--page-gutter);
+    transition: none;
   }
 
   .nav--rounded {
     border-radius: 10px;
     box-shadow: var(--shadow-soft);
+    transition:
+      transform 0.3s ease,
+      opacity 0.3s ease,
+      background-color 0.3s ease,
+      border-color 0.3s ease;
+  }
+
+  /* While the visitor scrolls down, header.js adds this class and the bar slides up off
+     the screen; scrolling up brings it back. The extra 4rem carries its shadow out too.
+     - The bar moves, not the header: a transform on the header would trap the
+       full-screen menu inside it.
+     - The header itself lets clicks through, so the page under where the bar was still works. */
+  .header--hidden {
+    pointer-events: none;
+  }
+
+  .header--hidden .nav__glass-back {
+    transform: translateY(calc(-100% - 4rem));
+  }
+
+  /* header.js adds this for a moment when the keyboard focus reaches the hidden bar, so
+     the bar is back in place at once, with the focused logo or button in view */
+  .header--instant .nav__glass-back {
+    transition: none;
+  }
+
+  /* header.js adds this for a moment when the page reaches the top while the bar is
+     still off screen or sliding in: the bar takes its full-width shape at once and only
+     the slide plays. Growing and sliding at the same time looked rough. */
+  .header--snap-shape {
+    transition: none;
+  }
+
+  .header--snap-shape .nav__glass-back {
+    transition: transform 0.3s ease;
   }
 
   .nav__actions {
@@ -495,6 +537,8 @@ const linkedIn =
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .header,
+    .nav__glass-back,
     .menu,
     .lang__chevron {
       transition: none;
