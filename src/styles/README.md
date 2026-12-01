@@ -30,7 +30,7 @@ If a new rule seems to do nothing, this is the first thing to check.
 ### Rules to keep
 
 - **Shared classes stay in this folder.** A rule for a button, `.glass__back` or `.layout-two-column` belongs here, or the other pages lose it.
-- **Order inside a block.** Rules follow the order of the markup, with `@media` blocks at the end. If a state rule must override a `@media` rule (the open menu in `Header.astro`), it comes after it, with a comment.
+- **Order inside a block.** Rules follow the order of the markup, with `@media` blocks at the end. If a state rule must override a `@media` rule, it comes after it, with a comment.
 - **An override goes after what it overrides.** Component styles load after this folder's files. So a "reduced motion" rule sits in the same component as the animation it switches off, after it.
 - **Scoping adds no weight.** `scopedStyleStrategy: 'where'` in `astro.config.mjs` means a scoped rule ranks exactly as it would unscoped. Do not change that setting: with Astro's default, every scoped rule would outrank the shared styles.
 - **A component cannot take `class` as a prop with a default.** Astro passes the parent's scope class to every child component as `class`. A prop with a default value would be overwritten by it, which is why `BulletList` calls its prop `listClass`.
@@ -63,7 +63,7 @@ The older rules use many different widths. For anything new, pick from these thr
 
 ```css
 @media (max-width: 600px)  { /* phones */ }
-@media (max-width: 800px)  { /* tablets and below: the menu becomes a button */ }
+@media (max-width: 800px)  { /* tablets and below */ }
 @media (max-width: 1100px) { /* small laptops and below */ }
 ```
 

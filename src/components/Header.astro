@@ -1,33 +1,75 @@
 ---
 import { GITHUB, LINKEDIN } from './icons'
-import { otherLang, pathsOf, routes, type Lang, type PageRoute, type RouteKey } from '../i18n/routes'
+import HamburgerIcon from '../assets/art/hamburger-menu.svg'
+import GlobeIcon from '../assets/art/globe.svg'
+// The same file the structured data points to, drawn inline so its shape can be animated
+import BirdLogo from '../../public/assets/nightingale_logo_gold.svg'
+import {
+  pathsOf,
+  routes,
+  type Lang,
+  type PageRoute,
+  type RouteKey,
+} from '../i18n/routes'
 
 interface Props {
   lang: Lang
-  /** Current page — the language switch links to its translation */
+  /** Current page — the language switch links to it in each language */
   route: PageRoute
 }
 
-const {
-  lang,
-  route,
-} = Astro.props
+const { lang, route } = Astro.props
 
-const alt = otherLang(lang)
+const paths = pathsOf(route)
 const r = (key: RouteKey) => routes[key][lang]
 
 const labels = {
   en: {
-    projects: 'Projects', about: 'About', contact: 'Contact', services: 'Services', landes: 'Landes',
-    logoAlt: 'Billy Nightingale logo', menuIconAlt: 'Menu icon',
-    homeLabel: 'Home', menuLabel: 'Open menu', menuCloseLabel: 'Close menu',
+    projects: 'Projects',
+    about: 'About',
+    contact: 'Contact',
+    services: 'Services',
+    landes: 'Landes',
+    logoAlt: 'Billy Nightingale logo',
+    homeLabel: 'Home',
+    menuLabel: 'Open menu',
+    navLabel: 'Main menu',
+    menuCloseLabel: 'Close menu',
+    langLabel: 'Language',
+    basedTitle: 'Based here',
+    reachTitle: 'Reach out',
   },
   fr: {
-    projects: 'Projets', about: 'À propos', contact: 'Contact', services: 'Services', landes: 'Landes',
-    logoAlt: 'Logo Billy Nightingale', menuIconAlt: 'Icône du menu',
-    homeLabel: 'Accueil', menuLabel: 'Ouvrir le menu', menuCloseLabel: 'Fermer le menu',
+    projects: 'Projets',
+    about: 'À propos',
+    contact: 'Contact',
+    services: 'Services',
+    landes: 'Landes',
+    logoAlt: 'Logo Billy Nightingale',
+    homeLabel: 'Accueil',
+    menuLabel: 'Ouvrir le menu',
+    navLabel: 'Menu principal',
+    menuCloseLabel: 'Fermer le menu',
+    langLabel: 'Langue',
+    basedTitle: 'Basé ici',
+    reachTitle: 'Me contacter',
   },
 }[lang]
+
+// The page links of the menu, in order
+const links = [
+  { href: `${r('home')}#projects`, text: labels.projects },
+  { href: r('about'), text: labels.about },
+  { href: r('contact'), text: labels.contact },
+  { href: r('services'), text: labels.services },
+  { href: r('landes'), text: labels.landes },
+]
+
+// The language switch lists each language under its own name
+const languages: { code: Lang; name: string }[] = [
+  { code: 'en', name: 'English' },
+  { code: 'fr', name: 'Français' },
+]
 
 const linkedIn =
   lang === 'fr'
@@ -36,55 +78,133 @@ const linkedIn =
 ---
 
 <header class="header">
-  <nav class="nav__list-full nav__glass-back">
+  <!-- The bar: the logo and the menu button. It stays above the open menu. -->
+  <div class="nav__list-full nav__glass-back">
     <a class="nav__link" href={r('home')} aria-label={labels.homeLabel}>
-      <img class="nav__logo" src="/assets/nightingale_logo_gold.svg" alt={labels.logoAlt} />
+      <!-- src/scripts/header.js morphs the bird into the favicon's N while the pointer is on it -->
+      <BirdLogo class="nav__logo" role="img" aria-label={labels.logoAlt} />
     </a>
-    <ul class="nav__list" id="nav-list">
-      <li><a class="nav__link nav__link--mini" href={pathsOf(route)[alt]}>{alt.toUpperCase()}</a></li>
-      <li><a class="nav__link nav__link--mini" href={`${r('home')}#projects`}>{labels.projects}</a></li>
-      <li><a class="nav__link nav__link--mini" href={r('about')}>{labels.about}</a></li>
-      <li><a class="nav__link nav__link--mini" href={r('contact')}>{labels.contact}</a></li>
-      <li><a class="nav__link nav__link--mini" href={r('services')}>{labels.services}</a></li>
-      <li><a class="nav__link nav__link--mini" href={r('landes')}>{labels.landes}</a></li>
-      <li class="mob__hide">
-        <a class="nav__link" href={linkedIn} target="_blank" rel="noopener" aria-label="LinkedIn">
+    <div class="nav__actions">
+      <!-- The language switch. A <details> element opens and closes without any script;
+           src/scripts/header.js only adds closing it with Escape or a click elsewhere. -->
+      <details class="lang">
+        <summary class="lang__button" aria-label={labels.langLabel}>
+          <GlobeIcon
+            class="lang__globe"
+            role="presentation"
+            aria-hidden="true"
+          />
           <svg
-            class="social__icons"
-            fill="currentColor"
+            class="lang__chevron"
             xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 448 512"
-            width="30"
-            height="30"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
           >
-            <path d={LINKEDIN}></path>
+            <path d="M6 9l6 6 6-6"></path>
           </svg>
-        </a>
-      </li>
-      <li class="mob__hide">
-        <a class="nav__link" href="https://github.com/Billy-Night" target="_blank" rel="noopener" aria-label="GitHub">
-          <svg
-            class="social__icons"
-            fill="currentColor"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 448 512"
-          >
-            <path d={GITHUB}></path>
-          </svg>
-        </a>
-      </li>
+        </summary>
+        <ul class="lang__list">
+          {
+            languages.map(({ code, name }) => (
+              <li>
+                <a
+                  class="lang__option"
+                  href={paths[code]}
+                  lang={code}
+                  hreflang={code}
+                  aria-current={code === lang ? 'page' : undefined}
+                >
+                  {name}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </details>
+      <button
+        class="menu-btn--hamburger"
+        type="button"
+        aria-label={labels.menuLabel}
+        aria-expanded="false"
+        aria-controls="site-menu"
+        data-label-open={labels.menuLabel}
+        data-label-close={labels.menuCloseLabel}
+      >
+        <!-- Decorative: the button's aria-label names it. src/scripts/header.js
+             morphs its two lines into a cross while the menu is open, and redraws
+             them when the pointer moves onto the button. -->
+        <HamburgerIcon class="menu-btn__icon" aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+
+  <!-- The menu: covers the whole screen, at every screen width. Hidden until
+       src/scripts/header.js adds the class menu--open. The page links sit in the
+       middle, with a small section in each bottom corner. -->
+  <nav class="menu" id="site-menu" aria-label={labels.navLabel}>
+    <ul class="menu__list">
+      {
+        links.map((link) => (
+          <li>
+            <a class="menu__link" href={link.href}>
+              {link.text}
+            </a>
+          </li>
+        ))
+      }
     </ul>
-    <button
-      class="menu-btn--hamburger"
-      type="button"
-      aria-label={labels.menuLabel}
-      aria-expanded="false"
-      aria-controls="nav-list"
-      data-label-open={labels.menuLabel}
-      data-label-close={labels.menuCloseLabel}
-    >
-      <img src="/assets/icons/ham_menu.svg" alt={labels.menuIconAlt} class="menu-btn__icon" />
-    </button>
+    <div class="menu__footer">
+      <div class="menu__section">
+        <p class="menu__section-title">{labels.basedTitle}</p>
+        <p class="menu__section-text">Capbreton, Landes, France</p>
+      </div>
+      <div class="menu__section">
+        <p class="menu__section-title">{labels.reachTitle}</p>
+        <ul class="menu__socials">
+          <li>
+            <a
+              class="menu__social"
+              href={linkedIn}
+              target="_blank"
+              rel="noopener"
+              aria-label="LinkedIn"
+            >
+              <svg
+                class="social__icons"
+                fill="currentColor"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 448 512"
+              >
+                <path d={LINKEDIN}></path>
+              </svg>
+            </a>
+          </li>
+          <li>
+            <a
+              class="menu__social"
+              href="https://github.com/Billy-Night"
+              target="_blank"
+              rel="noopener"
+              aria-label="GitHub"
+            >
+              <svg
+                class="social__icons"
+                fill="currentColor"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 448 512"
+              >
+                <path d={GITHUB}></path>
+              </svg>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
   </nav>
 </header>
 
@@ -93,40 +213,69 @@ const linkedIn =
 </script>
 
 <!-- This component's own styles. They apply only to this component's elements; a selector in :global(...) also
-     reaches elements written elsewhere. How styles are organised: src/styles/README.md
-     Keep the order of these rules: the open-menu rules (.nav__links-mob, .nav__dropdown) must come
-     after the phone rules that hide the links, or the menu opens empty. -->
+     reaches elements written elsewhere. How styles are organised: src/styles/README.md -->
 <style>
   .nav__glass-back {
     background: var(--glass-bg-dark);
-    transition: var(--transition-lift);
+    transition:
+      transform 0.3s ease,
+      opacity 0.3s ease,
+      box-shadow 0.3s ease,
+      border-radius 0.3s ease,
+      background-color 0.3s ease,
+      border-color 0.3s ease;
     border: var(--glass-border-faint);
     -webkit-backdrop-filter: var(--glass-blur-rich);
     backdrop-filter: var(--glass-blur-rich);
   }
 
+  /* While the menu is open the bar loses its own colour, outline and blur (the blur also
+     strengthens colours, which would leave a visible band), so it reads as part of the menu
+     behind it. The border stays, transparent, so the logo and the button do not move. */
+  .header:has(.menu--open) .nav__glass-back {
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* max-width, margin and padding are set here, at their "no effect" values, so that
+     .small-nav below has something to animate from */
   .header {
+    /* How far the menu's bottom sections sit from the sides of the screen. Phones use a
+       smaller value, and line the logo and the menu button up with it (see the end). */
+    --menu-edge: var(--page-gutter);
     height: auto;
     position: sticky;
     top: 0;
     z-index: 5;
     width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding-left: 0;
+    padding-right: 0;
     transition:
       top 0.3s ease-in-out,
-      width 0.3s ease-in-out;
+      max-width 0.3s ease-in-out,
+      padding 0.3s ease-in-out;
   }
 
+  /* position and z-index keep the bar above the open menu, so the logo and the close button stay in view */
   .nav__list-full {
+    position: relative;
+    z-index: 1;
     max-width: 100%;
-    overflow: hidden;
     margin: 0;
-    font-family: var(--mono);
-    font-size: var(--text-base);
     padding: 1rem;
     display: flex;
     flex-direction: row;
     justify-content: space-between;
-    text-transform: uppercase;
+    align-items: center;
+  }
+
+  .nav__link {
+    display: inline-block;
   }
 
   .nav__logo {
@@ -134,55 +283,136 @@ const linkedIn =
     width: 40px;
   }
 
-  .nav__list {
-    list-style-type: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-flow: row wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  .nav__link {
-    color: var(--gold);
-    text-decoration: none;
-    display: inline-block;
-  }
-
-  .social__icons {
-    width: 20px;
-    height: 20px;
-    fill: var(--gold);
-    vertical-align: -0.125em;
-  }
-
-  :global(a:hover) .social__icons {
-    fill: var(--white);
-  }
-
+  /* After scrolling, src/scripts/header.js adds these two classes: the header becomes
+     a narrower bar floating just below the top of the screen (.small-nav), with
+     rounded corners and a shadow (.nav--rounded, on the bar inside it).
+     The change of shape is animated one way only. A browser uses the transition of
+     the state it is going to, so each class leaves the shape out of its own transition:
+     - to the floating bar: at once. The bar is invisible when it happens (see
+       .header--hidden), and it should come back already small;
+     - back to full width at the top of the page: animated, by the rules above. */
   .small-nav {
     max-width: 1280px;
     top: 10px;
-    margin: 0 auto;
-    overflow: hidden;
     padding-left: var(--page-gutter);
     padding-right: var(--page-gutter);
+    transition: none;
   }
 
   .nav--rounded {
     border-radius: 10px;
+    box-shadow: var(--shadow-soft);
+    transition:
+      transform 0.3s ease,
+      opacity 0.3s ease,
+      background-color 0.3s ease,
+      border-color 0.3s ease;
   }
 
-  @media screen and (max-width: 800px) {
-    .mob__hide {
-      display: none;
-    }
+  /* While the visitor scrolls down, header.js adds this class and the bar slides up off
+     the screen; scrolling up brings it back. The extra 4rem carries its shadow out too.
+     - The bar moves, not the header: a transform on the header would trap the
+       full-screen menu inside it.
+     - The header itself lets clicks through, so the page under where the bar was still works. */
+  .header--hidden {
+    pointer-events: none;
+  }
+
+  .header--hidden .nav__glass-back {
+    transform: translateY(calc(-100% - 4rem));
+  }
+
+  /* header.js adds this for a moment when the keyboard focus reaches the hidden bar, so
+     the bar is back in place at once, with the focused logo or button in view */
+  .header--instant .nav__glass-back {
+    transition: none;
+  }
+
+  /* header.js adds this for a moment when the page reaches the top while the bar is
+     still off screen or sliding in: the bar takes its full-width shape at once and only
+     the slide plays. Growing and sliding at the same time looked rough. */
+  .header--snap-shape {
+    transition: none;
+  }
+
+  .header--snap-shape .nav__glass-back {
+    transition: transform 0.3s ease;
+  }
+
+  .nav__actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  /* The language switch: a globe and a chevron, with the list of languages hanging below */
+  .lang {
+    position: relative;
+    font-family: var(--mono);
+  }
+
+  .lang__button {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    height: 40px;
+    color: var(--gold);
+    cursor: pointer;
+    list-style: none; /* removes the triangle a <summary> shows by default */
+  }
+
+  .lang__button::-webkit-details-marker {
+    display: none; /* the same, for older Safari */
+  }
+
+  .lang__globe {
+    width: 24px;
+    height: 24px;
+  }
+
+  .lang__chevron {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.2s ease;
+  }
+
+  .lang[open] .lang__chevron {
+    transform: rotate(180deg);
+  }
+
+  .lang__list {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    min-width: 9rem;
+    margin: 0;
+    padding: 0.5rem;
+    list-style-type: none;
+    background: var(--page-background);
+    border: var(--glass-border);
+    border-radius: var(--corner-rad);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .lang__option {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--corner-rad);
+    color: var(--txt-body);
+    text-decoration: none;
+  }
+
+  .lang__option:hover {
+    background: var(--glass-bg-light);
+  }
+
+  /* The language of the current page */
+  .lang__option[aria-current] {
+    color: var(--bright-gold);
   }
 
   .menu-btn--hamburger {
-    display: none;
+    display: flex;
     width: 40px;
     height: 40px;
     padding: 0px;
@@ -196,37 +426,151 @@ const linkedIn =
     cursor: pointer;
   }
 
-  .menu-btn__icon {
-    width: 18px;
-    height: 18px;
+  /* :global because the hamburger is an imported SVG file, so its elements are written elsewhere */
+  .menu-btn--hamburger :global(.menu-btn__icon) {
+    width: 40px;
+    height: 40px;
   }
 
-  @media screen and (max-width: 800px) {
-    .nav__list-full {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .nav__link--mini {
-      display: none;
-    }
-
-    .menu-btn--hamburger {
-      display: flex;
-    }
+  /* The SVG file draws thin black lines on a 220px canvas: recolour and thicken them.
+     The width is in canvas units: 11 of 220 is 2px at the icon's 40px, so change both together. */
+  .menu-btn--hamburger :global(.menu-btn__icon path) {
+    stroke: var(--gold);
+    stroke-width: 11px;
   }
 
-  .nav__links-mob {
-    display: inline-block;
-  }
-
-  .nav__dropdown {
+  /* The menu fills the screen behind the bar. While closed it is invisible, and
+     visibility: hidden also keeps its links out of keyboard and screen reader reach. */
+  .menu {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
     display: flex;
     flex-direction: column;
-    align-items: start;
-    height: 92vh;
-    font-size: var(--title-4);
+    padding: 6rem var(--menu-edge) 1.5rem;
+    overflow-y: auto;
+    background: var(--page-background);
+    font-family: var(--mono);
+    text-transform: uppercase;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.3s ease,
+      visibility 0.3s;
+  }
+
+  .menu--open {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  /* margin: auto puts the links in the middle of the space above the two corner
+     sections, and still lets a short screen scroll to the first one */
+  .menu__list {
+    list-style-type: none;
+    padding: 0;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: center;
+  }
+
+  /* The size follows the screen's width and its height, so the five links fit on a laptop */
+  .menu__link {
+    display: inline-block;
+    color: var(--bright-gold);
+    text-decoration: none;
+    font-size: clamp(2.5rem, min(7vw, 9vh), 5rem);
+    line-height: var(--leading-title);
+    transition: opacity 0.2s ease;
+  }
+
+  /* Hovering one link fades the others */
+  .menu__list:has(.menu__link:hover) .menu__link:not(:hover) {
+    opacity: 0.5;
+  }
+
+  /* The two corner sections: "Based here" bottom left, "Reach out" bottom right */
+  .menu__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .menu__section-title {
+    margin: 0 0 0.5rem;
+    color: var(--txt-body);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    opacity: 0.7;
+  }
+
+  .menu__section-text {
+    margin: 0;
+    color: var(--gold);
+    font-size: var(--text-base);
+  }
+
+  .menu__socials {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    gap: 1rem;
+  }
+
+  .menu__social {
+    display: block;
+    color: var(--bright-gold);
+  }
+
+  .menu__social:hover {
+    color: var(--white);
+  }
+
+  .social__icons {
+    display: block;
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Phones */
+  @media (max-width: 600px) {
+    .header {
+      --menu-edge: 0.75rem;
+    }
+
+    /* The logo and the menu button sit the same distance from the screen's edges as the
+       menu's two bottom sections. The 1px is the bar's border. */
+    .nav__list-full {
+      padding-left: calc(var(--menu-edge) - 2px);
+      padding-right: calc(var(--menu-edge) - 2px);
+    }
+
+    /* The floating bar is itself one page gutter in from the edges, which puts its logo
+       and button further in. A menu opened from it moves its bottom sections in to
+       match, so that the logo and button need not move. */
+    .small-nav .menu {
+      padding-left: calc(var(--page-gutter) + var(--menu-edge));
+      padding-right: calc(var(--page-gutter) + var(--menu-edge));
+    }
+
+    /* A smaller address, so it sits comfortably beside "Reach out" */
+    .menu__section-text {
+      font-size: 0.8125rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .header,
+    .nav__glass-back,
+    .menu,
+    .lang__chevron {
+      transition: none;
+    }
   }
 </style>
