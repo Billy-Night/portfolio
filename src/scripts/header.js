@@ -3,6 +3,8 @@
 
 import { gsap } from 'gsap'
 import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin'
+// Optional scramble effect on the menu links. To remove it, delete this line and menuLetters.js.
+import './menuLetters.js'
 
 gsap.registerPlugin(MorphSVGPlugin)
 
