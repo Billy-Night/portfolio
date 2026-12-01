@@ -8,7 +8,7 @@ The website for [billynightingale.com](https://www.billynightingale.com/), in En
 | --- | --- |
 | `npm install` | Install dependencies (Node 22.23.4 or newer; Netlify uses Node 24) |
 | `npm run dev` | Start the local dev server |
-| `npm run build` | Build the site into `dist/` |
+| `npm run build` | Type-check, then build the site into `dist/`. A type error stops the build (see [docs/tests.md](docs/tests.md)) |
 | `npm run preview` | Serve the built site locally |
 | `npm run seo:compare` | Compare the build against the SEO baseline (run `npm run build` first) |
 | `npm run check` | Type-check the Astro files: wrong props, missing imports, undefined variables. Expect 0 errors and no hints |
