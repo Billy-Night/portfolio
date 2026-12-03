@@ -34,7 +34,14 @@ const t = {
       {review.paragraphs[lang].map((paragraph) => <p>{paragraph}</p>)}
     </blockquote>
     <figcaption>{review.author}</figcaption>
-    <img class="review__stars" src="/assets/icons/stars.svg" alt={t.starsAlt} />
+    <img
+      class="review__stars"
+      src="/assets/icons/stars.svg"
+      alt={t.starsAlt}
+      width="60"
+      height="60"
+      loading="lazy"
+    />
   </figure>
 </section>
 

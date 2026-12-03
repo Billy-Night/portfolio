@@ -41,14 +41,30 @@ const t = {
           {entry.question[lang]}
         </button>
       </h3>
-      <div class:list={["faq__answer", index === 0 && "is-active"]} id={`faq-answer-${index}`}>
-        <p class="h3-style">{t.answerLabel}</p>
-        <p class="max-txt-width">
-          {entry.answer[lang]}
-        </p>
+      {/* A closed answer is hidden with "until-found": the browser's "find in page" still searches it, and opens it on a match. The first answer starts open. */}
+      <div
+        class="faq__answer"
+        id={`faq-answer-${index}`}
+        hidden={index === 0 ? undefined : "until-found"}
+      >
+        <div class="faq__answer-box">
+          <p class="h3-style">{t.answerLabel}</p>
+          <p class="max-txt-width">
+            {entry.answer[lang]}
+          </p>
+        </div>
       </div>
     </div>)}
   </div>
+  {/* Without scripts the questions cannot open, so every answer is shown */}
+  <noscript>
+    <style is:inline>
+      .faq__answer[hidden] {
+        display: block;
+        content-visibility: visible;
+      }
+    </style>
+  </noscript>
 </section>
 
 <script>
@@ -84,22 +100,12 @@ const t = {
     opacity: 100%;
   }
 
-  .faq__answer {
-    display: none;
+  /* The frame is on the inner box, not on .faq__answer: where "until-found" is
+     supported, a closed answer keeps its own box on the page and hides only
+     what is inside it, so a frame on it would show as an empty rectangle. */
+  .faq__answer-box {
     padding: var(--space-6);
     border: 2px dashed rgba(220, 168, 104, 0.3);
     border-radius: var(--corner-rad);
-    grid-area: 1 / 1;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.4s ease visibility 0.4s ease;
-    pointer-events: none;
-  }
-
-  .faq__answer.is-active {
-    display: block;
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
   }
 </style>

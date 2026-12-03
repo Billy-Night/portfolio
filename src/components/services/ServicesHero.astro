@@ -66,7 +66,12 @@ const t = {
           ><span>{t.projectManagementLink}</span></a
         >
       </p>
-      <Photo src={imgPortraitSittingWorkingV2} alt={t.imageAlt} loading="eager" />
+      <Photo
+        src={imgPortraitSittingWorkingV2}
+        alt={t.imageAlt}
+        loading="eager"
+        fetchpriority="high"
+      />
     </div>
   </div>
 </section>
@@ -110,7 +115,10 @@ const t = {
     margin-bottom: 0px;
   }
 
+  /* The five service names are links inside a paragraph, with a look of their
+     own (a line that sweeps across on hover): no underline. */
   .flip-text {
+    text-decoration: none;
     overflow: hidden;
     position: relative;
     display: inline-block;

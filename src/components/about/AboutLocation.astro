@@ -14,6 +14,8 @@ const { lang } = Astro.props;
 const t = {
   en: {
     locationHeading: "LOCATION",
+    locationImageAlt: "Capbreton - location of Billy Nightingale, web designer and developer",
+    interestsImageAlt: "Billy Nightingale web designer and developer snowboarding in the La Mongie",
     locationText1:
       "I’m located in the beautiful town of Capbreton, which is part of the Landes region in France. Primarily, I work with local clients like restaurants, healthcare providers, beverage produces and local businesses. But I am of course available for remote work.",
     locationText2:
@@ -28,6 +30,8 @@ const t = {
   },
   fr: {
     locationHeading: "LOCALISATION",
+    locationImageAlt: "Capbreton, où est basé Billy Nightingale, web designer et développeur",
+    interestsImageAlt: "Billy Nightingale, web designer et développeur, en snowboard à La Mongie",
     locationText1:
       "Je suis basé dans la belle ville de Capbreton, dans les Landes, en France. Je travaille principalement avec des clients locaux comme des restaurants, des professionnels de santé, des producteurs de boissons et des entreprises locales. Je suis bien sûr également disponible pour des projets à distance.",
     locationText2:
@@ -51,7 +55,7 @@ const t = {
     <div class="layout-two-column-img img-overlay-blur-left">
       <Photo
         src={imgWebDesignCapbretonHossegor}
-        alt="Capbreton - location of Billy Nightingale, web designer and developer"
+        alt={t.locationImageAlt}
         class="img-rad"
         loading="lazy"
       />
@@ -73,7 +77,7 @@ const t = {
     <div class="layout-two-column-img img-overlay-blur-right">
       <Photo
         src={imgBillyNightingaleSnowboardLaMongie}
-        alt="Billy Nightingale web designer and developer snowboarding in the La Mongie"
+        alt={t.interestsImageAlt}
         class="img-rad location__image--reversed"
         loading="lazy"
       />

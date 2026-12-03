@@ -74,7 +74,8 @@ const t = {
         />
       </div>
       <div class="landes-phone__texts">
-        <div class="landes-phone__text max-txt-width">
+        {/* The first text is the one showing before any scrolling: landesPhone.js moves "is-active" to the others */}
+        <div class="landes-phone__text is-active max-txt-width">
           <h2 class="landes-phone__title">
             {t.performanceHeading}
           </h2>
@@ -110,6 +111,24 @@ const t = {
       </div>
     </div>
   </div>
+  {/* Without scripts nothing swaps the texts, so the three are shown one under the other */}
+  <noscript>
+    <style is:inline>
+      .landes-phone {
+        height: auto;
+      }
+      .landes-phone__content {
+        position: static;
+      }
+      .landes-phone__texts {
+        display: block;
+      }
+      .landes-phone__text {
+        opacity: 1;
+        margin-bottom: 2rem;
+      }
+    </style>
+  </noscript>
 </section>
 
 <script>
@@ -149,11 +168,14 @@ const t = {
     width: 100%;
   }
 
+  /* The three texts share one grid cell and only the active one is seen. The
+     others are transparent, not removed: screen readers and the browser's
+     "find in page" still reach them. */
   .landes-phone__text {
     grid-area: 1/1;
     opacity: 0;
-    visibility: hidden;
-    transition: opacity 5s ease;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -162,7 +184,7 @@ const t = {
 
   :global(.landes-phone__text.is-active) {
     opacity: 1;
-    visibility: visible;
+    pointer-events: auto;
   }
 
   @media screen and (max-width: 600px) {
@@ -181,6 +203,30 @@ const t = {
 
     .landes-phone__text {
       display: block;
+    }
+  }
+
+  /* On a screen too short to hold the phone and a text together (a small
+     phone, or a phone held sideways), the section does not stay in place
+     while it scrolls: its last lines could never be reached. The three texts
+     are shown one under the other. */
+  @media (max-height: 600px) {
+    .landes-phone {
+      height: auto;
+    }
+
+    .landes-phone__content {
+      position: static;
+    }
+
+    .landes-phone__texts {
+      display: block;
+    }
+
+    .landes-phone__text {
+      opacity: 1;
+      pointer-events: auto;
+      margin-bottom: var(--space-6);
     }
   }
 </style>

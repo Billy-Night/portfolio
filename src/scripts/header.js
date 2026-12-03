@@ -1,12 +1,10 @@
-// Header: the full-screen menu and its button, the logo's morph, the language switch, and the smaller header after scrolling.
+// Header: the full-screen menu and its button, the language switch, and the smaller header after scrolling.
 // Used by src/components/Header.astro.
 
-import { gsap } from "gsap";
-import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
-// Optional scramble effect on the menu links. To remove it, delete this line and menuLetters.js.
-import "./menuLetters.js";
-
-gsap.registerPlugin(MorphSVGPlugin);
+// The animations (the icon and logo morphs, the hover effects, the menu letters)
+// need GSAP, which is large. They are in headerMotion.js, loaded after the page
+// or when the visitor first reaches for the header (see the end of this file).
+// Everything here works without it.
 
 const header = document.querySelector(".header");
 const navHeight = header.getBoundingClientRect().height;
@@ -16,80 +14,23 @@ const menu = header.querySelector(".menu");
 // Everything the open menu covers
 const pageContent = document.querySelectorAll("main, footer");
 
-// The button's icon: the two lines of src/assets/art/hamburger-menu.svg morph
-// into the two strokes of a cross, drawn on the same 220px canvas. Playing the
-// timeline makes the cross; reversing it brings the lines back.
-const iconLines = menuBtn.querySelectorAll("path");
-// The cross is drawn against the right edge of the canvas, where the lines end,
-// so the button's icon keeps the same right-hand edge in both shapes.
+// The button's icon: the two lines of src/assets/art/hamburger-menu.svg become
+// the two strokes of a cross, drawn on the same 220px canvas. The cross is
+// drawn against the right edge of the canvas, where the lines end, so the
+// button's icon keeps the same right-hand edge in both shapes.
+const iconLines = [...menuBtn.querySelectorAll("path")];
+const LINES = iconLines.map((line) => line.getAttribute("d"));
 const CROSS = ["M80 40L220 180", "M80 180L220 40"];
-const iconMorph = gsap.timeline({
-  paused: true,
-  defaults: { duration: 0.35, ease: "power2.inOut" },
-});
-iconLines.forEach((line, i) => iconMorph.to(line, { morphSVG: CROSS[i] }, 0));
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-// The logo: while the pointer or the keyboard is on it, the bird morphs into
-// the N, and back when it leaves. The N is the shape in src/assets/art/N.512.svg,
-// scaled from its 512px canvas to 520px and centred on the logo's 650px canvas
-// (so if that file changes, this path must be worked out again). One stray
-// point from the file's top edge is left out. The bird's eye is a separate
-// small shape, which just fades out.
-const LOGO_N =
-  "M585 585H402.12L158.07 165.35H138.54C138.54 165.35 200.37 278.33 200.37 381.49V585H65V65.7H246.58L491.93 484.65H511.46C511.46 484.65 449.63 378.68 449.63 269.21V65.7H585Z";
-const logoLink = header.querySelector(".nav__link");
-const [birdBody, birdEye] = logoLink.querySelectorAll(".nav__logo path");
-const logoMorph = gsap
-  .timeline({ paused: true, defaults: { ease: "power2.inOut" } })
-  .to(birdBody, { morphSVG: LOGO_N, duration: 0.5 }, 0)
-  .to(birdEye, { opacity: 0, duration: 0.15 }, 0);
+/** What headerMotion.js gives back once it has loaded: until then the icon changes shape at once */
+let motion = null;
 
-const showN = () => !reducedMotion.matches && logoMorph.play();
-const showBird = () => logoMorph.reverse();
-logoLink.addEventListener("mouseenter", showN);
-logoLink.addEventListener("mouseleave", showBird);
-logoLink.addEventListener("focus", () => logoLink.matches(":focus-visible") && showN());
-logoLink.addEventListener("blur", showBird);
-
-// Hovering the button empties each line and fills it again. The top line
-// travels forwards (left to right) and the bottom one backwards, and the bottom
-// one starts later and takes longer, so the two never move together.
-// pathLength makes each line 1 unit long whatever its shape, so a dash of 1
-// with a gap of 1 is the whole line, and the dash offset slides it out of view:
-// towards -1 it leaves by the end of the line, towards 1 by the start.
-// These are set as SVG attributes, not styles: GSAP rounds a style in px to a
-// whole number, which would make the lines jump instead of slide.
-const [topLine, bottomLine] = iconLines;
-const dashOffset = (value) => ({ attr: { "stroke-dashoffset": value } });
-iconLines.forEach((line) => {
-  line.setAttribute("pathLength", "1");
-  line.setAttribute("stroke-dasharray", "1 1");
-  line.setAttribute("stroke-dashoffset", "0");
-});
-
-const iconHover = gsap
-  .timeline({ paused: true })
-  .to(topLine, { ...dashOffset(-1), duration: 0.3, ease: "power2.in" }, 0)
-  .fromTo(
-    topLine,
-    dashOffset(1),
-    { ...dashOffset(0), duration: 0.45, ease: "power2.out", immediateRender: false },
-    0.3,
-  )
-  .to(bottomLine, { ...dashOffset(1), duration: 0.45, ease: "power2.in" }, 0.1)
-  .fromTo(
-    bottomLine,
-    dashOffset(-1),
-    { ...dashOffset(0), duration: 0.6, ease: "power2.out", immediateRender: false },
-    0.55,
-  );
-
-// One full run per hover: moving off and on again mid-run does not restart it
-menuBtn.addEventListener("mouseenter", () => {
-  if (!reducedMotion.matches && !iconHover.isActive()) iconHover.restart();
-});
+const setIcon = (open) => {
+  if (motion) motion.setIcon(open);
+  else iconLines.forEach((line, i) => line.setAttribute("d", open ? CROSS[i] : LINES[i]));
+};
 
 let menuOpen = false;
 
@@ -103,10 +44,9 @@ const setMenuOpen = (open) => {
   menuBtn.setAttribute("aria-expanded", String(open));
   menuBtn.setAttribute("aria-label", open ? menuBtn.dataset.labelClose : menuBtn.dataset.labelOpen);
 
-  // With reduced motion the icon changes at once, without the morph
-  if (reducedMotion.matches) iconMorph.pause(open ? iconMorph.duration() : 0);
-  else if (open) iconMorph.play();
-  else iconMorph.reverse();
+  // The lines morph into a cross, or change at once: with reduced motion, or
+  // while the animations have not loaded yet
+  setIcon(open);
 
   // While the menu is open the page behind it does not scroll, and the
   // keyboard and screen readers cannot reach it.
@@ -239,3 +179,37 @@ header.addEventListener("focusin", () => {
   putBack();
   requestAnimationFrame(putBack);
 });
+
+// The animations. With reduced motion none of them plays, so they are not loaded at all.
+let motionRequested = false;
+const loadMotion = () => {
+  if (motionRequested || reducedMotion.matches) return;
+  motionRequested = true;
+  import("./headerMotion.js")
+    .then(({ initHeaderMotion }) => {
+      motion = initHeaderMotion({
+        header,
+        menuBtn,
+        iconLines,
+        lineShapes: LINES,
+        crossShapes: CROSS,
+        reducedMotion,
+        isMenuOpen: () => menuOpen,
+      });
+    })
+    // Without them the header still works: the icon changes shape at once
+    .catch((error) => console.error(error));
+};
+
+// Loaded as soon as the visitor reaches for the header...
+["pointerenter", "focusin", "touchstart"].forEach((type) => {
+  header.addEventListener(type, loadMotion, { once: true, passive: true });
+});
+// ...and otherwise once the page has finished loading and the browser has a
+// quiet moment, so they never compete with the page's own content.
+const loadMotionWhenIdle = () => {
+  if ("requestIdleCallback" in window) window.requestIdleCallback(loadMotion, { timeout: 3000 });
+  else setTimeout(loadMotion, 1500);
+};
+if (document.readyState === "complete") loadMotionWhenIdle();
+else window.addEventListener("load", loadMotionWhenIdle, { once: true });

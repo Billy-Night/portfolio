@@ -31,8 +31,11 @@ const headingReverse = !reverse && "project-card__heading--align-right";
 
 <article class:list={[reverse && "project-card--reverse", "project-card"]}>
   <div class="project-card__text">
-    <h3 class:list={["project-card__category", headingReverse]}>{category}</h3>
-    <h4 class:list={["project-card__name", headingReverse]}>{name}</h4>
+    {/* The project's name is the heading. The category is a line above it, with the look of a heading only. */}
+    <hgroup>
+      <p class:list={["h3-style project-card__category", headingReverse]}>{category}</p>
+      <h3 class:list={["h4-style project-card__name", headingReverse]}>{name}</h3>
+    </hgroup>
     <div class="project__glass-back">
       <slot />
     </div>

@@ -38,42 +38,42 @@ const t = {
   <div class="technologies__list">
     <div class="technologies__group">
       <h3 class="h4-style">{t.projectManagementHeading}</h3>
-      <div class="technologies__items">
-        <span>Google Drive</span>
-        <span>Notion</span>
-        <span>Trello</span>
-        <span>ClickUp</span>
-      </div>
+      <ul class="technologies__items">
+        <li>Google Drive</li>
+        <li>Notion</li>
+        <li>Trello</li>
+        <li>ClickUp</li>
+      </ul>
     </div>
     <div class="technologies__group">
       <h3 class="h4-style">Design</h3>
-      <div class="technologies__items">
-        <span>Relume</span>
-        <span>Figma</span>
-        <span>Affinity</span>
-        <span>Unicorn studio</span>
-      </div>
+      <ul class="technologies__items">
+        <li>Relume</li>
+        <li>Figma</li>
+        <li>Affinity</li>
+        <li>Unicorn studio</li>
+      </ul>
     </div>
     <div class="technologies__group">
       <h3 class="h4-style">{t.developmentHeading}</h3>
-      <div class="technologies__items">
-        <span>Wordpress</span>
-        <span>Elementor Pro</span>
-        <span>HTML</span>
-        <span>CSS</span>
-        <span>JavaScript</span>
-        <span>React</span>
-        <span>NodeJS</span>
-        <span>MySQL</span>
-      </div>
+      <ul class="technologies__items">
+        <li>Wordpress</li>
+        <li>Elementor Pro</li>
+        <li>HTML</li>
+        <li>CSS</li>
+        <li>JavaScript</li>
+        <li>React</li>
+        <li>NodeJS</li>
+        <li>MySQL</li>
+      </ul>
     </div>
     <div class="technologies__group">
       <h3 class="h4-style">{t.deploymentHeading}</h3>
-      <div class="technologies__items">
-        <span>Hostinger</span>
-        <span>Netlify Pro</span>
-        <span>Railway</span>
-      </div>
+      <ul class="technologies__items">
+        <li>Hostinger</li>
+        <li>Netlify Pro</li>
+        <li>Railway</li>
+      </ul>
     </div>
   </div>
 </section>
@@ -107,6 +107,9 @@ const t = {
   }
 
   .technologies__items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     display: flex;
     flex-direction: row;
     justify-content: center;
@@ -114,7 +117,7 @@ const t = {
     flex-wrap: wrap;
   }
 
-  .technologies__items > :global(span) {
+  .technologies__items > :global(li) {
     background-color: var(--gold);
     padding: var(--space-3);
     border-radius: var(--corner-rad);
@@ -125,6 +128,13 @@ const t = {
   @media screen and (max-width: 848px) {
     .technologies__list {
       grid-template-columns: 1fr;
+    }
+  }
+
+  /* Forced colours remove the gold background: an outline keeps each name a box */
+  @media (forced-colors: active) {
+    .technologies__items > :global(li) {
+      outline: 1px solid CanvasText;
     }
   }
 </style>

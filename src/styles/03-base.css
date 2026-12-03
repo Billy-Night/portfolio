@@ -7,6 +7,12 @@ body {
 }
 
 html {
+  /* The site is dark only: the browser draws scrollbars and form fields to
+     match. The light contact form panel says otherwise for itself. */
+  color-scheme: dark;
+  /* A link to a place in the page, or the keyboard focus moving to an element,
+     scrolls it clear of the header, which stays at the top of the screen */
+  scroll-padding-top: 6rem;
   cursor:
     url("/assets/icons/cursor_polgon_24x24.png") 1 1,
     auto;
@@ -97,6 +103,20 @@ h5,
   font-weight: 400;
 }
 
+/* A heading that runs over two or more lines is broken into lines of about the
+   same length, in place of one full line and a short last one. Page titles
+   (h1) are left out: the scripts of the hero titles measure them. Browsers
+   that do not know the property break lines as before. */
+h2,
+h3,
+h4,
+h5,
+.h2-style,
+.h3-style,
+.h4-style {
+  text-wrap: balance;
+}
+
 /* Images. There is no width here on purpose: each component sizes its own
    images. One that sets none shows at the size of its file. */
 img {
@@ -115,4 +135,13 @@ a {
 
 a:hover {
   color: var(--white);
+}
+
+/* A link inside a paragraph is underlined, so that it does not stand out from
+   the text around it by colour alone (gold beside near-white text is too
+   close for some readers). Buttons and menu links are not in paragraphs, or
+   set their own decoration with a class, which outranks this rule. */
+p a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }

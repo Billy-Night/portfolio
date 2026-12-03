@@ -15,6 +15,7 @@ const r = (key: RouteKey) => routes[key][lang];
 const t = {
   en: {
     titleWord: "ABOUT",
+    photoAlt: "Portrait of Billy Nightingale looking at web design on laptop",
     introHeading: "A BRIEF INTRO",
     intro1:
       "I’m Billy Nightingale, a web designer and developer based in Capbreton, which is part of the Landes region in France. I help small local businesses create modern, high-performing websites that are fast, search-engine friendly, and designed to support real business growth.",
@@ -26,6 +27,7 @@ const t = {
   },
   fr: {
     titleWord: "À PROPOS",
+    photoAlt: "Portrait de Billy Nightingale regardant un design web sur son ordinateur portable",
     introHeading: "BRÈVE INTRODUCTION",
     intro1:
       "Je suis Billy Nightingale, web designer et développeur basé à Capbreton, dans les Landes, en France. J’aide les petites entreprises locales à créer des sites web modernes, performants, rapides, optimisés pour les moteurs de recherche et pensés pour soutenir leur croissance.",
@@ -43,7 +45,7 @@ const t = {
   <Photo
     slot="photo"
     src={imgBillyNightingaleWebDesignerCapbreton}
-    alt="Portrait of Billy Nightingale looking at web design on laptop"
+    alt={t.photoAlt}
     class="hero__photo--about"
     loading="eager"
     fetchpriority="high"

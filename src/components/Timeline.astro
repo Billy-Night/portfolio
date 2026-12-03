@@ -30,6 +30,7 @@ const { heading, intro, stepClass, id } = Astro.props;
   <div class="timeline__body">
     <div class="timeline__line-layer">
       <svg
+        aria-hidden="true"
         class="timeline__svg"
         viewBox="0 0 603 2137"
         preserveAspectRatio="none"
@@ -164,6 +165,14 @@ const { heading, intro, stepClass, id } = Astro.props;
 
   :global(.timeline__step-content) :global(p) {
     margin: 3px;
+  }
+
+  /* The points of a step are a list, shown without the browser's own bullets
+     and indent: each point has its own icon. */
+  :global(.timeline__points) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
 
   :global(.timeline__step-heading--about) {

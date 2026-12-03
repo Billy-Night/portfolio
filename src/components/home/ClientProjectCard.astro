@@ -52,7 +52,8 @@ const t = {
       class="btn__second btn__second--light project-card__link"
       href={projectPaths(project.page.slug)[lang]}
     >
-      {t.pageLink} <span aria-hidden="true">→</span>
+      {t.pageLink}<span class="visually-hidden">: {project.name[lang]}</span>
+      <span aria-hidden="true">→</span>
     </a>
   ) : (
     project.liveUrl && <a
@@ -61,7 +62,8 @@ const t = {
       target="_blank"
       rel="noopener"
     >
-      {t.liveLink} <span aria-hidden="true">→</span>
+      {t.liveLink}<span class="visually-hidden">: {project.name[lang]}</span>
+      <span aria-hidden="true">→</span>
     </a>
   )}
 </ProjectCard>

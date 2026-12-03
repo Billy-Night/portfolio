@@ -2,65 +2,80 @@
 // /api/contact (the Netlify function in netlify/functions/contact.js, which forwards it to Make).
 // Used by src/components/contact/ContactForm.astro.
 
-const reasonField = document.querySelector("#reason");
-const projectFields = document.querySelector("#form-project-fields");
 const contactForm = document.querySelector("#contact-form");
-const seoObjectiveField = document.querySelector("#seo-objective-form");
-const seoBudgetField = document.querySelector("#SEO-budget-form");
-const websiteTimelineField = document.querySelector("#pref-time-website");
-const websiteBudgetField = document.querySelector("#website-budget-form");
-const seoTimelineField = document.querySelector("#pref-time-seo");
+const reasonField = document.querySelector("#reason");
 
-const statusSuccess = document.querySelector(".form-status-pass");
-const statusError = document.querySelector(".form-status-error");
+// The groups of fields that depend on the chosen reason
+const projectFields = document.querySelector("#form-project-fields");
+const websiteGroups = document.querySelectorAll("#website-budget-form, #pref-time-website");
+const seoGroups = document.querySelectorAll(
+  "#seo-objective-form, #SEO-budget-form, #pref-time-seo",
+);
 
-if (reasonField) {
-  reasonField.addEventListener("change", function () {
-    const chosenReason = reasonField.value;
-    if (chosenReason !== "general-question") {
-      projectFields.classList.remove("hide-element");
-    } else {
-      projectFields.classList.add("hide-element");
-    }
-    if (chosenReason !== "seo") {
-      // Show website options
-      websiteBudgetField.classList.replace("hide-element", "form-group");
-      websiteTimelineField.classList.replace("hide-element", "form-group");
-      // Hide SEO options
-      seoObjectiveField.classList.replace("form-group", "hide-element");
-      seoBudgetField.classList.replace("form-group", "hide-element");
-      seoTimelineField.classList.replace("form-group", "hide-element");
-    } else {
-      // Hide website options
-      websiteBudgetField.classList.replace("form-group", "hide-element");
-      websiteTimelineField.classList.replace("form-group", "hide-element");
-      // Show SEO options
-      seoObjectiveField.classList.replace("hide-element", "form-group");
-      seoBudgetField.classList.replace("hide-element", "form-group");
-      seoTimelineField.classList.replace("hide-element", "form-group");
-    }
+const submitButton = contactForm?.querySelector('[type="submit"]');
+// Where the result is written, and the two results it can show
+const statusRegion = document.querySelector(".form-status");
+const successMessage = document.querySelector(".form-status-pass");
+const errorMessage = document.querySelector(".form-status-error");
+
+/**
+ * Show or hide a group of fields. The fields of a hidden group are switched
+ * off: the browser then neither checks them nor sends them, so a value left in
+ * a field the visitor can no longer see cannot block the form or be sent.
+ */
+function setShown(group, shown) {
+  group.classList.toggle("hide-element", !shown);
+  group.querySelectorAll("input, select, textarea").forEach((field) => {
+    field.disabled = !shown;
   });
 }
 
+function showFieldsForReason() {
+  const reason = reasonField.value;
+  const isProject = reason !== "" && reason !== "general-question";
+
+  // First the whole block, then the groups inside it: the order matters,
+  // because both switch the same fields on and off.
+  setShown(projectFields, isProject);
+  websiteGroups.forEach((group) => setShown(group, isProject && reason !== "seo"));
+  seoGroups.forEach((group) => setShown(group, isProject && reason === "seo"));
+}
+
+if (reasonField && projectFields) {
+  reasonField.addEventListener("change", showFieldsForReason);
+  // Also now: after a reload, the browser may have kept the reason chosen before
+  showFieldsForReason();
+}
+
+/** Write a result where screen readers announce it: a plain text, or a copy of one of the two result messages */
+function showStatus(message) {
+  if (!statusRegion) return;
+  if (typeof message === "string") {
+    statusRegion.textContent = message;
+  } else {
+    statusRegion.replaceChildren(...message.cloneNode(true).childNodes);
+  }
+}
+
 if (contactForm) {
-  //* NEW code test to hide MAKE API in Netlify functions
   contactForm.addEventListener("submit", async (e) => {
     e.preventDefault();
 
+    // One send at a time: a second press while the first is on its way does nothing
+    if (submitButton?.disabled) return;
+
     const form = e.target;
     const formData = new FormData(form);
+    // From now on the result is shown by this script (see the styles in ContactForm.astro)
+    form.dataset.handled = "";
 
-    // Honeypot (client-side)
-    try {
-      if (formData.get("web-check") !== "") throw new Error("Bot detected");
-    } catch (err) {
-      console.error(err);
+    // Honeypot (client-side). A person never sees that field; if it is filled
+    // in all the same, they are shown the error with the email address.
+    if (formData.get("web-check") !== "") {
+      console.error(new Error("Bot detected"));
+      showStatus(errorMessage);
       return;
     }
-
-    // const seoFeatures = formData.getAll('seo-features[]')
-    // formData.set('seo-features-joined', seoFeatures.join(', '))
-    // console.log(formData)
 
     const payload = {
       formName: formData.get("form-name"),
@@ -82,6 +97,12 @@ if (contactForm) {
       webTimeline: formData.get("web-timeline") || null,
     };
 
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.setAttribute("aria-busy", "true");
+    }
+    showStatus(statusRegion?.dataset.sending || "");
+
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
@@ -94,13 +115,18 @@ if (contactForm) {
         throw new Error(typeof err === "string" ? err : err.error || "Unknown error");
       }
 
-      statusError.classList.add("hide-element");
-      statusSuccess.classList.remove("hide-element");
+      showStatus(successMessage);
       form.reset();
+      // The reason is back on "Select an option": hide the project fields again
+      if (reasonField && projectFields) showFieldsForReason();
     } catch (err) {
       console.error(err);
-      statusSuccess.classList.add("hide-element");
-      statusError.classList.remove("hide-element");
+      showStatus(errorMessage);
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.removeAttribute("aria-busy");
+      }
     }
   });
 }

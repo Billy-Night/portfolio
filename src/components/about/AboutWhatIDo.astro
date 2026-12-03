@@ -26,9 +26,11 @@ const t = {
     designText2:
       "Creating assets like SVGs, icons and editing images with Affinity and Adobe to enhance the visual experience",
     projectsButton: "PROJECTS",
+    seoImageAlt: "Billy Nightingale using Google Lighthouse to optimise websites",
     seoHeading: "SEO & PERFORMANCE OPTIMISATION",
     seoText:
       "Optimise performance and SEO to drive traffic and increase revenue, I strive to provide the fastest most accessible sites with great user experience.",
+    developmentImageAlt: "Billy Nightingale using VSCode for web development",
     developmentHeading: "WEBSITE DEVELOPMENT",
     developmentText:
       "Full-stack web development, developing products and tools. I develop website using tool such as Wordpress and Elementor but also full-stack application through programming with languages such as JavaScript, frameworks like React and Node.JS",
@@ -43,9 +45,11 @@ const t = {
     designText2:
       "Création d’éléments visuels comme des SVG, des icônes et retouche d’images avec Affinity et Adobe afin d’améliorer l’expérience visuelle.",
     projectsButton: "PROJETS",
+    seoImageAlt: "Billy Nightingale utilisant Google Lighthouse pour optimiser des sites web",
     seoHeading: "OPTIMISATION SEO & PERFORMANCE",
     seoText:
       "J’optimise les performances et le SEO afin d’augmenter le trafic et les revenus. Je cherche à créer des sites rapides, accessibles et offrant une excellente expérience utilisateur.",
+    developmentImageAlt: "Billy Nightingale utilisant VSCode pour le développement web",
     developmentHeading: "DÉVELOPPEMENT WEB",
     developmentText:
       "Développement web full-stack, création de produits et d’outils numériques. Je développe des sites avec des outils comme WordPress et Elementor, mais aussi des applications full-stack avec des langages comme JavaScript et des frameworks comme React et Node.js.",
@@ -78,7 +82,7 @@ const t = {
     <Photo
       slot="image"
       src={imgBillyNightingaleWebOptimistationLighthouse}
-      alt="Billy Nightingale using Google Lighthouse to optimise websites"
+      alt={t.seoImageAlt}
       loading="lazy"
     />
     <h3>{t.seoHeading}</h3>
@@ -95,7 +99,7 @@ const t = {
     <Photo
       slot="image"
       src={imgBillyNightingaleWebDevelopment}
-      alt="Billy Nightingale using VSCode for web development"
+      alt={t.developmentImageAlt}
       loading="lazy"
     />
     <h3>{t.developmentHeading}</h3>

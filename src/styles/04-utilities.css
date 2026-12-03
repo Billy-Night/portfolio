@@ -11,6 +11,30 @@
   display: none;
 }
 
+/* Kept for screen readers and hidden from the screen. It shows again while it
+   holds the keyboard focus, which is what the "skip to content" link needs. */
+.visually-hidden:not(:focus, :active) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The "skip to main content" link, shown at the top of the page while it has the keyboard focus */
+.skip-link:focus {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 2000;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--corner-rad);
+  background-color: var(--gold);
+  color: var(--dark);
+  font-family: var(--mono);
+}
+
 .xl-heading {
   font-family: var(--display);
   font-size: clamp(2.75rem, 2.379rem + 1.854vw, 4.5rem);
@@ -179,6 +203,14 @@
 .gradient {
   background: var(--divider-gradient);
   height: 2px;
+}
+
+/* Forced colours remove gradients: the divider is drawn in the text colour */
+@media (forced-colors: active) {
+  .gradient {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
 }
 
 .glass__back {

@@ -15,6 +15,7 @@ const r = (key: RouteKey) => routes[key][lang];
 const t = {
   en: {
     titleText: "GROW YOUR BUSINESS",
+    photoAlt: "Portrait of Billy Nightingale looking at web design on laptop",
     subheading: "CREATING WEBSITES & SYSTEMS",
     introStart: "I'm",
     introRest:
@@ -26,6 +27,7 @@ const t = {
   },
   fr: {
     titleText: "DÉVELOPPEZ VOTRE ENTREPRISE",
+    photoAlt: "Portrait de Billy Nightingale regardant un design web sur son ordinateur portable",
     subheading: "CRÉATION DE SITE WEB ET SYSTÈMES",
     introStart: "Je suis",
     introRest:
@@ -51,7 +53,7 @@ const t = {
     slot="photo"
     src={imgBillyNightingalePortraitStandingLaptopV4}
     maxWidth={750}
-    alt="Portrait of Billy Nightingale looking at web design on laptop"
+    alt={t.photoAlt}
     class="hero__photo--home"
     loading="eager"
     fetchpriority="high"

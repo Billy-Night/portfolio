@@ -37,23 +37,24 @@ const t = {
 <section class="sections sec-services-main" id="services-page__main-services">
   <div class="services-main-title">
     <h2 class="section-sub-headings">{t.heading}</h2>
-    <h3>{t.subheading}</h3>
+    {/* A line under the heading, not a heading of its own: it only has the look of one */}
+    <p class="h3-style">{t.subheading}</p>
   </div>
   <div class="services-main-blocks">
     <div class="service-card">
-      <h2>Web Design</h2>
+      <h3 class="h2-style">Web Design</h3>
       <p class="max-txt-width">
         {t.designText}
       </p>
     </div>
     <div class="service-card">
-      <h2>{t.developmentHeading}</h2>
+      <h3 class="h2-style">{t.developmentHeading}</h3>
       <p class="max-txt-width">
         {t.developmentText}
       </p>
     </div>
     <div class="service-card">
-      <h2>SEO</h2>
+      <h3 class="h2-style">SEO</h3>
       {/* The French page limits this paragraph's width; the English page does not */}
       <p class={lang === "fr" ? "max-txt-width" : undefined}>
         {t.seoText}
@@ -70,7 +71,7 @@ const t = {
     margin-bottom: var(--space-6);
   }
 
-  .services-main-title :global(h3) {
+  .services-main-title :global(.h3-style) {
     font-family: var(--sans);
     font-size: var(--title-6);
     color: var(--body-colour);
@@ -85,23 +86,25 @@ const t = {
 
   .service-card:nth-child(1) {
     grid-column: span 12;
-    height: 350px;
+    min-height: 350px;
   }
 
   .service-card:nth-child(2) {
     grid-column: span 8;
-    height: 350px;
+    min-height: 350px;
   }
 
   .service-card:nth-child(3) {
     grid-column: span 4;
-    height: 350px;
+    min-height: 350px;
   }
 
+  /* A least height, not a fixed one: a card grows when its text needs more
+     room (larger text, a longer translation, a narrow screen). */
   .service-card {
     position: relative;
     transition: var(--transition-lift);
-    height: 350px;
+    min-height: 350px;
     background-color: var(--glass-bg-light);
     border: var(--glass-border);
     border-radius: var(--corner-rad);
@@ -113,7 +116,7 @@ const t = {
     justify-content: center;
     align-items: center;
     text-align: center;
-    padding: 0 var(--space-6) 0 var(--space-6);
+    padding: var(--space-4) var(--space-6);
   }
 
   .service-card:hover {
@@ -138,17 +141,17 @@ const t = {
     }
     .service-card:nth-child(1) {
       grid-column: span 12;
-      height: 300px;
+      min-height: 300px;
     }
 
     .service-card:nth-child(2) {
       grid-column: span 7;
-      height: 300px;
+      min-height: 300px;
     }
 
     .service-card:nth-child(3) {
       grid-column: span 5;
-      height: 300px;
+      min-height: 300px;
     }
   }
 
@@ -158,17 +161,25 @@ const t = {
     }
     .service-card:nth-child(1) {
       grid-column: span 12;
-      height: 300px;
+      min-height: 300px;
     }
 
     .service-card:nth-child(2) {
       grid-column: span 12;
-      height: 300px;
+      min-height: 300px;
     }
 
     .service-card:nth-child(3) {
       grid-column: span 12;
-      height: 300px;
+      min-height: 300px;
+    }
+  }
+
+  /* Reduced motion: the card does not lift on hover. This must come after the
+     rules above that move it. */
+  @media (prefers-reduced-motion: reduce) {
+    .service-card:hover {
+      transform: none;
     }
   }
 </style>

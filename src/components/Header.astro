@@ -135,7 +135,12 @@ const linkedIn =
   <nav class="menu" id="site-menu" aria-label={labels.navLabel}>
     <ul class="menu__list">
       {links.map((link) => <li>
-        <a class="menu__link" href={link.href}>
+        {/* aria-current tells screen readers which link is the page they are on; the styles underline it */}
+        <a
+          class="menu__link"
+          href={link.href}
+          aria-current={link.href === paths[lang] ? "page" : undefined}
+        >
           {link.text}
         </a>
       </li>)}
@@ -158,6 +163,7 @@ const linkedIn =
             >
               <svg
                 class="social__icons"
+                aria-hidden="true"
                 fill="currentColor"
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 448 512"
@@ -176,6 +182,7 @@ const linkedIn =
             >
               <svg
                 class="social__icons"
+                aria-hidden="true"
                 fill="currentColor"
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 448 512"
@@ -388,9 +395,12 @@ const linkedIn =
     background: var(--glass-bg-light);
   }
 
-  /* The language of the current page */
+  /* The language of the current page: gold, and underlined so that it does not
+     stand out by colour alone */
   .lang__option[aria-current] {
     color: var(--bright-gold);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
 
   .menu-btn--hamburger {
@@ -469,9 +479,26 @@ const linkedIn =
     transition: opacity 0.2s ease;
   }
 
-  /* Hovering one link fades the others */
+  /* The link to the page the visitor is on is underlined. The line is drawn
+     under the link, not as a text decoration: the menu letters are split into
+     separate boxes (menuLetters.js), which a text decoration does not reach. */
+  .menu__link[aria-current] {
+    position: relative;
+  }
+
+  .menu__link[aria-current]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-bottom: 2px solid currentColor;
+  }
+
+  /* Hovering one link fades the others. 0.6 is the faintest this gold can go
+     on the navy background and still be readable enough for large text. */
   .menu__list:has(.menu__link:hover) .menu__link:not(:hover) {
-    opacity: 0.5;
+    opacity: 0.6;
   }
 
   /* The two corner sections: "Based here" bottom left, "Reach out" bottom right */
@@ -547,9 +574,32 @@ const linkedIn =
     }
   }
 
+  /* Touch screens: the language switch, the menu button and the two social
+     icons are easier to press at 44px. The negative margin gives the space
+     back, so nothing moves. */
+  @media (pointer: coarse) {
+    .lang__button {
+      height: 44px;
+      margin-block: -2px;
+    }
+
+    .menu-btn--hamburger {
+      width: 44px;
+      height: 44px;
+      margin: -2px;
+    }
+
+    .menu__social {
+      padding: 10px;
+      margin: -10px;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .header,
     .nav__glass-back,
+    /* Named a second time with its other class: that rule would otherwise outrank this one */
+    .header--snap-shape .nav__glass-back,
     .menu,
     .lang__chevron {
       transition: none;

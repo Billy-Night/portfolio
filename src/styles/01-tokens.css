@@ -38,7 +38,8 @@
 
   /* fonts */
   --mono: "GeistMono", monospace;
-  --sans: "Switzer", sans-serif;
+  /* The stand-in holds the text font's place while it loads: see 02-fonts.css */
+  --sans: "Switzer", "Switzer-Standin", sans-serif;
   /* The stand-ins hold the title font's place while it loads: see 02-fonts.css */
   --display:
     "MgDisplay-Regular", "MgDisplay-Standin-Impact", "MgDisplay-Standin-Arial",
@@ -122,4 +123,15 @@
 
   /* The small lift used when hovering a panel */
   --transition-lift: transform 180ms ease, box-shadow 180ms ease;
+}
+
+/* Forced colours (the contrast themes of Windows). The browser replaces the
+   colours of text, borders and backgrounds with the theme's own, but drawings
+   (SVG fill and stroke) keep theirs: gold on a white theme is hard to see.
+   Here the two colours used for drawings follow the theme's text colour. */
+@media (forced-colors: active) {
+  :root {
+    --gold: CanvasText;
+    --metal-light: CanvasText;
+  }
 }

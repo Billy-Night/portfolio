@@ -19,14 +19,17 @@ const { lang } = Astro.props;
 const t = {
   en: {
     // What the banner says must match what ./consent.js does: nothing is
-    // loaded unless the visitor accepts.
-    text: "This site uses cookies to measure its audience, only if you accept.",
+    // loaded unless the visitor accepts. Google Analytics is linked to Google
+    // Ads, so accepting also covers measuring what the adverts bring.
+    text: "This site uses cookies to measure its audience and the results of its advertising, only if you accept.",
+    label: "Cookies",
     policy: "Privacy policy",
     accept: "Accept",
     deny: "Deny",
   },
   fr: {
-    text: "Ce site utilise des cookies pour mesurer son audience, uniquement si vous les acceptez.",
+    text: "Ce site utilise des cookies pour mesurer son audience et les résultats de ses publicités, uniquement si vous les acceptez.",
+    label: "Cookies",
     policy: "Politique de confidentialité",
     accept: "Accepter",
     deny: "Refuser",
@@ -34,7 +37,7 @@ const t = {
 }[lang];
 ---
 
-<div class="cookie-banner dark__glass-back">
+<aside class="cookie-banner dark__glass-back" aria-label={t.label}>
   <p>{t.text}{" "}<a href={routes.privacy[lang]}>{t.policy}</a></p>
   <div class="cta-container">
     <button type="button" class="btn__primary btn__prim--light" id="cookie-accept">
@@ -42,7 +45,7 @@ const t = {
     </button>
     <button type="button" class="btn__second btn__second--light" id="cookie-deny">{t.deny}</button>
   </div>
-</div>
+</aside>
 
 <script>
   import "./consent.js";
