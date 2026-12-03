@@ -13,14 +13,13 @@
 // The orbit and the title measure are animated by src/scripts/heroTitle.js.
 interface Props {
   /** The large title */
-  title: string
+  title: string;
   /** An extra class for the title, for a language that needs a smaller size */
-  titleClass?: string | false
+  titleClass?: string | false;
 }
 
-const { title, titleClass } = Astro.props
+const { title, titleClass } = Astro.props;
 ---
-
 
 <section class="hero" id="intro">
   <svg
@@ -67,7 +66,8 @@ const { title, titleClass } = Astro.props
     <div class="hero__title-area">
       <div>
         {/* The space after the title word is part of the layout: the word and the title sit on one line */}
-        <slot name="title-word" />{' '}<h1 class:list={['hero__title', titleClass]}>
+        <slot name="title-word" />{" "}
+        <h1 class:list={["hero__title", titleClass]}>
           <span class="hero__title-text">{title}</span>
           <span class="hero__measure">
             <svg
@@ -100,23 +100,9 @@ const { title, titleClass } = Astro.props
                 stroke-width="1"
               />
 
-              <line
-                x1="1"
-                y1="0.5"
-                x2="14"
-                y2="0.5"
-                stroke="#75685b"
-                stroke-width="1"
-              />
+              <line x1="1" y1="0.5" x2="14" y2="0.5" stroke="#75685b" stroke-width="1" />
 
-              <line
-                x1="0"
-                y1="300.5"
-                x2="13"
-                y2="300.5"
-                stroke="#1b2024"
-                stroke-width="1"
-              />
+              <line x1="0" y1="300.5" x2="13" y2="300.5" stroke="#1b2024" stroke-width="1" />
             </svg>
             <span class="hero__measure-label"></span>
           </span>
@@ -154,10 +140,7 @@ const { title, titleClass } = Astro.props
           stroke-width="2"
           stroke-dasharray="4 4"
         />
-        <path
-          id="orbitPath1"
-          d="M 450 1 A 449 449 0 1 0 450 899 A 449 449 0 1 0 450 1"
-        />
+        <path id="orbitPath1" d="M 450 1 A 449 449 0 1 0 450 899 A 449 449 0 1 0 450 1" />
         <circle id="orbitDot1" r="10"></circle>
       </svg>
       <div class="hero__photo-frame">
@@ -195,22 +178,18 @@ const { title, titleClass } = Astro.props
           stroke-width="2"
           stroke-dasharray="4 4"
         />
-        <path
-          id="orbitPath2"
-          d="M 450 1 A 449 449 0 1 1 450 899 A 449 449 0 1 1 450 1"
-        />
+        <path id="orbitPath2" d="M 450 1 A 449 449 0 1 1 450 899 A 449 449 0 1 1 450 1" />
         <circle id="orbitDot2" r="10"></circle>
       </svg>
       <div class="hero__text">
-        <div class="hero__text-inner">
-          <slot /></div>
+        <div class="hero__text-inner"> <slot /></div>
       </div>
     </div>
   </div>
 </section>
 
 <script>
-  import '../scripts/heroTitle.js'
+  import "../scripts/heroTitle.js";
 </script>
 
 <!-- This component's own styles. They apply only to this component's elements; a selector in :global(...) also
@@ -303,8 +282,8 @@ const { title, titleClass } = Astro.props
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-areas:
-      'title title'
-      'image text';
+      "title title"
+      "image text";
     row-gap: var(--gap-2xl);
     column-gap: var(--gap-md);
     padding-bottom: var(--gap-xxl);
@@ -508,9 +487,9 @@ const { title, titleClass } = Astro.props
     .hero__grid {
       grid-template-columns: 1fr;
       grid-template-areas:
-        'title'
-        'image'
-        'text';
+        "title"
+        "image"
+        "text";
       row-gap: var(--gap-lg);
     }
 

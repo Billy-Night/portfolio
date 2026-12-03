@@ -1,29 +1,31 @@
 ---
 // Shared by the English and French pages. Text that differs is in the table below.
-import type { Lang } from '../../i18n/routes'
+import type { Lang } from "../../i18n/routes";
 
 interface Props {
-  lang: Lang
+  lang: Lang;
 }
 
-const { lang } = Astro.props
+const { lang } = Astro.props;
 
 const t = {
   en: {
     heading: "THE TECHNOLOGIES AND TOOLS",
-    intro: "The technologies I choose for a project depend on the scope and requirements of the website or application, I work with the latest cutting edge technology, but I always choose what is practical for the size and budget of the project, some of the main technologies I work with are",
+    intro:
+      "The technologies I choose for a project depend on the scope and requirements of the website or application, I work with the latest cutting edge technology, but I always choose what is practical for the size and budget of the project, some of the main technologies I work with are",
     projectManagementHeading: "Project Management",
     deploymentHeading: "Deployment",
     developmentHeading: "Development",
   },
   fr: {
     heading: "LES TECHNOLOGIES ET OUTILS",
-    intro: "Les technologies que je choisis pour un projet dépendent de son périmètre et des besoins du site web ou de l’application. Je travaille avec des technologies modernes, mais je privilégie toujours les solutions les plus adaptées à la taille et au budget du projet. Voici quelques-unes des principales technologies avec lesquelles je travaille :",
+    intro:
+      "Les technologies que je choisis pour un projet dépendent de son périmètre et des besoins du site web ou de l’application. Je travaille avec des technologies modernes, mais je privilégie toujours les solutions les plus adaptées à la taille et au budget du projet. Voici quelques-unes des principales technologies avec lesquelles je travaille :",
     projectManagementHeading: "Gestion de projet",
     deploymentHeading: "Déploiement",
     developmentHeading: "Développement",
   },
-}[lang]
+}[lang];
 ---
 
 <section class="sections">

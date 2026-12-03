@@ -1,14 +1,14 @@
 ---
 // Shared by the English and French pages. Text that differs is in the table below.
-import Photo from '../Photo.astro'
-import imgPortraitSittingWorkingV2 from '../../assets/images/portraits/portrait_sitting_working_v2.webp'
-import type { Lang } from '../../i18n/routes'
+import Photo from "../Photo.astro";
+import imgPortraitSittingWorkingV2 from "../../assets/images/portraits/portrait_sitting_working_v2.webp";
+import type { Lang } from "../../i18n/routes";
 
 interface Props {
-  lang: Lang
+  lang: Lang;
 }
 
-const { lang } = Astro.props
+const { lang } = Astro.props;
 
 const t = {
   en: {
@@ -23,7 +23,7 @@ const t = {
     projectManagementLink: "Gestion projet",
     imageAlt: "Billy Nightingale travaille sur le web design et développement à Capbreton",
   },
-}[lang]
+}[lang];
 ---
 
 <section class="services-hero-section">
@@ -46,10 +46,7 @@ const t = {
         >
       </p>
       <p class="services-intro-word h2-style">
-        <a
-          href="#services-page__main-services"
-          class="paint-text flip-text"
-          data-replace="SEO"
+        <a href="#services-page__main-services" class="paint-text flip-text" data-replace="SEO"
           ><span>SEO</span></a
         >
       </p>
@@ -69,11 +66,7 @@ const t = {
           ><span>{t.projectManagementLink}</span></a
         >
       </p>
-      <Photo
-        src={imgPortraitSittingWorkingV2}
-        alt={t.imageAlt}
-        loading="eager"
-      />
+      <Photo src={imgPortraitSittingWorkingV2} alt={t.imageAlt} loading="eager" />
     </div>
   </div>
 </section>
@@ -138,7 +131,7 @@ const t = {
   }
 
   .flip-text::before {
-    content: '';
+    content: "";
     bottom: 0;
     height: 2px;
     background-color: var(--font-colour-dark);

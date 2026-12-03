@@ -1,22 +1,17 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro'
-import { business, person, service, website } from '../../data/schema'
-import Header from '../../components/Header.astro'
-import HomeHero from '../../components/home/HomeHero.astro'
-import HomeServices from '../../components/home/HomeServices.astro'
-import HomeProjects from '../../components/home/HomeProjects.astro'
-import HomeProcess from '../../components/home/HomeProcess.astro'
-import HomeReviews from '../../components/home/HomeReviews.astro'
-import HomeContact from '../../components/home/HomeContact.astro'
-import HomeFaq from '../../components/home/HomeFaq.astro'
-import Footer from '../../components/Footer.astro'
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { business, person, service, website } from "../../data/schema";
+import Header from "../../components/Header.astro";
+import HomeHero from "../../components/home/HomeHero.astro";
+import HomeServices from "../../components/home/HomeServices.astro";
+import HomeProjects from "../../components/home/HomeProjects.astro";
+import HomeProcess from "../../components/home/HomeProcess.astro";
+import HomeReviews from "../../components/home/HomeReviews.astro";
+import HomeContact from "../../components/home/HomeContact.astro";
+import HomeFaq from "../../components/home/HomeFaq.astro";
+import Footer from "../../components/Footer.astro";
 
-const jsonLd = [
-  website('fr'),
-  business('fr'),
-  person('fr'),
-  service('fr'),
-]
+const jsonLd = [website("fr"), business("fr"), person("fr"), service("fr")];
 ---
 
 <BaseLayout
@@ -26,11 +21,13 @@ const jsonLd = [
   description="Création de site web, web design, développement web et SEO à Capbreton dans les Landes. Sites modernes et performants pour les entreprises locales."
   og={{
     title: "Billy Nightingale | Web Designer & Développeur Web",
-    description: "Création de site web, web design, développement web et SEO à Capbreton dans les Landes. Sites modernes et performants pour les entreprises locales.",
+    description:
+      "Création de site web, web design, développement web et SEO à Capbreton dans les Landes. Sites modernes et performants pour les entreprises locales.",
   }}
   twitter={{
     title: "Billy Nightingale | Web Designer & Développeur Web",
-    description: "Création de site web, web design, développement web et SEO à Capbreton dans les Landes. Sites modernes et performants pour les entreprises locales.",
+    description:
+      "Création de site web, web design, développement web et SEO à Capbreton dans les Landes. Sites modernes et performants pour les entreprises locales.",
   }}
   jsonLd={jsonLd}
 >

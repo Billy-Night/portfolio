@@ -3,19 +3,18 @@
 // is, the problem, the result) with one link, to the project's own page or,
 // for a project without one, to the client's website. The text comes from
 // `clientProjects` in src/data/projects.ts.
-import ProjectCard from './ProjectCard.astro'
-import { projectPaths, type Lang } from '../../i18n/routes'
-import type { ClientProject } from '../../data/projects'
+import ProjectCard from "./ProjectCard.astro";
+import { projectPaths, type Lang } from "../../i18n/routes";
+import type { ClientProject } from "../../data/projects";
 
 interface Props {
-  project: ClientProject
-  lang: Lang
+  project: ClientProject;
+  lang: Lang;
   /** Put the screenshot on the other side. HomeProjects.astro sets this on every second project. */
-  reverse: boolean
+  reverse: boolean;
 }
 
-const { project, lang, reverse } = Astro.props
-
+const { project, lang, reverse } = Astro.props;
 
 const t = {
   en: {
@@ -30,7 +29,7 @@ const t = {
     pageLink: "Voir le projet",
     liveLink: "Voir le site",
   },
-}[lang]
+}[lang];
 ---
 
 <ProjectCard
@@ -48,19 +47,23 @@ const t = {
     <dt>{t.result}</dt>
     <dd>{project.card.result[lang]}</dd>
   </dl>
-  {
-    project.page ? (
-      <a class="btn__second btn__second--light project-card__link" href={projectPaths(project.page.slug)[lang]}>
-        {t.pageLink} <span aria-hidden="true">→</span>
-      </a>
-    ) : (
-      project.liveUrl && (
-        <a class="btn__second btn__second--light project-card__link" href={project.liveUrl} target="_blank" rel="noopener">
-          {t.liveLink} <span aria-hidden="true">→</span>
-        </a>
-      )
-    )
-  }
+  {project.page ? (
+    <a
+      class="btn__second btn__second--light project-card__link"
+      href={projectPaths(project.page.slug)[lang]}
+    >
+      {t.pageLink} <span aria-hidden="true">→</span>
+    </a>
+  ) : (
+    project.liveUrl && <a
+      class="btn__second btn__second--light project-card__link"
+      href={project.liveUrl}
+      target="_blank"
+      rel="noopener"
+    >
+      {t.liveLink} <span aria-hidden="true">→</span>
+    </a>
+  )}
 </ProjectCard>
 
 <!-- This component's own styles. They apply only to this component's elements; a selector in :global(...) also

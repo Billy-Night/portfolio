@@ -10,11 +10,11 @@ The automatic checks this site has, where each one runs, and how to prove it sti
 
 **Where it runs:**
 
-| Where | Command | What a type error does |
-| --- | --- | --- |
-| On your machine | `npm run build` | The build stops with exit code 1, before any page is built |
-| Netlify, on a pull request | `npm run build` (from [netlify.toml](../netlify.toml)) | The `deploy-preview` check on the pull request fails |
-| Netlify, on `main` | `npm run build` | The deploy fails and the live site stays as it was |
+| Where                      | Command                                                | What a type error does                                     |
+| -------------------------- | ------------------------------------------------------ | ---------------------------------------------------------- |
+| On your machine            | `npm run build`                                        | The build stops with exit code 1, before any page is built |
+| Netlify, on a pull request | `npm run build` (from [netlify.toml](../netlify.toml)) | The `deploy-preview` check on the pull request fails       |
+| Netlify, on `main`         | `npm run build`                                        | The deploy fails and the live site stays as it was         |
 
 The type check has no line of its own in the list of checks on a pull request. It is part of the `netlify/…/deploy-preview` check, and the error itself is in that check's build log.
 

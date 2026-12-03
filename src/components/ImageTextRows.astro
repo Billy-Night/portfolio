@@ -10,11 +10,11 @@
 //     </ImageTextRow>
 //   </ImageTextRows>
 interface Props {
-  heading: string
-  intro: string
+  heading: string;
+  intro: string;
 }
 
-const { heading, intro } = Astro.props
+const { heading, intro } = Astro.props;
 ---
 
 <section class="image-rows">
@@ -72,12 +72,7 @@ const { heading, intro } = Astro.props
       rgba(0, 0, 0, 0.6) 80%,
       transparent 100%
     );
-    mask-image: linear-gradient(
-      to right,
-      black 60%,
-      rgba(0, 0, 0, 0.6) 80%,
-      transparent 100%
-    );
+    mask-image: linear-gradient(to right, black 60%, rgba(0, 0, 0, 0.6) 80%, transparent 100%);
   }
 
   :global(.image-row__image--right) :global(img) {
@@ -98,12 +93,7 @@ const { heading, intro } = Astro.props
       rgba(0, 0, 0, 0.6) 80%,
       transparent 100%
     );
-    mask-image: linear-gradient(
-      to left,
-      black 60%,
-      rgba(0, 0, 0, 0.6) 80%,
-      transparent 100%
-    );
+    mask-image: linear-gradient(to left, black 60%, rgba(0, 0, 0, 0.6) 80%, transparent 100%);
   }
 
   :global(.image-row__text) {

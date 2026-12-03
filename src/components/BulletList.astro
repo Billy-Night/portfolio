@@ -2,38 +2,34 @@
 // A list with the gold diamond as its bullet. Each bullet fades in the first
 // time it scrolls into view (src/scripts/bullets.js). Use it wherever the site
 // needs a bullet list, so they all look and behave the same.
-import BulletIcon from './BulletIcon.astro'
+import BulletIcon from "./BulletIcon.astro";
 
 interface Props {
-  items: string[]
+  items: string[];
   /** Replaces the default 'bullet-list' class, for a list with its own layout (the package cards) */
-  listClass?: string
+  listClass?: string;
   /**
    * Not for callers. Astro passes the scope class of the component that uses
    * this list in here by itself, which is why the list's own class has a
    * prop of its own above: as `class`, its default would be overwritten.
    */
-  class?: string
+  class?: string;
 }
 
-const { items, listClass = 'bullet-list', class: scopeClass } = Astro.props
+const { items, listClass = "bullet-list", class: scopeClass } = Astro.props;
 ---
 
 <ul class:list={[listClass, scopeClass]}>
-  {
-    items.map((item) => (
-      <li>
-        <div class="bullet-point-container">
-          <BulletIcon class="bullet-point-svg" />
-          <span>{item}</span>
-        </div>
-      </li>
-    ))
-  }
+  {items.map((item) => <li>
+    <div class="bullet-point-container">
+      <BulletIcon class="bullet-point-svg" />
+      <span>{item}</span>
+    </div>
+  </li>)}
 </ul>
 
 <script>
-  import '../scripts/bullets.js'
+  import "../scripts/bullets.js";
 </script>
 
 <!-- This component's own styles. They apply only to this component's elements; a selector in :global(...) also

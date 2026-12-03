@@ -70,18 +70,8 @@
 }
 
 .img-overlay-blur-left img {
-  -webkit-mask-image: linear-gradient(
-    to left,
-    black 60%,
-    rgba(0, 0, 0, 0.6) 80%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to left,
-    black 60%,
-    rgba(0, 0, 0, 0.6) 80%,
-    transparent 100%
-  );
+  -webkit-mask-image: linear-gradient(to left, black 60%, rgba(0, 0, 0, 0.6) 80%, transparent 100%);
+  mask-image: linear-gradient(to left, black 60%, rgba(0, 0, 0, 0.6) 80%, transparent 100%);
 }
 
 .img-overlay-blur-right img {
@@ -91,12 +81,7 @@
     rgba(0, 0, 0, 0.6) 80%,
     transparent 100%
   );
-  mask-image: linear-gradient(
-    to right,
-    black 60%,
-    rgba(0, 0, 0, 0.6) 80%,
-    transparent 100%
-  );
+  mask-image: linear-gradient(to right, black 60%, rgba(0, 0, 0, 0.6) 80%, transparent 100%);
 }
 
 @media screen and (max-width: 767px) {

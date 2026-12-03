@@ -4,17 +4,17 @@ The website for [billynightingale.com](https://www.billynightingale.com/), in En
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `npm install` | Install dependencies (Node 22.23.4 or newer; Netlify uses Node 24) |
-| `npm run dev` | Start the local dev server |
-| `npm run build` | Type-check, then build the site into `dist/`. A type error stops the build (see [docs/tests.md](docs/tests.md)) |
-| `npm run preview` | Serve the built site locally |
-| `npm run seo:compare` | Compare the build against the SEO baseline (run `npm run build` first) |
-| `npm run check` | Everything before a commit: the formatting check, the type check, then a build. Stops at the first one that fails |
-| `npm run format` | Format every file with [Prettier](https://prettier.io/) (settings in `.prettierrc`, skipped paths in `.prettierignore`) |
-| `npm run format:check` | List the files Prettier would change, without changing them |
-| `npm run astro check` | Type-check alone: wrong props, missing imports, undefined variables. Expect 0 errors and no hints |
+| Command                | What it does                                                                                                            |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `npm install`          | Install dependencies (Node 22.23.4 or newer; Netlify uses Node 24)                                                      |
+| `npm run dev`          | Start the local dev server                                                                                              |
+| `npm run build`        | Type-check, then build the site into `dist/`. A type error stops the build (see [docs/tests.md](docs/tests.md))         |
+| `npm run preview`      | Serve the built site locally                                                                                            |
+| `npm run seo:compare`  | Compare the build against the SEO baseline (run `npm run build` first)                                                  |
+| `npm run check`        | Everything before a commit: the formatting check, the type check, then a build. Stops at the first one that fails       |
+| `npm run format`       | Format every file with [Prettier](https://prettier.io/) (settings in `.prettierrc`, skipped paths in `.prettierignore`) |
+| `npm run format:check` | List the files Prettier would change, without changing them                                                             |
+| `npm run astro check`  | Type-check alone: wrong props, missing imports, undefined variables. Expect 0 errors and no hints                       |
 
 ## Structure
 
@@ -49,9 +49,10 @@ Export the photo as WebP at the quality you want, at about twice the size it wil
 
 ```astro
 ---
-import Photo from '../Photo.astro'
-import photo from '../../assets/images/portraits/my_photo.webp'
+import Photo from "../Photo.astro";
+import photo from "../../assets/images/portraits/my_photo.webp";
 ---
+
 <Photo src={photo} alt="…" class="…" loading="lazy" />
 ```
 

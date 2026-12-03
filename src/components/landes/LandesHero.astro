@@ -1,20 +1,21 @@
 ---
 // Shared by the English and French pages. Text that differs is in the table below.
-import Photo from '../Photo.astro'
-import imgBillyNightingaleWebDesignerV2 from '../../assets/images/portraits/billy_nightingale_web_designer_v2.webp'
-import { routes, type Lang, type RouteKey } from '../../i18n/routes'
+import Photo from "../Photo.astro";
+import imgBillyNightingaleWebDesignerV2 from "../../assets/images/portraits/billy_nightingale_web_designer_v2.webp";
+import { routes, type Lang, type RouteKey } from "../../i18n/routes";
 
 interface Props {
-  lang: Lang
+  lang: Lang;
 }
 
-const { lang } = Astro.props
-const r = (key: RouteKey) => routes[key][lang]
+const { lang } = Astro.props;
+const r = (key: RouteKey) => routes[key][lang];
 
 const t = {
   en: {
     heading: "Website Design & Development in Landes",
-    imageAlt: "Billy Nightingale - web designer and developer discussing website creation with clients",
+    imageAlt:
+      "Billy Nightingale - web designer and developer discussing website creation with clients",
     ctaButton: "Launch a project",
   },
   fr: {
@@ -22,7 +23,7 @@ const t = {
     imageAlt: "Billy Nightingale web designer et développeur parler avec des clients",
     ctaButton: "Lancer un projet",
   },
-}[lang]
+}[lang];
 ---
 
 <section class="section-center-max-width">
@@ -33,9 +34,7 @@ const t = {
       </h1>
       <div class="landes-cta-container">
         <div class="cta-container">
-          <a class="btn__primary btn__prim--light" href={r('contact')}
-            >{t.ctaButton}</a
-          >
+          <a class="btn__primary btn__prim--light" href={r("contact")}>{t.ctaButton}</a>
         </div>
       </div>
     </div>

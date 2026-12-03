@@ -1,16 +1,12 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro'
-import { business, person, service } from '../../data/schema'
-import Header from '../../components/Header.astro'
-import Footer from '../../components/Footer.astro'
-import ContactIntro from '../../components/contact/ContactIntro.astro'
-import ContactForm from '../../components/contact/ContactForm.astro'
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { business, person, service } from "../../data/schema";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import ContactIntro from "../../components/contact/ContactIntro.astro";
+import ContactForm from "../../components/contact/ContactForm.astro";
 
-const jsonLd = [
-  business('fr'),
-  person('fr'),
-  service('fr'),
-]
+const jsonLd = [business("fr"), person("fr"), service("fr")];
 ---
 
 <BaseLayout
@@ -20,11 +16,13 @@ const jsonLd = [
   description="Contactez Billy Nightingale, développeur web et designer web à Capbreton. Discutons de votre site moderne, rapide et optimisé SEO."
   og={{
     title: "Contactez Billy Nightingale | Développeur Web Freelance à Capbreton",
-    description: "Contactez Billy Nightingale, développeur web et designer web basé à Capbreton. Envoyez un message ou démarrez un nouveau projet via le formulaire de contact.",
+    description:
+      "Contactez Billy Nightingale, développeur web et designer web basé à Capbreton. Envoyez un message ou démarrez un nouveau projet via le formulaire de contact.",
   }}
   twitter={{
     title: "Contactez Billy Nightingale | Développeur Web Freelance à Capbreton",
-    description: "Envoyez un message ou discutez de votre projet web avec Billy Nightingale, développeur web et designer web à Capbreton.",
+    description:
+      "Envoyez un message ou discutez de votre projet web avec Billy Nightingale, développeur web et designer web à Capbreton.",
   }}
   jsonLd={jsonLd}
 >

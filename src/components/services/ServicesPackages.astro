@@ -1,43 +1,48 @@
 ---
 // Shared by the English and French pages. Text that differs is in the table below.
-import type { Lang } from '../../i18n/routes'
-import { packages, pricingRows } from '../../data/pricing'
-import PackageCard from './PackageCard.astro'
+import type { Lang } from "../../i18n/routes";
+import { packages, pricingRows } from "../../data/pricing";
+import PackageCard from "./PackageCard.astro";
 
 interface Props {
-  lang: Lang
+  lang: Lang;
 }
 
-const { lang } = Astro.props
+const { lang } = Astro.props;
 
 const t = {
   en: {
     eyebrow: "Website packages",
     headingLine1: "Three paths. One purpose.",
     headingLine2: "Your online growth.",
-    intro: "Choose the website package that meets you where you are and gives you the foundation to grow with confidence.",
+    intro:
+      "Choose the website package that meets you where you are and gives you the foundation to grow with confidence.",
     benefitsLabel: "Package benefits",
     benefitPerformance: "Built for performance",
     benefitMobile: "Mobile optimised",
     benefitGrowth: "Ready to grow",
     pricingHeading: "Pricing",
-    pricingNote1: "Every project includes 2 - 3 rounds of revisions and, depending on the package selected, ongoing support, maintenance and training.",
+    pricingNote1:
+      "Every project includes 2 - 3 rounds of revisions and, depending on the package selected, ongoing support, maintenance and training.",
     pricingNote2: "Projects are custom built and to your requirements, so prices vary",
   },
   fr: {
     eyebrow: "Offres de création de site internet",
     headingLine1: "Trois offres. Un seul objectif.",
     headingLine2: "Développer votre activité en ligne.",
-    intro: "Choisissez l’offre adaptée à votre entreprise et construisons un site internet sur mesure pour renforcer votre visibilité, attirer de nouveaux clients et accompagner votre croissance.",
+    intro:
+      "Choisissez l’offre adaptée à votre entreprise et construisons un site internet sur mesure pour renforcer votre visibilité, attirer de nouveaux clients et accompagner votre croissance.",
     benefitsLabel: "Avantages inclus dans les offres",
     benefitPerformance: "Conçu pour la performance",
     benefitMobile: "Optimisé pour mobile",
     benefitGrowth: "Prêt à évoluer",
     pricingHeading: "Tarifs de création de site internet",
-    pricingNote1: "Chaque projet inclut 2 à 3 séries de modifications et, selon l’offre choisie, un accompagnement continu, la maintenance et une formation.",
-    pricingNote2: "Chaque projet est conçu sur mesure selon vos objectifs et vos besoins : les tarifs peuvent donc varier.",
+    pricingNote1:
+      "Chaque projet inclut 2 à 3 séries de modifications et, selon l’offre choisie, un accompagnement continu, la maintenance et une formation.",
+    pricingNote2:
+      "Chaque projet est conçu sur mesure selon vos objectifs et vos besoins : les tarifs peuvent donc varier.",
   },
-}[lang]
+}[lang];
 ---
 
 <section class="sections-large packages" aria-labelledby="packages-title">
@@ -45,7 +50,10 @@ const t = {
     <div class="packages__header">
       <div class="packages__heading">
         <p class="packages__eyebrow">{t.eyebrow}</p>
-        <h2 id="packages-title" class:list={[lang === 'en' && "packages__title", lang === 'fr' && "packages__title--fr"]}>
+        <h2
+          id="packages-title"
+          class:list={[lang === "en" && "packages__title", lang === "fr" && "packages__title--fr"]}
+        >
           {t.headingLine1}<br />
           {t.headingLine2}
         </h2>
@@ -55,7 +63,9 @@ const t = {
       </p>
     </div>
     <div class="packages__grid">
-      {packages.map((pkg) => <PackageCard pkg={pkg} lang={lang} />)}
+      {packages.map((pkg) => (
+        <PackageCard pkg={pkg} lang={lang} />
+      ))}
     </div>
     <div class="packages__benefits" aria-label={t.benefitsLabel}>
       <div class="benefit">
@@ -87,14 +97,10 @@ const t = {
   <section class="pricing-section" aria-labelledby="pricing-title">
     <h2 class="section-sub-headings" id="pricing-title">{t.pricingHeading}</h2>
     <div class="pricing-container" id="pricing-table">
-      {
-        pricingRows.map((row) => (
-          <div class="pricing-card">
-            <h3>{row.name[lang]}</h3>
-            <p>{row.range[lang]}</p>
-          </div>
-        ))
-      }
+      {pricingRows.map((row) => <div class="pricing-card">
+        <h3>{row.name[lang]}</h3>
+        <p>{row.range[lang]}</p>
+      </div>)}
     </div>
     <p class="pricing-hook">
       {t.pricingNote1}
@@ -234,9 +240,9 @@ const t = {
 
   @media (max-width: 1181px) {
     .packages__header,
-      .packages__grid {
-        grid-template-columns: 1fr;
-      }
+    .packages__grid {
+      grid-template-columns: 1fr;
+    }
 
     .packages__header {
       align-items: start;

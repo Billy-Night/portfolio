@@ -4,14 +4,14 @@
 // process section places it beside each step.
 interface Props {
   /** Sets the size and colour: 'bullet-point-svg' in lists, 'timeline__bullet' in the process section */
-  class: string
+  class: string;
 }
 
-const { class: className } = Astro.props
+const { class: className } = Astro.props;
 ---
 
 <svg
-  class:list={['default-svg', className]}
+  class:list={["default-svg", className]}
   enable-background="new 0 0 512.087 512.087"
   viewBox="0 0 512.087 512.087"
   xmlns="http://www.w3.org/2000/svg"

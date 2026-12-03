@@ -1,18 +1,23 @@
 ---
 // The bullet list on a package card. Each language passes its own list of
 // features, so the two languages can have different bullets and counts.
-import BulletList from '../BulletList.astro'
+import BulletList from "../BulletList.astro";
 
 interface Props {
-  items: string[]
+  items: string[];
   /** The wider variant used on the featured (middle) card */
-  large?: boolean
+  large?: boolean;
 }
 
-const { items, large = false } = Astro.props
+const { items, large = false } = Astro.props;
 ---
 
-<BulletList items={items} listClass={large ? 'package-card__features package-card__features--large' : 'package-card__features'} />
+<BulletList
+  items={items}
+  listClass={
+    large ? "package-card__features package-card__features--large" : "package-card__features"
+  }
+/>
 
 <!-- This component's own styles. They apply only to this component's elements; a selector in :global(...) also
      reaches elements written elsewhere. How styles are organised: src/styles/README.md -->

@@ -1,22 +1,17 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro'
-import { business, person, service, website } from '../data/schema'
-import Header from '../components/Header.astro'
-import HomeHero from '../components/home/HomeHero.astro'
-import HomeServices from '../components/home/HomeServices.astro'
-import HomeProjects from '../components/home/HomeProjects.astro'
-import HomeProcess from '../components/home/HomeProcess.astro'
-import HomeReviews from '../components/home/HomeReviews.astro'
-import HomeContact from '../components/home/HomeContact.astro'
-import HomeFaq from '../components/home/HomeFaq.astro'
-import Footer from '../components/Footer.astro'
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { business, person, service, website } from "../data/schema";
+import Header from "../components/Header.astro";
+import HomeHero from "../components/home/HomeHero.astro";
+import HomeServices from "../components/home/HomeServices.astro";
+import HomeProjects from "../components/home/HomeProjects.astro";
+import HomeProcess from "../components/home/HomeProcess.astro";
+import HomeReviews from "../components/home/HomeReviews.astro";
+import HomeContact from "../components/home/HomeContact.astro";
+import HomeFaq from "../components/home/HomeFaq.astro";
+import Footer from "../components/Footer.astro";
 
-const jsonLd = [
-  website('en'),
-  business('en'),
-  person('en'),
-  service('en'),
-]
+const jsonLd = [website("en"), business("en"), person("en"), service("en")];
 ---
 
 <BaseLayout
@@ -26,11 +21,13 @@ const jsonLd = [
   description="Web designer and developer in Capbreton creating modern, fast, SEO-optimised websites for businesses in Landes and the Pays Basque."
   og={{
     title: "Billy Nightingale | Web Designer and Developer Portfolio",
-    description: "Portfolio of Billy Nightingale, web developer and designer based in Landes & Pays Basque, France. Explore modern projects, bio, and contact details.",
+    description:
+      "Portfolio of Billy Nightingale, web developer and designer based in Landes & Pays Basque, France. Explore modern projects, bio, and contact details.",
   }}
   twitter={{
     title: "Billy Nightingale | Web Designer & Developer Portfolio",
-    description: "Portfolio of Billy Nightingale, web developer and designer based in Landes & Pays Basque, France. Explore modern projects, bio, and contact details.",
+    description:
+      "Portfolio of Billy Nightingale, web developer and designer based in Landes & Pays Basque, France. Explore modern projects, bio, and contact details.",
   }}
   jsonLd={jsonLd}
 >

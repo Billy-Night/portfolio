@@ -11,15 +11,15 @@
 //
 // The line, the dot and the reveal of each box are driven by src/scripts/timeline.js.
 interface Props {
-  heading: string
-  intro: string
+  heading: string;
+  intro: string;
   /** The padding of the four boxes: 'timeline__step--pad-large' or 'timeline__step--pad-medium' */
-  stepClass: string
+  stepClass: string;
   /** An id for the section, when another part of the page links to it */
-  id?: string
+  id?: string;
 }
 
-const { heading, intro, stepClass, id } = Astro.props
+const { heading, intro, stepClass, id } = Astro.props;
 ---
 
 <section class="timeline" id={id}>
@@ -44,16 +44,16 @@ const { heading, intro, stepClass, id } = Astro.props
       </svg>
     </div>
     <div class="timeline__steps">
-      <div class:list={['timeline__step', 'timeline__step--1', 'glass__back', stepClass]}>
+      <div class:list={["timeline__step", "timeline__step--1", "glass__back", stepClass]}>
         <slot name="step-1" />
       </div>
-      <div class:list={['timeline__step', 'timeline__step--2', 'glass__back', stepClass]}>
+      <div class:list={["timeline__step", "timeline__step--2", "glass__back", stepClass]}>
         <slot name="step-2" />
       </div>
-      <div class:list={['timeline__step', 'timeline__step--3', 'glass__back', stepClass]}>
+      <div class:list={["timeline__step", "timeline__step--3", "glass__back", stepClass]}>
         <slot name="step-3" />
       </div>
-      <div class:list={['timeline__step', 'timeline__step--4', 'glass__back', stepClass]}>
+      <div class:list={["timeline__step", "timeline__step--4", "glass__back", stepClass]}>
         <slot name="step-4" />
       </div>
     </div>
@@ -61,7 +61,7 @@ const { heading, intro, stepClass, id } = Astro.props
 </section>
 
 <script>
-  import '../scripts/timeline.js'
+  import "../scripts/timeline.js";
 </script>
 
 <!-- This component's own styles. They apply only to this component's elements; a selector in :global(...) also

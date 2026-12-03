@@ -3,18 +3,23 @@
 // other. Its styles are in ImageTextRows.astro.
 interface Props {
   /** Which side the photo sits on. The text panel takes the other side. */
-  imageSide: 'left' | 'right'
+  imageSide: "left" | "right";
 }
 
-const { imageSide } = Astro.props
-const right = imageSide === 'right'
+const { imageSide } = Astro.props;
+const right = imageSide === "right";
 ---
 
 <div class="image-row">
-  <div class={right ? 'image-row__image--right' : 'image-row__image'}>
+  <div class={right ? "image-row__image--right" : "image-row__image"}>
     <slot name="image" />
   </div>
-  <div class:list={['image-row__text', right ? 'image-row__text--pad-left' : 'image-row__text--pad-right']}>
+  <div
+    class:list={[
+      "image-row__text",
+      right ? "image-row__text--pad-left" : "image-row__text--pad-right",
+    ]}
+  >
     <div class="image-row__panel box__shadow">
       <div class="max-txt-width">
         <slot />

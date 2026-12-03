@@ -1,86 +1,80 @@
 ---
-import { GITHUB, LINKEDIN } from './icons'
-import HamburgerIcon from '../assets/art/hamburger-menu.svg'
-import GlobeIcon from '../assets/art/globe.svg'
+import { GITHUB, LINKEDIN } from "./icons";
+import HamburgerIcon from "../assets/art/hamburger-menu.svg";
+import GlobeIcon from "../assets/art/globe.svg";
 // The same file the structured data points to, drawn inline so its shape can be animated
-import BirdLogo from '../../public/assets/nightingale_logo_gold.svg'
-import {
-  pathsOf,
-  routes,
-  type Lang,
-  type PageRoute,
-  type RouteKey,
-} from '../i18n/routes'
+import BirdLogo from "../../public/assets/nightingale_logo_gold.svg";
+import { pathsOf, routes, type Lang, type PageRoute, type RouteKey } from "../i18n/routes";
 
 interface Props {
-  lang: Lang
+  lang: Lang;
   /** Current page — the language switch links to it in each language */
-  route: PageRoute
+  route: PageRoute;
 }
 
-const { lang, route } = Astro.props
+const { lang, route } = Astro.props;
 
-const paths = pathsOf(route)
-const r = (key: RouteKey) => routes[key][lang]
+const paths = pathsOf(route);
+const r = (key: RouteKey) => routes[key][lang];
 
 const labels = {
   en: {
-    projects: 'Projects',
-    about: 'About',
-    contact: 'Contact',
-    services: 'Services',
-    landes: 'Landes',
-    logoAlt: 'Billy Nightingale logo',
-    homeLabel: 'Home',
-    menuLabel: 'Open menu',
-    navLabel: 'Main menu',
-    menuCloseLabel: 'Close menu',
-    langLabel: 'Language',
-    basedTitle: 'Based here',
-    reachTitle: 'Reach out',
+    projects: "Projects",
+    about: "About",
+    contact: "Contact",
+    services: "Services",
+    landes: "Landes",
+    logoAlt: "Billy Nightingale logo",
+    homeLabel: "Home",
+    menuLabel: "Open menu",
+    navLabel: "Main menu",
+    menuCloseLabel: "Close menu",
+    langLabel: "Language",
+    basedTitle: "Based here",
+    reachTitle: "Reach out",
   },
   fr: {
-    projects: 'Projets',
-    about: 'À propos',
-    contact: 'Contact',
-    services: 'Services',
-    landes: 'Landes',
-    logoAlt: 'Logo Billy Nightingale',
-    homeLabel: 'Accueil',
-    menuLabel: 'Ouvrir le menu',
-    navLabel: 'Menu principal',
-    menuCloseLabel: 'Fermer le menu',
-    langLabel: 'Langue',
-    basedTitle: 'Basé ici',
-    reachTitle: 'Me contacter',
+    projects: "Projets",
+    about: "À propos",
+    contact: "Contact",
+    services: "Services",
+    landes: "Landes",
+    logoAlt: "Logo Billy Nightingale",
+    homeLabel: "Accueil",
+    menuLabel: "Ouvrir le menu",
+    navLabel: "Menu principal",
+    menuCloseLabel: "Fermer le menu",
+    langLabel: "Langue",
+    basedTitle: "Basé ici",
+    reachTitle: "Me contacter",
   },
-}[lang]
+}[lang];
 
 // The page links of the menu, in order
 const links = [
-  { href: `${r('home')}#projects`, text: labels.projects },
-  { href: r('about'), text: labels.about },
-  { href: r('contact'), text: labels.contact },
-  { href: r('services'), text: labels.services },
-  { href: r('landes'), text: labels.landes },
-]
+  { href: `${r("home")}#projects`, text: labels.projects },
+  { href: r("about"), text: labels.about },
+  { href: r("contact"), text: labels.contact },
+  { href: r("services"), text: labels.services },
+  { href: r("landes"), text: labels.landes },
+];
 
 // The language switch lists each language under its own name
 const languages: { code: Lang; name: string }[] = [
-  { code: 'en', name: 'English' },
-  { code: 'fr', name: 'Français' },
-]
+  { code: "en", name: "English" },
+  { code: "fr", name: "Français" },
+];
 
 const linkedIn =
-  lang === 'fr'
-    ? 'https://www.linkedin.com/in/billynightingale/?locale=fr_FR'
-    : 'https://www.linkedin.com/in/billynightingale/'
+  lang === "fr"
+    ? "https://www.linkedin.com/in/billynightingale/?locale=fr_FR"
+    : "https://www.linkedin.com/in/billynightingale/";
 ---
 
 <header class="header">
   <!-- The bar: the logo and the menu button. It stays above the open menu. -->
   <div class="nav__list-full nav__glass-back">
-    <a class="nav__link" href={r('home')} aria-label={labels.homeLabel}>
+    <a class="nav__link" href={r("home")} aria-label={labels.homeLabel}>
       <!-- src/scripts/header.js morphs the bird into the favicon's N while the pointer is on it -->
       <BirdLogo class="nav__logo" role="img" aria-label={labels.logoAlt} />
     </a>
@@ -89,11 +83,7 @@ const linkedIn =
            src/scripts/header.js only adds closing it with Escape or a click elsewhere. -->
       <details class="lang">
         <summary class="lang__button" aria-label={labels.langLabel}>
-          <GlobeIcon
-            class="lang__globe"
-            role="presentation"
-            aria-hidden="true"
-          />
+          <GlobeIcon class="lang__globe" role="presentation" aria-hidden="true" />
           <svg
             class="lang__chevron"
             xmlns="http://www.w3.org/2000/svg"
@@ -109,21 +99,17 @@ const linkedIn =
           </svg>
         </summary>
         <ul class="lang__list">
-          {
-            languages.map(({ code, name }) => (
-              <li>
-                <a
-                  class="lang__option"
-                  href={paths[code]}
-                  lang={code}
-                  hreflang={code}
-                  aria-current={code === lang ? 'page' : undefined}
-                >
-                  {name}
-                </a>
-              </li>
-            ))
-          }
+          {languages.map(({ code, name }) => <li>
+            <a
+              class="lang__option"
+              href={paths[code]}
+              lang={code}
+              hreflang={code}
+              aria-current={code === lang ? "page" : undefined}
+            >
+              {name}
+            </a>
+          </li>)}
         </ul>
       </details>
       <button
@@ -148,15 +134,11 @@ const linkedIn =
        middle, with a small section in each bottom corner. -->
   <nav class="menu" id="site-menu" aria-label={labels.navLabel}>
     <ul class="menu__list">
-      {
-        links.map((link) => (
-          <li>
-            <a class="menu__link" href={link.href}>
-              {link.text}
-            </a>
-          </li>
-        ))
-      }
+      {links.map((link) => <li>
+        <a class="menu__link" href={link.href}>
+          {link.text}
+        </a>
+      </li>)}
     </ul>
     <div class="menu__footer">
       <div class="menu__section">
@@ -209,7 +191,7 @@ const linkedIn =
 </header>
 
 <script>
-  import '../scripts/header.js'
+  import "../scripts/header.js";
 </script>
 
 <!-- This component's own styles. They apply only to this component's elements; a selector in :global(...) also

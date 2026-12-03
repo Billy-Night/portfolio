@@ -1,41 +1,50 @@
 ---
 // Shared by the English and French pages. Text that differs is in the table below.
-import type { Lang } from '../../i18n/routes'
+import type { Lang } from "../../i18n/routes";
 
 interface Props {
-  lang: Lang
+  lang: Lang;
 }
 
-const { lang } = Astro.props
+const { lang } = Astro.props;
 
 const t = {
   en: {
     heading: "THE PROCESS",
     intro: "Depending on the project I have a four phase approach, discovery, design and develop",
     discoveryHeading: "Discovery",
-    discoveryText: "In the discovery phase I have a discussion with my client and study their requirements and issues, I create mood boards and we discuss design options and available solutions to their issues. This includes research into competitors and design direction.",
+    discoveryText:
+      "In the discovery phase I have a discussion with my client and study their requirements and issues, I create mood boards and we discuss design options and available solutions to their issues. This includes research into competitors and design direction.",
     expand: "Expand",
     collapse: "Collapse",
-    designText: "In the design phase, I present a style guide with a selection of fonts pairs and a colour palette with low-fidelity wireframes, once approved we move to high-fidelity wireframes.",
-    developmentText: "In the development phase, I begin developing the project and optimising it for production, this includes building out a fully customised system using reusable components and optimising images and fonts for web performance, creating a custom layout system with equal and fluid spacing. All of my designs are crafted to be fully responsive and fluid, they're optimised for all major devices.",
+    designText:
+      "In the design phase, I present a style guide with a selection of fonts pairs and a colour palette with low-fidelity wireframes, once approved we move to high-fidelity wireframes.",
+    developmentText:
+      "In the development phase, I begin developing the project and optimising it for production, this includes building out a fully customised system using reusable components and optimising images and fonts for web performance, creating a custom layout system with equal and fluid spacing. All of my designs are crafted to be fully responsive and fluid, they're optimised for all major devices.",
     deploymentHeading: "Deployment",
-    deploymentText: "The deployment phase is the stage I connect the domain and ensure the site is secure with SSL, then launch the site and begin to optimise the SEO and ensure stability via test using various tools like Google Search Console and Ahrefs auditing, I run Lighthouse performance tests to ensure page speed and accessibility are optimum.",
+    deploymentText:
+      "The deployment phase is the stage I connect the domain and ensure the site is secure with SSL, then launch the site and begin to optimise the SEO and ensure stability via test using various tools like Google Search Console and Ahrefs auditing, I run Lighthouse performance tests to ensure page speed and accessibility are optimum.",
     developmentHeading: "Development",
   },
   fr: {
     heading: "LE PROCESSUS",
-    intro: "Selon le projet, j’utilise une approche en quatre phases : découverte, design, développement et déploiement.",
+    intro:
+      "Selon le projet, j’utilise une approche en quatre phases : découverte, design, développement et déploiement.",
     discoveryHeading: "Découverte",
-    discoveryText: "Pendant la phase de découverte, j’échange avec mon client afin de comprendre ses besoins et ses problématiques. Je crée des moodboards, puis nous discutons des options de design et des solutions possibles. Cette phase inclut également une analyse des concurrents et de la direction créative.",
+    discoveryText:
+      "Pendant la phase de découverte, j’échange avec mon client afin de comprendre ses besoins et ses problématiques. Je crée des moodboards, puis nous discutons des options de design et des solutions possibles. Cette phase inclut également une analyse des concurrents et de la direction créative.",
     expand: "Ouvrir",
     collapse: "Fermer",
-    designText: "Pendant la phase de design, je présente un guide de style avec une sélection de combinaisons typographiques, une palette de couleurs et des wireframes basse fidélité. Une fois validés, nous passons aux maquettes haute fidélité.",
-    developmentText: "Pendant la phase de développement, je commence à construire le projet et à l’optimiser pour la mise en production. Cela inclut la création d’un système entièrement personnalisé avec des composants réutilisables, l’optimisation des images et des polices pour les performances web, ainsi qu’un système de mise en page fluide et cohérent. Tous mes designs sont conçus pour être entièrement responsives et optimisés pour les principaux appareils.",
+    designText:
+      "Pendant la phase de design, je présente un guide de style avec une sélection de combinaisons typographiques, une palette de couleurs et des wireframes basse fidélité. Une fois validés, nous passons aux maquettes haute fidélité.",
+    developmentText:
+      "Pendant la phase de développement, je commence à construire le projet et à l’optimiser pour la mise en production. Cela inclut la création d’un système entièrement personnalisé avec des composants réutilisables, l’optimisation des images et des polices pour les performances web, ainsi qu’un système de mise en page fluide et cohérent. Tous mes designs sont conçus pour être entièrement responsives et optimisés pour les principaux appareils.",
     deploymentHeading: "Déploiement",
-    deploymentText: "La phase de déploiement consiste à connecter le nom de domaine, sécuriser le site avec SSL, puis lancer le site. Ensuite, j’optimise le SEO et vérifie la stabilité grâce à différents outils comme Google Search Console et les audits Ahrefs. J’effectue également des tests Lighthouse afin de garantir une vitesse de chargement et une accessibilité optimales.",
+    deploymentText:
+      "La phase de déploiement consiste à connecter le nom de domaine, sécuriser le site avec SSL, puis lancer le site. Ensuite, j’optimise le SEO et vérifie la stabilité grâce à différents outils comme Google Search Console et les audits Ahrefs. J’effectue également des tests Lighthouse afin de garantir une vitesse de chargement et une accessibilité optimales.",
     developmentHeading: "Développement",
   },
-}[lang]
+}[lang];
 ---
 
 <section class="sections process">
@@ -71,13 +80,7 @@ const t = {
               fill="url(#gradMain)"
             />
             <defs>
-              <linearGradient
-                id="gradMain"
-                x1="0%"
-                y1="0%"
-                x2="100%"
-                y2="0%"
-              >
+              <linearGradient id="gradMain" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0" stop-color="#f7f3ee">
                   <animate
                     attributeName="stop-color"
@@ -160,13 +163,7 @@ const t = {
               class="process__fade-line"
             />
             <defs>
-              <linearGradient
-                id="gradA"
-                x1="0%"
-                y1="0%"
-                x2="100%"
-                y2="0%"
-              >
+              <linearGradient id="gradA" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0" stop-color="#f7f3ee">
                   <animate
                     attributeName="stop-color"
@@ -229,13 +226,7 @@ const t = {
               fill="url(#grad3)"
             />
             <defs>
-              <linearGradient
-                id="grad3"
-                x1="0%"
-                y1="0%"
-                x2="100%"
-                y2="0%"
-              >
+              <linearGradient id="grad3" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0" stop-color="#f7f3ee">
                   <animate
                     attributeName="stop-color"
@@ -520,7 +511,7 @@ const t = {
 </section>
 
 <script>
-  import '../../scripts/processPhases.js'
+  import "../../scripts/processPhases.js";
 </script>
 
 <!-- This component's own styles. They apply only to this component's elements; a selector in :global(...) also

@@ -1,13 +1,13 @@
 ---
 // Shared by the English and French pages. Text that differs is in the table below.
-import Timeline from '../Timeline.astro'
-import type { Lang } from '../../i18n/routes'
+import Timeline from "../Timeline.astro";
+import type { Lang } from "../../i18n/routes";
 
 interface Props {
-  lang: Lang
+  lang: Lang;
 }
 
-const { lang } = Astro.props
+const { lang } = Astro.props;
 
 const t = {
   en: {
@@ -25,22 +25,39 @@ const t = {
     firstCareer: ["Ingénieur", "Mécatronique"],
     webTraining: ["Développement", "Web"],
   },
-}[lang]
+}[lang];
 ---
 
-<Timeline id="about__timeline-section" heading={t.heading} intro={t.intro} stepClass="timeline__step--pad-large">
-  <h3 slot="step-1" class="h4-style timeline__step-heading--about timeline__step-heading timeline__step-heading--hidden">
+<Timeline
+  id="about__timeline-section"
+  heading={t.heading}
+  intro={t.intro}
+  stepClass="timeline__step--pad-large"
+>
+  <h3
+    slot="step-1"
+    class="h4-style timeline__step-heading--about timeline__step-heading timeline__step-heading--hidden"
+  >
     <span>BEng</span> <span>{t.degree[0]}</span>
     <span>{t.degree[1]}</span>
   </h3>
-  <h3 slot="step-2" class="h4-style timeline__step-heading--about timeline__step-heading timeline__step-heading--hidden">
+  <h3
+    slot="step-2"
+    class="h4-style timeline__step-heading--about timeline__step-heading timeline__step-heading--hidden"
+  >
     <span>{t.firstCareer[0]}</span> <span>{t.firstCareer[1]}</span>
   </h3>
-  <h3 slot="step-3" class="h4-style timeline__step-heading--about timeline__step-heading timeline__step-heading--hidden">
+  <h3
+    slot="step-3"
+    class="h4-style timeline__step-heading--about timeline__step-heading timeline__step-heading--hidden"
+  >
     <span>Bac</span> <span>+2</span> <span>{t.webTraining[0]}</span>
     <span>{t.webTraining[1]}</span>
   </h3>
-  <h3 slot="step-4" class="h4-style timeline__step-heading--about timeline__step-heading timeline__step-heading--hidden">
+  <h3
+    slot="step-4"
+    class="h4-style timeline__step-heading--about timeline__step-heading timeline__step-heading--hidden"
+  >
     <span>Billy</span> <span>Nightingale</span> <span>Web</span>
     <span>Studio</span>
   </h3>

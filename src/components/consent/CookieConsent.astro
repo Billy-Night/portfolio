@@ -8,42 +8,44 @@
 // Settings (analytics IDs, live addresses): ./config.ts
 // Behaviour: ./consent.js
 // How it all works, and how to use it on another site: ./README.md
-import { routes, type Lang } from '../../i18n/routes'
+import { routes, type Lang } from "../../i18n/routes";
 
 interface Props {
-  lang: Lang
+  lang: Lang;
 }
 
-const { lang } = Astro.props
+const { lang } = Astro.props;
 
 const t = {
   en: {
     // What the banner says must match what ./consent.js does: nothing is
     // loaded unless the visitor accepts.
-    text: 'This site uses cookies to measure its audience, only if you accept.',
-    policy: 'Privacy policy',
-    accept: 'Accept',
-    deny: 'Deny',
+    text: "This site uses cookies to measure its audience, only if you accept.",
+    policy: "Privacy policy",
+    accept: "Accept",
+    deny: "Deny",
   },
   fr: {
-    text: 'Ce site utilise des cookies pour mesurer son audience, uniquement si vous les acceptez.',
-    policy: 'Politique de confidentialité',
-    accept: 'Accepter',
-    deny: 'Refuser',
+    text: "Ce site utilise des cookies pour mesurer son audience, uniquement si vous les acceptez.",
+    policy: "Politique de confidentialité",
+    accept: "Accepter",
+    deny: "Refuser",
   },
-}[lang]
+}[lang];
 ---
 
 <div class="cookie-banner dark__glass-back">
-  <p>{t.text}{' '}<a href={routes.privacy[lang]}>{t.policy}</a></p>
+  <p>{t.text}{" "}<a href={routes.privacy[lang]}>{t.policy}</a></p>
   <div class="cta-container">
-    <button type="button" class="btn__primary btn__prim--light" id="cookie-accept">{t.accept}</button>
+    <button type="button" class="btn__primary btn__prim--light" id="cookie-accept">
+      {t.accept}
+    </button>
     <button type="button" class="btn__second btn__second--light" id="cookie-deny">{t.deny}</button>
   </div>
 </div>
 
 <script>
-  import './consent.js'
+  import "./consent.js";
 </script>
 
 <!-- This component's own styles. They apply only to this component's elements; a selector in :global(...) also
