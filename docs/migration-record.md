@@ -19,16 +19,17 @@ Each fix was made as one commit, and checked with the SEO compare described in t
 ## The main pieces of work
 
 ### A. Section components: done
+
 Every page's sections are now components shared by the English and French pages, each with a translation table. A layout change is made once for both languages.
 
-| Pages | Components | Page file before → after |
-|---|---|---|
-| Contact | 2, in [src/components/contact/](../src/components/contact/) | about 300 → 56 and 38 lines |
-| Landes | 8, in [src/components/landes/](../src/components/landes/) | about 480 → 66 |
-| About | 7, in [src/components/about/](../src/components/about/) | about 1,100 → 55 |
-| Homepages | 7, in [src/components/home/](../src/components/home/) | about 1,500 → 70 |
-| Services | 8, in [src/components/services/](../src/components/services/) | about 900 → 93 |
-| Legal | none, on purpose | unchanged |
+| Pages     | Components                                                    | Page file before → after    |
+| --------- | ------------------------------------------------------------- | --------------------------- |
+| Contact   | 2, in [src/components/contact/](../src/components/contact/)   | about 300 → 56 and 38 lines |
+| Landes    | 8, in [src/components/landes/](../src/components/landes/)     | about 480 → 66              |
+| About     | 7, in [src/components/about/](../src/components/about/)       | about 1,100 → 55            |
+| Homepages | 7, in [src/components/home/](../src/components/home/)         | about 1,500 → 70            |
+| Services  | 8, in [src/components/services/](../src/components/services/) | about 900 → 93              |
+| Legal     | none, on purpose                                              | unchanged                   |
 
 - **Check used for every page:** the built HTML is identical to the build before, tag for tag, apart from the fixes listed further down.
 - **Legal pages: left as they are, on purpose.** Each is about 230 lines, almost all of it the legal text, and the header, cookie banner and `<head>` are already shared. Splitting a contract into a table of 62 keyed strings would make it harder to read and update. Both documents have the same 12 sections in the same order. Their three intro lines differ slightly: the English page bolds the business name, and the French page links the email address and has no dash before it.
@@ -40,6 +41,7 @@ Every page's sections are now components shared by the English and French pages,
   - `PackageFeatures`: each language passes its own list of bullets. They now say the same things (see "Content decisions" below).
 
 ### B. Scripts per component: done
+
 - `public/script.js` (970 lines, loaded on every page) is now 13 modules in [src/scripts/](../src/scripts/), one per feature. Each component imports the one it needs in a `<script>` tag at the bottom of its file, so a page only loads the scripts for what's on it. One site-wide script (section reveal) is imported by [BaseLayout.astro](../src/layouts/BaseLayout.astro). The old lazy-image script was removed with the image work (see C).
 - The code was moved unchanged. Three dead features were dropped (the "offers" tabs, a "learn more" scroll button and a contact scroll icon, whose elements no longer exist), along with one unused variable and three `console.log` calls. One of those logged every visitor's contact-form data to the browser console.
 - Astro inlines each single-use script into the page, minified. The two scripts shared by two components (`heroTitle.js`, `timeline.js`) become files in `/_astro/` with a hash in their name, cached for a year.
@@ -48,6 +50,7 @@ Every page's sections are now components shared by the English and French pages,
 - The original issue #15 ("crashes on pages without certain elements") was wrong: every optional element was already guarded with an `if`.
 
 ### C. Images through Astro: done. CSS through Astro: done later
+
 - **Images: done, with one correction.** The 28 displayed photos are in [src/assets/images/](../src/assets/images/) and render through [Photo.astro](../src/components/Photo.astro).
   - **Your files are not recompressed.** For 22 photos, the main version is the original file, byte for byte. They were already WebP at roughly quality 95, so recompressing them only saves bytes by lowering quality.
   - **Six files were much larger than they are ever displayed** and are resized at quality 90: the two 6000px client screenshots (to 1440px), the three review photos (to 360px) and the homepage portrait (1400px to 750px).
@@ -68,6 +71,7 @@ Every page's sections are now components shared by the English and French pages,
 - **Caching:** `style.css` and everything in `/_astro/` (scripts and now photos) are cached for a year, because their URLs change when their content does. Files still in `public/assets/` are cached for 10 minutes, except the fonts, cached for a year since 2026-11-26. Since 2026-11-24 `style.css` holds only the shared styles; each component's styles are written into the page itself.
 
 ### D. Unused files: cleaned up
+
 - **Deleted 26 files (2.6 MB)** that nothing referenced: 23 images and SVGs in `public/assets/` (old screenshots, `lazy*` placeholders, spare portraits and logos, two backgrounds) and three font files that only appeared in commented-out CSS. The three commented-out `@font-face` blocks were removed from [style.css](../public/css/style.css) too. Everything is still in git history.
 - **Kept on purpose:**
   - `portraits/billy_nightingale_portrait_standing_laptop_v4-400.webp` and `-800.webp`. No page uses them now, but the live site's homepage still offers them to small screens, so their addresses stay valid.
@@ -77,11 +81,12 @@ Every page's sections are now components shared by the English and French pages,
 - **Checked after:** every file referenced by the built pages, the stylesheet, the scripts, the structured data and the manifest exists, and the browser reports no failed loads.
 
 ### E. Small things noticed along the way
+
 - The legal pages had no footer. Added on 2026-11-25, with the privacy policy.
 - Safari older than version 18 only reads the `-webkit-backdrop-filter` line, so it gets the blur without the `saturate()` part. The difference is barely visible.
 
-
 ### G. Code clean-up suggestions
+
 From a review of the code as it stood before the migration. Most of the list was done on 2026-11-23 (see "✅ Code clean-up" below). What is left:
 
 **1. CSS** (now in [src/styles/](../src/styles/) and in each component: see "Styles restructured" below)
@@ -102,6 +107,7 @@ Done on 2026-11-25:
 ---
 
 ## ✅ Fixed after the port (one commit each, new baseline after each)
+
 - **#1 French footer "Landes" link:** now a working link on fr/contact and fr/a-propos. The `legacyBrokenLandesLink` prop is gone.
 - **#2 Services pages' contact links:** `/contact.html` is now `/contact` on the English page and `/fr/contact` on the French page.
 - **Wrong-language links (found while fixing #2):** fr/a-propos "Services" now goes to `/fr/services`, fr/services "Devis" to `/fr/contact`, and the English Landes "Quote" button to `/contact`.
@@ -114,6 +120,7 @@ Done on 2026-11-25:
 - **#22 Structured data URLs:** no trailing slashes, on the about, services and Landes pages.
 
 ## ✅ Standardised after the port (one commit each, new baseline after each)
+
 - **#7 Footer:** one markup on every page, `<footer class="sections" id="footer">` after `</main>`, and one heading per language ("Create your digital system" / "Création de site web et système digital"). The CSS shows all `h3` headings in uppercase, so nothing changes visually. The legal pages had no footer until 2026-11-25.
 - **#8 Header alt text:** logo is "Billy Nightingale logo" / "Logo Billy Nightingale"; menu icon is "Menu icon" / "Icône du menu".
 - **#9 Terms page header:** now has the "Landes" link, like every other page.
@@ -125,6 +132,7 @@ Done on 2026-11-25:
 - **#28 English homepage:** the "Projets" button now says "Projects".
 
 ## ✅ Already fixed as a side effect of the port
+
 - **fr/a-propos `twitter:url`:** it used `property="twitter:url"`; `BaseLayout` outputs the standard `name="twitter:url"`. X accepts both, so there's no SEO change, and the SEO compare treats them as the same tag.
 - **Landes pages:** the `script.js` tag now comes before the structured data instead of after it. The script is deferred, so behaviour is the same.
 - **Homepage `#projects` links:** they're now `/#projects`. On the homepage that's the same link, and clicking still scrolls on the page.
@@ -133,6 +141,7 @@ Done on 2026-11-25:
 ---
 
 ## ✅ Smaller improvements
+
 - **Header labels:** the logo link and menu button have French `aria-label`s on the French pages ("Accueil", "Ouvrir le menu").
 - **Contact pages:** shared `ContactIntro` and `ContactForm` components (see A). Three strings on the French form that were still English are translated: the "Project details" heading and two placeholders.
 - **French contact form:** the leftover `action`, `method` and `data-netlify` attributes are removed, so it matches the English form.
@@ -155,6 +164,7 @@ Done on 2026-11-25:
 - **Caching:** verified on the branch deploy. `style.css` and everything in `/_astro/` (the scripts and photos) are served with `max-age=31536000, immutable`, and everything else with the 10-minute value.
 
 ## ✅ Code quality fixes (one commit each)
+
 - **#14 Google Fonts on the terms page:** removed. The Oxygen fonts were never used, and the page screenshot is pixel-identical without them.
 - **#23 Font Awesome on the about pages:** removed. No `fa-*` class is used anywhere.
 - **#17 Contact form error:** "There was an issue submitting the form, please try again."
@@ -167,6 +177,7 @@ Done on 2026-11-25:
 - **#15 `script.js` crashes:** not a bug. See B above.
 
 ## ✅ Code clean-up (section G, 2026-11-23, one commit each)
+
 - **Landes challenge buttons:** the `<h3>` inside each switcher button is now a `<span>`. Removes three `<h3>`s per Landes page from the outline.
 - **Homepage FAQ:** each button now sits inside its `<h3>`, not the other way round. The outline is unchanged.
 - **Homepage service labels and footer:** "Design", "Development", "SEO", "Automation" are paragraphs, not `<h2>`s. The footer's business name and "Contact Information" are paragraphs, not an `<h4>` and `<h5>`.
@@ -193,6 +204,7 @@ All were checked with the tools in [scripts/dev/](../scripts/dev/): every text e
 ---
 
 ## ✅ Styles restructured (2026-11-24, pull requests #32 to #35)
+
 The single stylesheet of about 3,900 lines became nine shared files plus a style block in each component. No page changed appearance, apart from the small fixes listed at the end. How styles are organised now is described in [src/styles/README.md](../src/styles/README.md).
 
 - **Clean-up first.** Rules that applied too broadly got their own classes (the `article` grid that every `<article>` inherited), repeated values became tokens (`--glass-*`, `--shadow-soft`, `--transition-lift`), and near-duplicate screen widths were merged.
@@ -210,6 +222,7 @@ The single stylesheet of about 3,900 lines became nine shared files plus a style
 Every step was checked with the tools in [scripts/dev/](../scripts/dev/): the position and full computed style of every element on all 20 pages at nine widths, the click-through recordings at desktop and phone width, the real-time animations, and reduced motion. Safari was checked by eye for the glass blur on the reviews section. Everything after that, including scoped styles, was only checked in Chrome until the Safari check below.
 
 ### Safari check (2026-11-25)
+
 All 20 pages were measured in WebKit, the engine inside Safari (version 27.2), beside Chrome at three widths, and scrolled from top to bottom. The layouts match. Three faults were found, all older than the styles restructure, and fixed:
 
 - **The page scrolled by itself through the timeline** (homepage process, About journey). Safari kept the page steady against the moving gold dot, so the page ran ahead, stalled and jumped. The layer holding the line now has `overflow-anchor: none` (pull request #37).
@@ -221,6 +234,7 @@ WebKit was run through `playwright-core`, installed outside the project, because
 The CSS list under G above is closed. The work that outlives the migration, enforcing the Content Security Policy and the parked image questions, is in [TODO.md](../TODO.md).
 
 ### Generated sitemap (2026-11-25)
+
 `/sitemap.xml` is now written at build time by [src/pages/sitemap.xml.ts](../src/pages/sitemap.xml.ts), and `public/sitemap.xml` is gone. Before, every new page needed an entry added by hand.
 
 - **Where the list comes from:** `routes` in [src/i18n/routes.ts](../src/i18n/routes.ts) and the client projects that have a page. A new page is listed as soon as it exists.
@@ -231,6 +245,7 @@ The CSS list under G above is closed. The work that outlives the migration, enfo
 - **Safety net:** `python3 scripts/seo_snapshot.py check seo-baseline/local.json` reports any indexable page missing from the sitemap, and any sitemap entry with no page.
 
 ### Prefetching links (2026-11-25)
+
 When a visitor rests the pointer on a link to another page of the site, or reaches it with the keyboard, the browser starts loading that page, so it opens at once on the click. It is one setting, `prefetch`, in [astro.config.mjs](../astro.config.mjs).
 
 - **What each page gained:** one script tag loading a 2.5 KB file from `/_astro/`, cached for a year like the other scripts.
@@ -242,13 +257,14 @@ When a visitor rests the pointer on a link to another page of the site, or reach
 
 ---
 
-
 ## After the migration
+
 Work done once the site was live, from 2026-11-25.
 
 - **The old Make.com webhook.** Until the migration, the French contact form's HTML contained the address of a Make webhook. Billy had deleted that webhook in Make long before, when he saw it was exposed, so the address was already dead. It is gone from the page; it can still be read in the git history, where it does no harm. The contact function uses a different webhook, kept in a Netlify setting.
 
 ### Contact form failure alert (2026-11-25)
+
 When a visitor's message cannot be delivered to Make, [netlify/functions/contact.js](../netlify/functions/contact.js) now emails it to you through Brevo, an email service that does not depend on Make. Before, the visitor saw the error message and you never knew.
 
 - **When it is sent:** Make answers with an error, Make cannot be reached, or the `MAKE_FORM_API` setting is missing. Not for refused requests (bots, incomplete forms, other websites).
@@ -261,6 +277,7 @@ When a visitor's message cannot be delivered to Make, [netlify/functions/contact
 - **Not covered:** a failure before the function runs (Netlify itself down), and a scenario that fails inside Make after accepting the message. Make reports the second kind itself.
 
 ### Privacy policy and the form's error message (2026-11-25)
+
 Both follow from the failure alert: a failed enquiry now passes through Brevo, and some failures no alert can catch.
 
 - **Privacy policy: new pages** [/privacy-policy](../src/pages/privacy-policy.astro) and [/fr/politique-de-confidentialite](../src/pages/fr/politique-de-confidentialite.astro). The site had none: the only text on personal data was one sentence in section 10 of the terms. The pages describe what the code does: the contact form's route (Netlify, Make, Brevo when Make fails, the Zoho mailbox), audience measurement only after "Accept" (Google Analytics, Microsoft Clarity), hosting (Netlify, Cloudflare), how long data is kept, and the visitor's rights.
@@ -272,6 +289,7 @@ Both follow from the failure alert: a failed enquiry now passes through Brevo, a
 - **Fixed on 2026-11-26:** at 320px wide the homepage was slightly wider than the screen (4px in English, 11px in French). The timeline's gold line grows taller when the boxes stack, and its width grew with it. It is now limited to half a gutter inside each screen edge and squeezed sideways below about 340px (360px in French). The same check found the About and Landes pages 2px too wide at 320px: the two buttons in each photo row did not fit side by side, and now wrap one above the other there. All 22 built pages fit the screen at 320, 340, 360, 390 and 768px in Chrome. Not checked in WebKit.
 
 ### Cookie banner wording and cookie settings (2026-11-25)
+
 The banner said "By continuing to use our site, you agree to our use of cookies", while the site only loads analytics after "Accept" and the new privacy policy says so.
 
 - **New banner text:** "This site uses cookies to measure its audience, only if you accept.", followed by a link to the privacy policy. In French: « Ce site utilise des cookies pour mesurer son audience, uniquement si vous les acceptez. »
@@ -285,6 +303,7 @@ The banner said "By continuing to use our site, you agree to our use of cookies"
 - **Confirmed on the live site on 2026-11-26,** by Billy, after both fixes were merged: before any choice the only cookie on the domain is Cloudflare's `cf_clearance`; after "Accept" there are also `_ga`, `_ga_LVZ55QWZGE`, `_clck` and `_clsk`; after "Cookie settings" then "Deny" all four are gone. The analytics scripts load after "Accept" and not after "Deny", checked on the English and French homepages. Every page runs the same loader.
 
 ### Cookie consent as one component (2026-11-26)
+
 The banner and the analytics loader were two files that called each other through shared global functions, with the analytics IDs written in the code and the banner placed by hand on each page. They are now one folder, [src/components/consent/](../src/components/consent/), with a write-up of the whole mechanism in its [README](../src/components/consent/README.md).
 
 - **One component, used once.** `<CookieConsent lang={lang} />` is in [BaseLayout.astro](../src/layouts/BaseLayout.astro), so no page places the banner itself any more (16 files lost the line).
@@ -300,6 +319,7 @@ The banner and the analytics loader were two files that called each other throug
 - **Confirmed on the live site on 2026-11-26,** by Billy, after the merge: the three cookie states in the README's table hold with the new component.
 
 ### Title font: no jump while it loads (2026-11-26)
+
 On a first visit, or when the browser no longer had the title font, the homepage title was drawn in a stand-in font twice as wide. It wrapped onto two lines, and the page jumped up by 130px (72px in French) when the real font arrived.
 
 - **Stand-in fonts of the same size.** [02-fonts.css](../src/styles/02-fonts.css) defines three stand-ins, each a font the device already has, reshaped to the title font's width and line height: Impact (Mac, Windows), Arial (iPhone, iPad) and Roboto (Android). The text now takes the same space before and after the font arrives.
@@ -310,6 +330,7 @@ On a first visit, or when the browser no longer had the title font, the homepage
 - **Not checked:** WebKit, and the one-year cache header on the live site.
 
 ### Landes hero: title and button on the first screen (2026-11-26)
+
 On a wide, short window such as a laptop's, the Landes title took four lines and ran off the bottom of the screen (by 11px at 1440 × 813, by 43px at 1280 × 713), and the "Launch a project" button was below the first screen.
 
 - **Title size:** beside the photo, the title is as large as three lines allow, in width and in height. At 1440 × 813 it is 189px on three lines, where it was 194px on four. From about 1700px wide it is 224px, as before.

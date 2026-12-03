@@ -1,0 +1,11 @@
+# Build output and generated files
+dist/
+.astro/
+node_modules/
+package-lock.json
+# Written by scripts/seo_snapshot.py, whose layout Prettier would undo
+seo-baseline/
+
+# Static assets
+public/
+src/assets/

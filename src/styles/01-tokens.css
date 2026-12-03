@@ -16,11 +16,7 @@
   --body-colour: #e6edf2;
 
   /* Gradients */
-  --divider-gradient: linear-gradient(
-    90deg,
-    rgba(191, 137, 117, 1) 0%,
-    rgba(64, 47, 41, 1) 100%
-  );
+  --divider-gradient: linear-gradient(90deg, rgba(191, 137, 117, 1) 0%, rgba(64, 47, 41, 1) 100%);
 
   --metal-light: #75685b;
 
@@ -41,12 +37,12 @@
   --navy-card-hover: rgba(16, 45, 68, 0.82);
 
   /* fonts */
-  --mono: 'GeistMono', monospace;
-  --sans: 'Switzer', sans-serif;
+  --mono: "GeistMono", monospace;
+  --sans: "Switzer", sans-serif;
   /* The stand-ins hold the title font's place while it loads: see 02-fonts.css */
   --display:
-    'MgDisplay-Regular', 'MgDisplay-Standin-Impact', 'MgDisplay-Standin-Arial',
-    'MgDisplay-Standin-Roboto', sans-serif;
+    "MgDisplay-Regular", "MgDisplay-Standin-Impact", "MgDisplay-Standin-Arial",
+    "MgDisplay-Standin-Roboto", sans-serif;
   --sub-heading: var(--display);
 
   --corner-rad: 5px;
@@ -117,8 +113,7 @@
   --glass-bg-light: rgba(255, 255, 255, 0.06); /* a lighter panel, as on the reviews */
   --glass-border: 1px solid rgba(255, 255, 255, 0.14);
   --glass-border-faint: 1px solid rgba(255, 255, 255, 0.08);
-  --glass-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
   --glass-blur: blur(10px) saturate(100%);
   --glass-blur-rich: blur(10px) saturate(120%); /* slightly stronger colours behind the panel */
 
@@ -126,8 +121,5 @@
   --shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.28);
 
   /* The small lift used when hovering a panel */
-  --transition-lift:
-    transform 180ms ease,
-    box-shadow 180ms ease;
-
+  --transition-lift: transform 180ms ease, box-shadow 180ms ease;
 }

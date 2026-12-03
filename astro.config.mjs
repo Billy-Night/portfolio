@@ -1,8 +1,8 @@
 // @ts-check
-import { defineConfig } from 'astro/config'
-import { cp } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
-import { buildStylesheet, stylesDir } from './scripts/build-styles.mjs'
+import { defineConfig } from "astro/config";
+import { cp } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { buildStylesheet, stylesDir } from "./scripts/build-styles.mjs";
 
 /**
  * Photos live in src/assets/images/ and are optimised by Astro, which serves
@@ -17,15 +17,15 @@ import { buildStylesheet, stylesDir } from './scripts/build-styles.mjs'
  */
 function legacyImageUrls() {
   return {
-    name: 'legacy-image-urls',
+    name: "legacy-image-urls",
     hooks: {
-      'astro:build:done': async ({ dir }) => {
-        const from = fileURLToPath(new URL('./src/assets/images/', import.meta.url))
-        const to = fileURLToPath(new URL('./assets/', dir))
-        await cp(from, to, { recursive: true, force: false, errorOnExist: false })
+      "astro:build:done": async ({ dir }) => {
+        const from = fileURLToPath(new URL("./src/assets/images/", import.meta.url));
+        const to = fileURLToPath(new URL("./assets/", dir));
+        await cp(from, to, { recursive: true, force: false, errorOnExist: false });
       },
     },
-  }
+  };
 }
 
 /**
@@ -38,40 +38,43 @@ function legacyImageUrls() {
  */
 function stylesheet() {
   return {
-    name: 'stylesheet',
+    name: "stylesheet",
     hooks: {
-      'astro:config:setup': () => {
-        buildStylesheet()
+      "astro:config:setup": () => {
+        buildStylesheet();
       },
-      'astro:server:setup': ({ server }) => {
-        server.watcher.add(stylesDir)
-        server.watcher.on('all', (_event, file) => {
-          if (!file.startsWith(stylesDir) || !file.endsWith('.css')) return
-          if (buildStylesheet()) server.ws.send({ type: 'full-reload' })
-        })
+      "astro:server:setup": ({ server }) => {
+        server.watcher.add(stylesDir);
+        server.watcher.on("all", (_event, file) => {
+          if (!file.startsWith(stylesDir) || !file.endsWith(".css")) return;
+          if (buildStylesheet()) server.ws.send({ type: "full-reload" });
+        });
       },
     },
-  }
+  };
 }
 
 export default defineConfig({
-  site: 'https://www.billynightingale.com',
+  site: "https://www.billynightingale.com",
   // Keep URLs identical to the pre-Astro site: /about, /fr/a-propos, /fr/
-  trailingSlash: 'never',
+  trailingSlash: "never",
   build: {
-    format: 'preserve', // about.astro -> about.html, fr/index.astro -> fr/index.html
+    format: "preserve", // about.astro -> about.html, fr/index.astro -> fr/index.html
     // Component styles go straight into each page's <head>. Left to itself,
     // Astro moves the larger ones into extra files, and a page then waits
     // for two or three stylesheets, not one, before it can show anything.
-    inlineStylesheets: 'always',
+    inlineStylesheets: "always",
   },
-  // Keep HTML output readable/diffable during the 1:1 port
+  // Keep HTML output readable/diffable during the 1:1 port.
+  // "astroCompressHTML" in .prettierrc must say the same as this. It tells
+  // Prettier which whitespace Astro keeps: if the two disagree, formatting a
+  // file adds or removes spaces on the page.
   compressHTML: false,
   // How a component's scoped styles are tied to its own elements. 'where' adds
   // no weight to a rule, so scoping a component cannot change which rule wins
   // against the shared styles in src/styles/. (Astro's default, 'attribute',
   // makes every scoped rule outrank an unscoped one of the same shape.)
-  scopedStyleStrategy: 'where',
+  scopedStyleStrategy: "where",
   // When a visitor rests the pointer on a link to another page of the site, or
   // tabs to it, the browser starts loading that page, so it opens at once when
   // they click. Only the page's HTML is fetched: none of its scripts run, so
@@ -80,7 +83,7 @@ export default defineConfig({
   // <a href="..." data-astro-prefetch="false">
   prefetch: {
     prefetchAll: true,
-    defaultStrategy: 'hover',
+    defaultStrategy: "hover",
   },
   integrations: [stylesheet(), legacyImageUrls()],
   vite: {
@@ -89,7 +92,7 @@ export default defineConfig({
       // removes the -webkit- line of each backdrop-filter pair, and the glass
       // panels lose their blur in Safari before version 18 (iPhones on iOS 17
       // and older). Naming an older Safari here keeps both lines.
-      cssTarget: ['chrome100', 'firefox100', 'safari14'],
+      cssTarget: ["chrome100", "firefox100", "safari14"],
     },
   },
-})
+});

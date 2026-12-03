@@ -1,12 +1,12 @@
 ---
 // Shared by the English and French pages. Text that differs is in the table below.
-import type { Lang } from '../../i18n/routes'
+import type { Lang } from "../../i18n/routes";
 
 interface Props {
-  lang: Lang
+  lang: Lang;
 }
 
-const { lang } = Astro.props
+const { lang } = Astro.props;
 
 const t = {
   en: {
@@ -21,7 +21,7 @@ const t = {
     developmentLabel: "Développement",
     automationLabel: "Automatisation",
   },
-}[lang]
+}[lang];
 ---
 
 <section class="section-center-max-width section-pad">
@@ -70,20 +70,8 @@ const t = {
             stroke-dasharray="4 4"
             stroke="url(#rustic-metal)"
           />
-          <line
-            y1="220.002"
-            x2="440"
-            y2="220.002"
-            stroke-width="2"
-            stroke="#75685b"
-          />
-          <line
-            x1="220"
-            y1="440"
-            x2="220"
-            stroke-width="2"
-            stroke="#75685b"
-          />
+          <line y1="220.002" x2="440" y2="220.002" stroke-width="2" stroke="#75685b" />
+          <line x1="220" y1="440" x2="220" stroke-width="2" stroke="#75685b" />
           <line
             x1="71.2929"
             y1="368.278"
@@ -122,12 +110,12 @@ const t = {
     width: min(100%, 860px);
     margin-inline: auto;
     grid-template-areas:
-      '. . development development . .'
-      '. img img img img .'
-      'design img img img img seo'
-      'design img img img img seo'
-      '. img img img img .'
-      '. . automation automation . .';
+      ". . development development . ."
+      ". img img img img ."
+      "design img img img img seo"
+      "design img img img img seo"
+      ". img img img img ."
+      ". . automation automation . .";
   }
 
   .home-services-design {

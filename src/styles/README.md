@@ -21,8 +21,12 @@ A scoped rule cannot see three kinds of element, because they are not written in
 Wrap that part of the selector in `:global(...)` and it works as an unscoped selector:
 
 ```css
-.project-page__facts :global(ul) { margin: 0; }     /* the list comes from BulletList */
-:global(.hero__name) { color: var(--light-gold); }   /* the name is written in HomeHero */
+.project-page__facts :global(ul) {
+  margin: 0;
+} /* the list comes from BulletList */
+:global(.hero__name) {
+  color: var(--light-gold);
+} /* the name is written in HomeHero */
 ```
 
 If a new rule seems to do nothing, this is the first thing to check.
@@ -39,17 +43,17 @@ If a new rule seems to do nothing, this is the first thing to check.
 
 What every page needs, joined in the order of the file names into one stylesheet, `/css/style.css`:
 
-| File | What it holds |
-| --- | --- |
-| `01-tokens.css` | Colours, fonts, type sizes, spacing, glass panel values |
-| `02-fonts.css` | The font files |
-| `03-base.css` | The page, headings, paragraphs, images, links |
-| `04-utilities.css` | Small helper classes, section widths, glass panels |
-| `05-buttons.css` | Buttons and button rows |
-| `06-project-panel.css` | The panel, technology tags and gold labels shared by the homepage cards and the project pages |
-| `07-review-photo.css` | The client photo and stars shared by the homepage reviews and the project pages |
-| `08-legal.css` | The two legal pages, which have no component |
-| `09-reduced-motion.css` | Reduced motion for the fade-in sections. Keep it last |
+| File                    | What it holds                                                                                 |
+| ----------------------- | --------------------------------------------------------------------------------------------- |
+| `01-tokens.css`         | Colours, fonts, type sizes, spacing, glass panel values                                       |
+| `02-fonts.css`          | The font files                                                                                |
+| `03-base.css`           | The page, headings, paragraphs, images, links                                                 |
+| `04-utilities.css`      | Small helper classes, section widths, glass panels                                            |
+| `05-buttons.css`        | Buttons and button rows                                                                       |
+| `06-project-panel.css`  | The panel, technology tags and gold labels shared by the homepage cards and the project pages |
+| `07-review-photo.css`   | The client photo and stars shared by the homepage reviews and the project pages               |
+| `08-legal.css`          | The two legal pages, which have no component                                                  |
+| `09-reduced-motion.css` | Reduced motion for the fade-in sections. Keep it last                                         |
 
 `scripts/build-styles.mjs` does the joining, at the start of `npm run dev` and `npm run build` and each time a file here is saved. Nothing is processed or minified. `public/css/style.css` is the generated result: do not edit it, and it is not in git.
 
@@ -62,9 +66,15 @@ Use a token from `01-tokens.css` when one exists, and add one there when a value
 The older rules use many different widths. For anything new, pick from these three:
 
 ```css
-@media (max-width: 600px)  { /* phones */ }
-@media (max-width: 800px)  { /* tablets and below */ }
-@media (max-width: 1100px) { /* small laptops and below */ }
+@media (max-width: 600px) {
+  /* phones */
+}
+@media (max-width: 800px) {
+  /* tablets and below */
+}
+@media (max-width: 1100px) {
+  /* small laptops and below */
+}
 ```
 
 A "from this width up" rule starts one pixel later (`min-width: 801px`), so it never applies together with its "up to" partner.

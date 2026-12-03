@@ -8,11 +8,11 @@ It is one component, used once, in [BaseLayout.astro](../../layouts/BaseLayout.a
 <CookieConsent lang={lang} />
 ```
 
-| File | What it holds |
-|---|---|
-| [config.ts](config.ts) | The settings: analytics IDs, the live site's addresses, the cookie names. The only file to change for another site. |
-| [CookieConsent.astro](CookieConsent.astro) | The banner: its text in English and French, its two buttons, its styles. |
-| [consent.js](consent.js) | The behaviour: loading the tools, telling Clarity, deleting cookies, showing and hiding the banner. |
+| File                                       | What it holds                                                                                                       |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| [config.ts](config.ts)                     | The settings: analytics IDs, the live site's addresses, the cookie names. The only file to change for another site. |
+| [CookieConsent.astro](CookieConsent.astro) | The banner: its text in English and French, its two buttons, its styles.                                            |
+| [consent.js](consent.js)                   | The behaviour: loading the tools, telling Clarity, deleting cookies, showing and hiding the banner.                 |
 
 ## What happens, step by step
 
@@ -54,11 +54,11 @@ Accepting after a withdrawal starts step 2 afresh, with new identifiers. Nothing
 
 Checked on the live site on 2026-11-26.
 
-| State | Cookies on the site's domain |
-|---|---|
-| No choice yet | `cf_clearance` |
+| State          | Cookies on the site's domain                              |
+| -------------- | --------------------------------------------------------- |
+| No choice yet  | `cf_clearance`                                            |
 | After "Accept" | `cf_clearance`, `_ga`, `_ga_LVZ55QWZGE`, `_clck`, `_clsk` |
-| After "Deny" | `cf_clearance` |
+| After "Deny"   | `cf_clearance`                                            |
 
 `cf_clearance` is Cloudflare's security cookie. It is not set by this component, it is not an analytics cookie, and it needs no consent. Cookies listed under Google's own domain in the browser's tools (`__Secure-ENID`, `SEARCH_SAMESITE`) come from the visitor's own use of Google: the site neither sets nor can delete them.
 

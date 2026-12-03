@@ -1,57 +1,50 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro'
-import { businessRef, person } from '../../data/schema'
-import Header from '../../components/Header.astro'
-import ServicesHero from '../../components/services/ServicesHero.astro'
-import ServicesIntro from '../../components/services/ServicesIntro.astro'
-import ServicesMain from '../../components/services/ServicesMain.astro'
-import ServicesPerformance from '../../components/services/ServicesPerformance.astro'
-import ServicesProjectManagement from '../../components/services/ServicesProjectManagement.astro'
-import ServicesPackages from '../../components/services/ServicesPackages.astro'
-import ServicesContactCta from '../../components/services/ServicesContactCta.astro'
-import Footer from '../../components/Footer.astro'
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { businessRef, person } from "../../data/schema";
+import Header from "../../components/Header.astro";
+import ServicesHero from "../../components/services/ServicesHero.astro";
+import ServicesIntro from "../../components/services/ServicesIntro.astro";
+import ServicesMain from "../../components/services/ServicesMain.astro";
+import ServicesPerformance from "../../components/services/ServicesPerformance.astro";
+import ServicesProjectManagement from "../../components/services/ServicesProjectManagement.astro";
+import ServicesPackages from "../../components/services/ServicesPackages.astro";
+import ServicesContactCta from "../../components/services/ServicesContactCta.astro";
+import Footer from "../../components/Footer.astro";
 
 const jsonLd = [
-  person('fr'),
+  person("fr"),
   {
     "@context": "https://schema.org",
     "@type": "Service",
     "@id": "https://www.billynightingale.com/fr/services#service",
-    "name": "Services de web design, développement web et SEO",
-    "description": "Services professionnels de création de sites web, développement web et référencement SEO pour les entreprises locales.",
-    "serviceType": [
-      "Web design",
-      "Développement web",
-      "SEO"
-    ],
-    "provider": businessRef('fr'),
-    "areaServed": [
-      "Capbreton",
-      "Hossegor",
-      "Landes",
-      "Pays Basque"
-    ],
-    "url": "https://www.billynightingale.com/fr/services"
+    name: "Services de web design, développement web et SEO",
+    description:
+      "Services professionnels de création de sites web, développement web et référencement SEO pour les entreprises locales.",
+    serviceType: ["Web design", "Développement web", "SEO"],
+    provider: businessRef("fr"),
+    areaServed: ["Capbreton", "Hossegor", "Landes", "Pays Basque"],
+    url: "https://www.billynightingale.com/fr/services",
   },
   {
     "@context": "https://schema.org",
     "@type": "WebPage",
     "@id": "https://www.billynightingale.com/fr/services#webpage",
-    "url": "https://www.billynightingale.com/fr/services",
-    "name": "Services | Billy Nightingale",
-    "inLanguage": "fr-FR",
-    "description": "Services de web design, développement web et SEO à Capbreton, Hossegor, dans les Landes et le Pays Basque.",
-    "about": {
-      "@id": "https://www.billynightingale.com/fr/services#service"
+    url: "https://www.billynightingale.com/fr/services",
+    name: "Services | Billy Nightingale",
+    inLanguage: "fr-FR",
+    description:
+      "Services de web design, développement web et SEO à Capbreton, Hossegor, dans les Landes et le Pays Basque.",
+    about: {
+      "@id": "https://www.billynightingale.com/fr/services#service",
     },
-    "primaryImageOfPage": {
+    primaryImageOfPage: {
       "@type": "ImageObject",
-      "url": "https://www.billynightingale.com/assets/meta_preview1200x600.webp",
-      "width": 1200,
-      "height": 600
-    }
-  }
-]
+      url: "https://www.billynightingale.com/assets/meta_preview1200x600.webp",
+      width: 1200,
+      height: 600,
+    },
+  },
+];
 ---
 
 <BaseLayout
@@ -61,11 +54,13 @@ const jsonLd = [
   description="Services de web design, développement web et SEO à Capbreton, Hossegor et Landes. J’aide les entreprises à créer des sites web modernes et performants."
   og={{
     title: "Billy Nightingale | Web design, web dévelopment & SEO services",
-    description: "Services de web design, développement web et SEO à Capbreton, Hossegor et Landes. J’aide les entreprises à créer des sites web modernes et performants. Demandez un devis ou prenez contact.",
+    description:
+      "Services de web design, développement web et SEO à Capbreton, Hossegor et Landes. J’aide les entreprises à créer des sites web modernes et performants. Demandez un devis ou prenez contact.",
   }}
   twitter={{
     title: "Billy Nightingale | Services de web design, web development & SEO",
-    description: "Services de web design, développement web et SEO à Capbreton, Hossegor et Landes. J’aide les entreprises à créer des sites web modernes et performants. Demandez un devis ou prenez contact.",
+    description:
+      "Services de web design, développement web et SEO à Capbreton, Hossegor et Landes. J’aide les entreprises à créer des sites web modernes et performants. Demandez un devis ou prenez contact.",
   }}
   jsonLd={jsonLd}
 >

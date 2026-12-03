@@ -1,12 +1,12 @@
 ---
 // Shared by the English and French pages. Text that differs is in the table below.
-import type { Lang } from '../../i18n/routes'
+import type { Lang } from "../../i18n/routes";
 
 interface Props {
-  lang: Lang
+  lang: Lang;
 }
 
-const { lang } = Astro.props
+const { lang } = Astro.props;
 
 const t = {
   en: {
@@ -25,13 +25,10 @@ const t = {
     launchHeading: "Mise en ligne et support",
     intro: "Un processus clair et collaboratif, du premier échange à la mise en ligne.",
   },
-}[lang]
+}[lang];
 ---
 
-<section
-  class="sections sec-project-management"
-  id="services__page-sec-project-management"
->
+<section class="sections sec-project-management" id="services__page-sec-project-management">
   <h2 class="section-sub-headings">{t.heading}</h2>
   <div class="project-management-container">
     <div class="task-card"><h3>{t.discoveryHeading}</h3></div>
@@ -83,15 +80,11 @@ const t = {
   }
 
   .task-card::before {
-    content: '';
+    content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: linear-gradient(
-      to bottom,
-      rgba(255, 255, 255, 0.05),
-      transparent 50%
-    );
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.05), transparent 50%);
     pointer-events: none;
   }
 

@@ -1,19 +1,20 @@
 ---
 // Shared by the English and French pages. Text that differs is in the table below.
-import Timeline from '../Timeline.astro'
-import BulletIcon from '../BulletIcon.astro'
-import type { Lang } from '../../i18n/routes'
+import Timeline from "../Timeline.astro";
+import BulletIcon from "../BulletIcon.astro";
+import type { Lang } from "../../i18n/routes";
 
 interface Props {
-  lang: Lang
+  lang: Lang;
 }
 
-const { lang } = Astro.props
+const { lang } = Astro.props;
 
 const t = {
   en: {
     heading: "From Strategy to Launch",
-    intro: "A structured process designed to deliver a fast, effective website that supports your business goals.",
+    intro:
+      "A structured process designed to deliver a fast, effective website that supports your business goals.",
     discoveryHeading: "Discovery & Strategy",
     discoveryStep1: "Understand your business goals",
     discoveryStep2: "Research competitors and opportunities",
@@ -32,7 +33,8 @@ const t = {
   },
   fr: {
     heading: "De la Stratégie au Lancement",
-    intro: "Un processus structuré conçu pour créer un site web rapide, performant et aligné sur vos objectifs commerciaux.",
+    intro:
+      "Un processus structuré conçu pour créer un site web rapide, performant et aligné sur vos objectifs commerciaux.",
     discoveryHeading: "Découverte & Stratégie",
     discoveryStep1: "Comprendre vos objectifs commerciaux",
     discoveryStep2: "Analyser vos concurrents et identifier les opportunités",
@@ -49,11 +51,14 @@ const t = {
     launchStep2: "Configurer les outils d’analyse",
     launchStep3: "Assurer le suivi et l’accompagnement",
   },
-}[lang]
+}[lang];
 ---
 
 <Timeline heading={t.heading} intro={t.intro} stepClass="timeline__step--pad-medium">
-  <div slot="step-1" class="timeline__step-heading timeline__step-heading--hidden timeline__step-content">
+  <div
+    slot="step-1"
+    class="timeline__step-heading timeline__step-heading--hidden timeline__step-content"
+  >
     <h3>{t.discoveryHeading}</h3>
     <div class="flex-two-col">
       <BulletIcon class="timeline__bullet" />
@@ -68,7 +73,10 @@ const t = {
       <p>{t.discoveryStep3}</p>
     </div>
   </div>
-  <div slot="step-2" class="timeline__step-heading timeline__step-heading--hidden timeline__step-content">
+  <div
+    slot="step-2"
+    class="timeline__step-heading timeline__step-heading--hidden timeline__step-content"
+  >
     <h3>Design</h3>
     <div class="flex-two-col">
       <BulletIcon class="timeline__bullet" />
@@ -83,7 +91,10 @@ const t = {
       <p>{t.designStep3}</p>
     </div>
   </div>
-  <div slot="step-3" class="timeline__step-heading timeline__step-heading--hidden timeline__step-content">
+  <div
+    slot="step-3"
+    class="timeline__step-heading timeline__step-heading--hidden timeline__step-content"
+  >
     <h3>{t.developmentHeading}</h3>
     <div class="flex-two-col">
       <BulletIcon class="timeline__bullet" />
@@ -98,7 +109,10 @@ const t = {
       <p>{t.developmentStep3}</p>
     </div>
   </div>
-  <div slot="step-4" class="timeline__step-heading timeline__step-heading--hidden timeline__step-content">
+  <div
+    slot="step-4"
+    class="timeline__step-heading timeline__step-heading--hidden timeline__step-content"
+  >
     <h3>{t.launchHeading}</h3>
     <div class="flex-two-col">
       <BulletIcon class="timeline__bullet" />

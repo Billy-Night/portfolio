@@ -1,14 +1,14 @@
 ---
 // Shared by the English and French pages. Text that differs is in the table below.
-import Photo from '../Photo.astro'
-import type { Lang } from '../../i18n/routes'
-import { reviews } from '../../data/reviews'
+import Photo from "../Photo.astro";
+import type { Lang } from "../../i18n/routes";
+import { reviews } from "../../data/reviews";
 
 interface Props {
-  lang: Lang
+  lang: Lang;
 }
 
-const { lang } = Astro.props
+const { lang } = Astro.props;
 
 const t = {
   en: {
@@ -19,7 +19,7 @@ const t = {
     heading: "Ils m’ont fait confiance",
     intro: "Retour d’expérience sur des projets récent",
   },
-}[lang]
+}[lang];
 ---
 
 <section class="sections" id="reviews">
@@ -27,89 +27,74 @@ const t = {
     <h2>{t.heading}</h2>
     <p>{t.intro}</p>
     <div class="reviews__stage">
-      {
-        reviews.map((review) => (
-          <div class="reviews__item">
-            <div class="reviews__avatar">
-              <Photo
-                src={review.photo}
-                maxWidth={360}
-                alt={review.photoAlt[lang]}
-                class={review.photoClass}
-                loading="lazy"
-              />
-            </div>
-            <div class="reviews__text">
-              <svg
-                class="reviews__play"
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 485 485"
-                fill="currentColor"
-              >
-                <path
-                  d="M413.974,71.026C368.171,25.225,307.274,0,242.5,0S116.829,25.225,71.026,71.026C25.225,116.829,0,177.726,0,242.5
+      {reviews.map((review) => <div class="reviews__item">
+        <div class="reviews__avatar">
+          <Photo
+            src={review.photo}
+            maxWidth={360}
+            alt={review.photoAlt[lang]}
+            class={review.photoClass}
+            loading="lazy"
+          />
+        </div>
+        <div class="reviews__text">
+          <svg
+            class="reviews__play"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 485 485"
+            fill="currentColor"
+          >
+            <path
+              d="M413.974,71.026C368.171,25.225,307.274,0,242.5,0S116.829,25.225,71.026,71.026C25.225,116.829,0,177.726,0,242.5
       s25.225,125.671,71.026,171.474C116.829,459.775,177.726,485,242.5,485s125.671-25.225,171.474-71.026
       C459.775,368.171,485,307.274,485,242.5S459.775,116.829,413.974,71.026z M242.5,455C125.327,455,30,359.673,30,242.5
       S125.327,30,242.5,30S455,125.327,455,242.5S359.673,455,242.5,455z"
-                />
-                <circle
-                  class="reviews__play-ring"
-                  cx="242.5"
-                  cy="242.5"
-                  r="227.5"
-                />
-                <polygon
-                  points="181.062,336.575 343.938,242.5 181.062,148.425"
-                />
-              </svg>
-              <svg
-                class="reviews__pause"
-                version="1.1"
-                xmlns="http://www.w3.org/2000/svg"
-                xmlns:xlink="http://www.w3.org/1999/xlink"
-                x="0px"
-                y="0px"
-                viewBox="0 0 271.953 271.953"
-                style="enable-background: new 0 0 271.953 271.953"
-                xml:space="preserve"
-              >
-                <g>
-                  <g>
-                    <path
-                      d="M135.977,271.953c75.097,0,135.977-60.879,135.977-135.977S211.074,0,135.977,0S0,60.879,0,135.977
+            />
+            <circle class="reviews__play-ring" cx="242.5" cy="242.5" r="227.5" />
+            <polygon points="181.062,336.575 343.938,242.5 181.062,148.425" />
+          </svg>
+          <svg
+            class="reviews__pause"
+            version="1.1"
+            xmlns="http://www.w3.org/2000/svg"
+            xmlns:xlink="http://www.w3.org/1999/xlink"
+            x="0px"
+            y="0px"
+            viewBox="0 0 271.953 271.953"
+            style="enable-background: new 0 0 271.953 271.953"
+            xml:space="preserve"
+          >
+            <g>
+              <g>
+                <path
+                  d="M135.977,271.953c75.097,0,135.977-60.879,135.977-135.977S211.074,0,135.977,0S0,60.879,0,135.977
     			S60.879,271.953,135.977,271.953z M135.977,21.756c62.979,0,114.22,51.241,114.22,114.22s-51.241,114.22-114.22,114.22
     			s-114.22-51.241-114.22-114.22S72.992,21.756,135.977,21.756z"
-                    />
-                    <path
-                      d="M110.707,200.114c7.511,0,13.598-6.086,13.598-13.598V83.174c0-7.511-6.086-13.598-13.598-13.598
-    			c-7.511,0-13.598,6.086-13.598,13.598v103.342C97.109,194.028,103.195,200.114,110.707,200.114z"
-                    />
-                    <path
-                      d="M165.097,200.114c7.511,0,13.598-6.086,13.598-13.598V83.174c0-7.511-6.086-13.598-13.598-13.598
-    			S151.5,75.663,151.5,83.174v103.342C151.5,194.028,157.586,200.114,165.097,200.114z"
-                    />
-                  </g>
-                </g>
-              </svg>
-              {review.paragraphs[lang].map((paragraph) => <p class="max-txt-width">{paragraph}</p>)}
-              <p>{review.author}</p>
-              <div class="reviews__rating">
-                <img
-                  class="review__stars"
-                  src="/assets/icons/stars.svg"
-                  alt="icon star"
                 />
-              </div>
-            </div>
+                <path
+                  d="M110.707,200.114c7.511,0,13.598-6.086,13.598-13.598V83.174c0-7.511-6.086-13.598-13.598-13.598
+    			c-7.511,0-13.598,6.086-13.598,13.598v103.342C97.109,194.028,103.195,200.114,110.707,200.114z"
+                />
+                <path
+                  d="M165.097,200.114c7.511,0,13.598-6.086,13.598-13.598V83.174c0-7.511-6.086-13.598-13.598-13.598
+    			S151.5,75.663,151.5,83.174v103.342C151.5,194.028,157.586,200.114,165.097,200.114z"
+                />
+              </g>
+            </g>
+          </svg>
+          {review.paragraphs[lang].map((paragraph) => <p class="max-txt-width">{paragraph}</p>)}
+          <p>{review.author}</p>
+          <div class="reviews__rating">
+            <img class="review__stars" src="/assets/icons/stars.svg" alt="icon star" />
           </div>
-        ))
-      }
+        </div>
+      </div>)}
     </div>
   </div>
 </section>
 
 <script>
-  import '../../scripts/reviews.js'
+  import "../../scripts/reviews.js";
 </script>
 
 <!-- This component's own styles. They apply only to this component's elements; a selector in :global(...) also

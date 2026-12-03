@@ -1,42 +1,42 @@
 ---
-import { GITHUB, INSTAGRAM_1, INSTAGRAM_2, LINKEDIN, MAIL } from './icons'
-import { routes, type Lang, type RouteKey } from '../i18n/routes'
+import { GITHUB, INSTAGRAM_1, INSTAGRAM_2, LINKEDIN, MAIL } from "./icons";
+import { routes, type Lang, type RouteKey } from "../i18n/routes";
 
 interface Props {
-  lang: Lang
+  lang: Lang;
 }
 
-const { lang } = Astro.props
-const r = (key: RouteKey) => routes[key][lang]
+const { lang } = Astro.props;
+const r = (key: RouteKey) => routes[key][lang];
 // Set when the site is built, so it updates with the first deploy of each year
-const year = new Date().getFullYear()
+const year = new Date().getFullYear();
 
 const t = {
   en: {
-    heading: 'Create your digital system',
-    subheading: 'Billy Nightingale - Web Design & Development in Capbreton',
-    contact: 'Contact Information:',
-    home: 'Home',
-    projects: 'Projects',
-    about: 'About',
-    rights: 'All rights reserved.',
-    terms: 'Terms and Conditions',
-    privacy: 'Privacy Policy',
-    cookies: 'Cookie settings',
+    heading: "Create your digital system",
+    subheading: "Billy Nightingale - Web Design & Development in Capbreton",
+    contact: "Contact Information:",
+    home: "Home",
+    projects: "Projects",
+    about: "About",
+    rights: "All rights reserved.",
+    terms: "Terms and Conditions",
+    privacy: "Privacy Policy",
+    cookies: "Cookie settings",
   },
   fr: {
-    heading: 'Création de site web et système digital',
-    subheading: 'Billy Nightingale - Web Design & Développement à Capbreton',
-    contact: 'Contact:',
-    home: 'Accueil',
-    projects: 'Projets',
-    about: 'À Propos',
-    rights: 'Tous droits réservés.',
-    terms: 'CGV',
-    privacy: 'Confidentialité',
-    cookies: 'Cookies',
+    heading: "Création de site web et système digital",
+    subheading: "Billy Nightingale - Web Design & Développement à Capbreton",
+    contact: "Contact:",
+    home: "Accueil",
+    projects: "Projets",
+    about: "À Propos",
+    rights: "Tous droits réservés.",
+    terms: "CGV",
+    privacy: "Confidentialité",
+    cookies: "Cookies",
   },
-}[lang]
+}[lang];
 ---
 
 <footer class="sections" id="footer">
@@ -46,14 +46,19 @@ const t = {
       <p class="footer__business">{t.subheading}</p>
       <p class="footer__contact-title">{t.contact}</p>
       <address class="footer__address">
-        Capbreton, Landes, 40130, France<br />
-        <a href="tel:+33766095864">+33 7 66 09 58 64</a><br />
+        Capbreton, Landes, 40130, France<br /> <a href="tel:+33766095864">+33 7 66 09 58 64</a
+        ><br />
         <a href="mailto:contact@billynightingale.com">contact@billynightingale.com</a>
       </address>
       <div class="footer__icons">
         <ul>
           <li>
-            <a href="https://www.linkedin.com/in/billynightingale/" target="_blank" rel="noopener" aria-label="LinkedIn">
+            <a
+              href="https://www.linkedin.com/in/billynightingale/"
+              target="_blank"
+              rel="noopener"
+              aria-label="LinkedIn"
+            >
               <svg
                 class="footer__icon"
                 xmlns="http://www.w3.org/2000/svg"
@@ -66,7 +71,12 @@ const t = {
             </a>
           </li>
           <li>
-            <a href="https://www.instagram.com/billy.nightingale.studio/" target="_blank" rel="noopener" aria-label="instagram">
+            <a
+              href="https://www.instagram.com/billy.nightingale.studio/"
+              target="_blank"
+              rel="noopener"
+              aria-label="instagram"
+            >
               <svg
                 class="footer__icon"
                 xmlns="http://www.w3.org/2000/svg"
@@ -88,7 +98,12 @@ const t = {
             </a>
           </li>
           <li>
-            <a href="https://www.github.com/Billy-Night" target="_blank" rel="noopener" aria-label="GitHub">
+            <a
+              href="https://www.github.com/Billy-Night"
+              target="_blank"
+              rel="noopener"
+              aria-label="GitHub"
+            >
               <svg class="footer__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
                 <path d={GITHUB}></path>
               </svg>
@@ -106,21 +121,21 @@ const t = {
     </div>
     <div class="footer__nav-container">
       <ul class="footer__nav">
-        <li><a class="footer__nav-link" href={r('home')}>{t.home}</a></li>
-        <li><a class="footer__nav-link" href={`${r('home')}#projects`}>{t.projects}</a></li>
-        <li><a class="footer__nav-link" href={r('about')}>{t.about}</a></li>
-        <li><a class="footer__nav-link" href={r('contact')}>Contact</a></li>
-        <li><a class="footer__nav-link" href={r('services')}>Services</a></li>
+        <li><a class="footer__nav-link" href={r("home")}>{t.home}</a></li>
+        <li><a class="footer__nav-link" href={`${r("home")}#projects`}>{t.projects}</a></li>
+        <li><a class="footer__nav-link" href={r("about")}>{t.about}</a></li>
+        <li><a class="footer__nav-link" href={r("contact")}>Contact</a></li>
+        <li><a class="footer__nav-link" href={r("services")}>Services</a></li>
         <li>
-          <a class="footer__nav-link" href={r('landes')}>Landes</a>
+          <a class="footer__nav-link" href={r("landes")}>Landes</a>
         </li>
       </ul>
     </div>
   </div>
   <div class="footer__legal">
     <p>&copy; {year} Billy Nightingale. {t.rights}</p>
-    <a href={r('terms')}>{t.terms}</a>
-    <a href={r('privacy')}>{t.privacy}</a>
+    <a href={r("terms")}>{t.terms}</a>
+    <a href={r("privacy")}>{t.privacy}</a>
     {/* Shows the cookie banner again: src/components/consent/consent.js */}
     <button type="button" class="btn__link" data-cookie-settings>{t.cookies}</button>
   </div>

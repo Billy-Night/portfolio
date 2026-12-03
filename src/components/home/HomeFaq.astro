@@ -1,13 +1,13 @@
 ---
 // Shared by the English and French pages. Text that differs is in the table below.
-import type { Lang } from '../../i18n/routes'
-import { faq } from '../../data/faq'
+import type { Lang } from "../../i18n/routes";
+import { faq } from "../../data/faq";
 
 interface Props {
-  lang: Lang
+  lang: Lang;
 }
 
-const { lang } = Astro.props
+const { lang } = Astro.props;
 
 const t = {
   en: {
@@ -20,7 +20,7 @@ const t = {
     intro: "Quelques questions que l’on me pose régulièrement",
     answerLabel: "Réponse",
   },
-}[lang]
+}[lang];
 ---
 
 <section class="section-pad section-center-max-width">
@@ -29,32 +29,30 @@ const t = {
     <p>{t.intro}</p>
   </div>
   <div class="faq">
-    {
-      faq.map((entry, index) => (
-        <div class="faq__item">
-          <h3 class="faq__question">
-            <button
-              type="button"
-              class:list={['faq__button', index === 0 && 'is-active']}
-              data-index={index}
-              aria-expanded={index === 0 ? 'true' : 'false'}
-              aria-controls={`faq-answer-${index}`}
-            >{entry.question[lang]}</button>
-          </h3>
-          <div class:list={['faq__answer', index === 0 && 'is-active']} id={`faq-answer-${index}`}>
-            <p class="h3-style">{t.answerLabel}</p>
-            <p class="max-txt-width">
-              {entry.answer[lang]}
-            </p>
-          </div>
-        </div>
-      ))
-    }
+    {faq.map((entry, index) => <div class="faq__item">
+      <h3 class="faq__question">
+        <button
+          type="button"
+          class:list={["faq__button", index === 0 && "is-active"]}
+          data-index={index}
+          aria-expanded={index === 0 ? "true" : "false"}
+          aria-controls={`faq-answer-${index}`}
+        >
+          {entry.question[lang]}
+        </button>
+      </h3>
+      <div class:list={["faq__answer", index === 0 && "is-active"]} id={`faq-answer-${index}`}>
+        <p class="h3-style">{t.answerLabel}</p>
+        <p class="max-txt-width">
+          {entry.answer[lang]}
+        </p>
+      </div>
+    </div>)}
   </div>
 </section>
 
 <script>
-  import '../../scripts/faq.js'
+  import "../../scripts/faq.js";
 </script>
 
 <!-- This component's own styles. They apply only to this component's elements; a selector in :global(...) also

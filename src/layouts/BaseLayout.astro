@@ -2,27 +2,27 @@
 // Shared <html> + <head> for every standard page.
 // Canonical, hreflang, og:url and twitter:url are all derived from `route`
 // via src/i18n/routes.ts. The page body goes in the default slot.
-import CookieConsent from '../components/consent/CookieConsent.astro'
-import { assetUrl } from '../utils/assetVersion'
-import { SITE, pathsOf, type Lang, type PageRoute } from '../i18n/routes'
+import CookieConsent from "../components/consent/CookieConsent.astro";
+import { assetUrl } from "../utils/assetVersion";
+import { SITE, pathsOf, type Lang, type PageRoute } from "../i18n/routes";
 
 interface Props {
-  lang: Lang
+  lang: Lang;
   /**
    * The page's entry in src/i18n/routes.ts, or its two addresses for a page
    * generated from a data list. Omit it only for pages with no fixed address
    * (the 404 pages): they get no canonical, hreflang or og:url.
    */
-  route?: PageRoute
-  title: string
-  description: string
+  route?: PageRoute;
+  title: string;
+  description: string;
   /** Social share title/description. og defaults to the page title and description; twitter defaults to og. */
-  og?: { title: string; description: string }
-  twitter?: { title: string; description: string }
+  og?: { title: string; description: string };
+  twitter?: { title: string; description: string };
   /** JSON-LD objects, each rendered in its own <script type="application/ld+json"> */
-  jsonLd?: object[]
-  ogImage?: string
-  robots?: string
+  jsonLd?: object[];
+  ogImage?: string;
+  robots?: string;
 }
 
 const {
@@ -32,19 +32,19 @@ const {
   description,
   jsonLd = [],
   ogImage = `${SITE}/assets/meta_preview1200x600.webp`,
-  robots = 'index, follow',
-} = Astro.props
+  robots = "index, follow",
+} = Astro.props;
 
-const paths = route && pathsOf(route)
-const canonical = paths && SITE + paths[lang]
-const og = Astro.props.og ?? { title, description }
-const twitter = Astro.props.twitter ?? og
-const locale = { en: 'en_GB', fr: 'fr_FR' }
+const paths = route && pathsOf(route);
+const canonical = paths && SITE + paths[lang];
+const og = Astro.props.og ?? { title, description };
+const twitter = Astro.props.twitter ?? og;
+const locale = { en: "en_GB", fr: "fr_FR" };
 const ogImageAlt = {
-  en: 'Billy Nightingale – Web design, development & SEO services',
-  fr: 'Billy Nightingale – Service de Web design, développement & SEO',
-}[lang]
-const altLocale = lang === 'en' ? locale.fr : locale.en
+  en: "Billy Nightingale – Web design, development & SEO services",
+  fr: "Billy Nightingale – Service de Web design, développement & SEO",
+}[lang];
+const altLocale = lang === "en" ? locale.fr : locale.en;
 ---
 
 <!doctype html>
@@ -57,15 +57,11 @@ const altLocale = lang === 'en' ? locale.fr : locale.en
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
 
-    {
-      paths && (
-        <Fragment>
-          <link rel="canonical" href={canonical} />
-          <link rel="alternate" hreflang="en" href={SITE + paths.en} />
-          <link rel="alternate" hreflang="fr" href={SITE + paths.fr} />
-        </Fragment>
-      )
-    }
+    {paths && <Fragment>
+      <link rel="canonical" href={canonical} />
+      <link rel="alternate" hreflang="en" href={SITE + paths.en} />
+      <link rel="alternate" hreflang="fr" href={SITE + paths.fr} />
+    </Fragment>}
 
     <link
       rel="preload"
@@ -101,17 +97,11 @@ const altLocale = lang === 'en' ? locale.fr : locale.en
 
     <!-- Page-specific head tags: <Fragment slot="head">...</Fragment> -->
     <slot name="head" />
-    <link rel="stylesheet" href={assetUrl('/css/style.css')} />
+    <link rel="stylesheet" href={assetUrl("/css/style.css")} />
 
-    {
-      jsonLd.map((data) => (
-        <script
-          type="application/ld+json"
-          is:inline
-          set:html={JSON.stringify(data)}
-        />
-      ))
-    }
+    {jsonLd.map((data) => (
+      <script type="application/ld+json" is:inline set:html={JSON.stringify(data)} />
+    ))}
   </head>
   <body>
     <slot />
@@ -119,7 +109,7 @@ const altLocale = lang === 'en' ? locale.fr : locale.en
     <CookieConsent lang={lang} />
     {/* Site-wide script. Each component loads its own script; this one applies to every page. */}
     <script>
-      import '../scripts/revealSections.js'
+      import "../scripts/revealSections.js";
     </script>
   </body>
 </html>
