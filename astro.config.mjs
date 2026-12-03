@@ -65,7 +65,10 @@ export default defineConfig({
     // for two or three stylesheets, not one, before it can show anything.
     inlineStylesheets: 'always',
   },
-  // Keep HTML output readable/diffable during the 1:1 port
+  // Keep HTML output readable/diffable during the 1:1 port.
+  // "astroCompressHTML" in .prettierrc must say the same as this. It tells
+  // Prettier which whitespace Astro keeps: if the two disagree, formatting a
+  // file adds or removes spaces on the page.
   compressHTML: false,
   // How a component's scoped styles are tied to its own elements. 'where' adds
   // no weight to a rule, so scoping a component cannot change which rule wins

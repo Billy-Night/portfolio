@@ -20,7 +20,7 @@ The type check has no line of its own in the list of checks on a pull request. I
 
 GitHub shows the failed check but does not block the merge unless `main` has a branch protection rule that requires it.
 
-**To run the check alone, without building:** `npm run check`. Expect 0 errors, 0 warnings and 0 hints.
+**To run the check alone, without building:** `npm run astro check`. Expect 0 errors, 0 warnings and 0 hints.
 
 **Proved on 2026-12-01 (pull request #52):** a file with a deliberate error was pushed to the branch.
 

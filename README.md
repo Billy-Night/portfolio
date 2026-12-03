@@ -11,7 +11,10 @@ The website for [billynightingale.com](https://www.billynightingale.com/), in En
 | `npm run build` | Type-check, then build the site into `dist/`. A type error stops the build (see [docs/tests.md](docs/tests.md)) |
 | `npm run preview` | Serve the built site locally |
 | `npm run seo:compare` | Compare the build against the SEO baseline (run `npm run build` first) |
-| `npm run check` | Type-check the Astro files: wrong props, missing imports, undefined variables. Expect 0 errors and no hints |
+| `npm run check` | Everything before a commit: the formatting check, the type check, then a build. Stops at the first one that fails |
+| `npm run format` | Format every file with [Prettier](https://prettier.io/) (settings in `.prettierrc`, skipped paths in `.prettierignore`) |
+| `npm run format:check` | List the files Prettier would change, without changing them |
+| `npm run astro check` | Type-check alone: wrong props, missing imports, undefined variables. Expect 0 errors and no hints |
 
 ## Structure
 

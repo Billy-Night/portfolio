@@ -7,7 +7,9 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "check": "astro check",
+    "check": "npm run format:check && astro check && astro build",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check",
     "seo:compare": "python3 scripts/seo_snapshot.py compare seo-baseline/local.json dist"
   },
   "repository": {
@@ -28,6 +30,8 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@types/node": "^26.6.6",
+    "prettier": "^3.10.2",
+    "prettier-plugin-astro": "^1.1.2",
     "typescript": "^6.0.3"
   }
 }
