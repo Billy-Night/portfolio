@@ -72,13 +72,15 @@ const linkedIn =
 ---
 
 <header class="header">
-  <!-- The bar: the logo and the menu button. It stays above the open menu. -->
-  <div class="nav__list-full nav__glass-back">
-    <a class="nav__link" href={r("home")} aria-label={labels.homeLabel}>
+  <!-- The bar: the logo and the menu button. It stays above the open menu.
+       The bar itself is see-through: the logo sits on one glass panel, the
+       language switch and the menu button on another (nav__glass-back). -->
+  <div class="nav__list-full">
+    <a class="nav__link nav__glass-back" href={r("home")} aria-label={labels.homeLabel}>
       <!-- src/scripts/header.js morphs the bird into the favicon's N while the pointer is on it -->
       <BirdLogo class="nav__logo" role="img" aria-label={labels.logoAlt} />
     </a>
-    <div class="nav__actions">
+    <div class="nav__actions nav__glass-back">
       <!-- The language switch. A <details> element opens and closes without any script;
            src/scripts/header.js only adds closing it with Escape or a click elsewhere. -->
       <details class="lang">
@@ -204,23 +206,29 @@ const linkedIn =
 <!-- This component's own styles. They apply only to this component's elements; a selector in :global(...) also
      reaches elements written elsewhere. How styles are organised: src/styles/README.md -->
 <style>
+  /* The two glass panels: one behind the logo, one behind the language switch and the
+     menu button. The bar they sit in has no colour of its own.
+     - The negative margin gives back the space the padding and the border take, so the
+       logo and the buttons are exactly where they would be without a panel.
+     - The header lets clicks through (see .header), so each panel takes them back. */
   .nav__glass-back {
-    background: var(--glass-bg-dark);
-    transition:
-      transform 0.3s ease,
-      opacity 0.3s ease,
-      box-shadow 0.3s ease,
-      border-radius 0.3s ease,
-      background-color 0.3s ease,
-      border-color 0.3s ease;
+    padding: var(--panel-padding);
+    margin: calc(-1px - var(--panel-padding));
     border: var(--glass-border-faint);
+    border-radius: 10px;
+    background: var(--glass-bg-dark);
     -webkit-backdrop-filter: var(--glass-blur-rich);
     backdrop-filter: var(--glass-blur-rich);
+    pointer-events: auto;
+    transition:
+      box-shadow 0.3s ease,
+      background-color 0.3s ease,
+      border-color 0.3s ease;
   }
 
-  /* While the menu is open the bar loses its own colour, outline and blur (the blur also
-     strengthens colours, which would leave a visible band), so it reads as part of the menu
-     behind it. The border stays, transparent, so the logo and the button do not move. */
+  /* While the menu is open the panels lose their colour, outline and blur (the blur also
+     strengthens colours, which would leave a visible patch), so the logo and the buttons
+     read as part of the menu behind them. The border stays, transparent, so they do not move. */
   .header:has(.menu--open) .nav__glass-back {
     background-color: transparent;
     border-color: transparent;
@@ -235,6 +243,12 @@ const linkedIn =
     /* How far the menu's bottom sections sit from the sides of the screen. Phones use a
        smaller value, and line the logo and the menu button up with it (see the end). */
     --menu-edge: var(--page-gutter);
+    /* The space between the logo or the buttons and the edge of their glass panel */
+    --panel-padding: 0.5rem;
+    /* The bar is see-through between its two panels, and floats over the page after
+       scrolling: clicks pass through it to the page beneath. The panels and the open
+       menu take them back. */
+    pointer-events: none;
     height: auto;
     position: sticky;
     top: 0;
@@ -250,31 +264,37 @@ const linkedIn =
       padding 0.3s ease-in-out;
   }
 
-  /* position and z-index keep the bar above the open menu, so the logo and the close button stay in view */
+  /* position and z-index keep the bar above the open menu, so the logo and the close button stay in view.
+     The padding keeps the header 79px high, which the homepage hero counts on: 17px
+     above the logo, and 22px below it. */
   .nav__list-full {
     position: relative;
     z-index: 1;
     max-width: 100%;
     margin: 0;
-    padding: 1rem;
+    padding: calc(1rem + 1px) calc(1rem + 1px) calc(1rem + 6px);
     display: flex;
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
+    transition: transform 0.3s ease;
   }
 
   .nav__link {
     display: inline-block;
   }
 
+  /* display: block, or the logo leaves a few pixels of empty line beneath it and its
+     panel is taller than it is wide */
   .nav__logo {
+    display: block;
     height: 40px;
     width: 40px;
   }
 
   /* After scrolling, src/scripts/header.js adds these two classes: the header becomes
-     a narrower bar floating just below the top of the screen (.small-nav), with
-     rounded corners and a shadow (.nav--rounded, on the bar inside it).
+     a narrower bar floating just below the top of the screen (.small-nav), and its
+     two panels gain a shadow (.nav--rounded, on the bar inside it).
      The change of shape is animated one way only. A browser uses the transition of
      the state it is going to, so each class leaves the shape out of its own transition:
      - to the floating bar: at once. The bar is invisible when it happens (see
@@ -288,44 +308,37 @@ const linkedIn =
     transition: none;
   }
 
-  .nav--rounded {
-    border-radius: 10px;
+  .nav--rounded .nav__glass-back {
     box-shadow: var(--shadow-soft);
     transition:
-      transform 0.3s ease,
-      opacity 0.3s ease,
       background-color 0.3s ease,
       border-color 0.3s ease;
   }
 
   /* While the visitor scrolls down, header.js adds this class and the bar slides up off
-     the screen; scrolling up brings it back. The extra 4rem carries its shadow out too.
-     - The bar moves, not the header: a transform on the header would trap the
-       full-screen menu inside it.
-     - The header itself lets clicks through, so the page under where the bar was still works. */
-  .header--hidden {
-    pointer-events: none;
-  }
-
-  .header--hidden .nav__glass-back {
+     the screen; scrolling up brings it back. The extra 4rem carries the panels' shadow out too.
+     The bar moves, not the header: a transform on the header would trap the
+     full-screen menu inside it. */
+  .header--hidden .nav__list-full {
     transform: translateY(calc(-100% - 4rem));
   }
 
   /* header.js adds this for a moment when the keyboard focus reaches the hidden bar, so
      the bar is back in place at once, with the focused logo or button in view */
-  .header--instant .nav__glass-back {
+  .header--instant .nav__list-full {
     transition: none;
   }
 
   /* header.js adds this for a moment when the page reaches the top while the bar is
-     still off screen or sliding in: the bar takes its full-width shape at once and only
-     the slide plays. Growing and sliding at the same time looked rough. */
+     still off screen or sliding in: the bar takes its full-width shape at once, its
+     panels lose their shadow at once, and only the slide plays. Growing and sliding at
+     the same time looked rough. */
   .header--snap-shape {
     transition: none;
   }
 
   .header--snap-shape .nav__glass-back {
-    transition: transform 0.3s ease;
+    transition: none;
   }
 
   .nav__actions {
@@ -369,9 +382,10 @@ const linkedIn =
     transform: rotate(180deg);
   }
 
+  /* It hangs half a rem below the glass panel, which reaches one --panel-padding below the button */
   .lang__list {
     position: absolute;
-    top: calc(100% + 0.5rem);
+    top: calc(100% + var(--panel-padding) + 0.5rem);
     right: 0;
     min-width: 9rem;
     margin: 0;
@@ -444,6 +458,8 @@ const linkedIn =
     background: var(--page-background);
     font-family: var(--mono);
     text-transform: uppercase;
+    /* The header lets clicks through (see .header): the menu takes them back */
+    pointer-events: auto;
     visibility: hidden;
     opacity: 0;
     transition:
@@ -533,15 +549,17 @@ const linkedIn =
 
   /* Phones */
   @media (max-width: 600px) {
+    /* Smaller panels: the logo and the button are close to the screen's edges here */
     .header {
       --menu-edge: 0.75rem;
+      --panel-padding: 0.375rem;
     }
 
     /* The logo and the menu button sit the same distance from the screen's edges as the
-       menu's two bottom sections. The 1px is the bar's border. */
+       menu's two bottom sections, to within a pixel. */
     .nav__list-full {
-      padding-left: calc(var(--menu-edge) - 2px);
-      padding-right: calc(var(--menu-edge) - 2px);
+      padding-left: calc(var(--menu-edge) - 1px);
+      padding-right: calc(var(--menu-edge) - 1px);
     }
 
     /* The floating bar is itself one page gutter in from the edges, which puts its logo
@@ -581,9 +599,10 @@ const linkedIn =
 
   @media (prefers-reduced-motion: reduce) {
     .header,
+    .nav__list-full,
     .nav__glass-back,
     /* Named a second time with its other class: that rule would otherwise outrank this one */
-    .header--snap-shape .nav__glass-back,
+    .nav--rounded .nav__glass-back,
     .menu,
     .lang__chevron {
       transition: none;
