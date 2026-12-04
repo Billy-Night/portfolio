@@ -8,6 +8,7 @@
 // visible text changes. A length limit here must match TEXT_FIELDS in the function.
 // Shared by src/pages/contact.astro and src/pages/fr/contact.astro.
 import { routes, type Lang } from "../../i18n/routes";
+import { company } from "../../data/company-info";
 
 interface Props {
   lang: Lang;
@@ -291,9 +292,7 @@ const t = {
         <p class="form-result form-status-pass hide-element" id="form-sent">{t.success}</p>
         {/* The address is here so that an enquiry is not lost when the form cannot send it */}
         <p class="form-result form-status-error hide-element" id="form-error">
-          {t.error}{" "}<a href="mailto:contact@billynightingale.com"
-            >contact@billynightingale.com</a
-          >.
+          {t.error}{" "}<a href={company.emailLink}>{company.email}</a>.
         </p>
       </div>
     </form>

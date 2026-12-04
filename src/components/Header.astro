@@ -5,6 +5,7 @@ import GlobeIcon from "../assets/art/globe.svg";
 // The same file the structured data points to, drawn inline so its shape can be animated
 import BirdLogo from "../../public/assets/nightingale_logo_gold.svg";
 import { pathsOf, routes, type Lang, type PageRoute, type RouteKey } from "../i18n/routes";
+import { company } from "../data/company-info";
 
 interface Props {
   lang: Lang;
@@ -65,10 +66,9 @@ const languages: { code: Lang; name: string }[] = [
   { code: "fr", name: "Français" },
 ];
 
+// With this addition LinkedIn shows the profile in French
 const linkedIn =
-  lang === "fr"
-    ? "https://www.linkedin.com/in/billynightingale/?locale=fr_FR"
-    : "https://www.linkedin.com/in/billynightingale/";
+  lang === "fr" ? `${company.social.linkedin}?locale=fr_FR` : company.social.linkedin;
 ---
 
 <header class="header">
@@ -148,7 +148,7 @@ const linkedIn =
     <div class="menu__footer">
       <div class="menu__section">
         <p class="menu__section-title">{labels.basedTitle}</p>
-        <p class="menu__section-text">Capbreton, Landes, France</p>
+        <p class="menu__section-text">{company.locationLine}</p>
       </div>
       <div class="menu__section">
         <p class="menu__section-title">{labels.reachTitle}</p>
@@ -175,7 +175,7 @@ const linkedIn =
           <li>
             <a
               class="menu__social"
-              href="https://github.com/Billy-Night"
+              href={company.social.github}
               target="_blank"
               rel="noopener"
               aria-label="GitHub"

@@ -11,12 +11,25 @@
 //
 // Every entry has one @id, and pages refer to it by that @id, so search
 // engines read one business and one person across the whole site.
+//
+// The name, address, phone, email, profile links, opening hours and area
+// served come from company-info.ts.
 import { SITE, projectPaths, routes, type Lang } from "../i18n/routes";
+import { company } from "./company-info";
 import type { ClientProject } from "./projects";
 
 export const PERSON_ID = `${SITE}/#person`;
 export const BUSINESS_ID = `${SITE}/#business`;
 export const WEBSITE_ID = `${SITE}/#website`;
+
+/** The address, the same on the business and on the person */
+const ADDRESS = {
+  "@type": "PostalAddress",
+  addressLocality: company.address.locality,
+  postalCode: company.address.postalCode,
+  addressRegion: company.address.region,
+  addressCountry: company.address.countryCode,
+};
 
 const text = {
   en: {
@@ -64,18 +77,13 @@ export function person(lang: Lang, { image, embedded = false }: PersonOptions = 
     ...(embedded ? {} : { "@context": "https://schema.org" }),
     "@type": "Person",
     "@id": PERSON_ID,
-    name: "Billy Nightingale",
+    name: company.name,
     jobTitle: text[lang].jobTitle,
     url: home,
     image: image ?? `${SITE}/assets/billy_portrait.webp`,
     description: text[lang].description,
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Capbreton",
-      addressRegion: "Landes",
-      addressCountry: "FR",
-    },
-    sameAs: ["https://www.linkedin.com/in/billynightingale/", "https://github.com/Billy-Night"],
+    address: ADDRESS,
+    sameAs: [company.social.linkedin, company.social.github],
     knowsAbout: text[lang].knowsAbout,
     worksFor: businessRef(lang),
     ...(embedded ? {} : { mainEntityOfPage: { "@type": "WebPage", "@id": home } }),
@@ -103,11 +111,9 @@ export function service(lang: Lang) {
     name: serviceText[lang].name,
     description: serviceText[lang].description,
     provider: businessRef(lang),
-    areaServed: AREA_SERVED,
+    areaServed: company.areaServed,
   };
 }
-
-const AREA_SERVED = ["Capbreton", "Hossegor", "Landes", "Pays Basque"];
 
 const businessText = {
   en: {
@@ -120,20 +126,25 @@ const businessText = {
   },
 };
 
-/** A short pointer to the business, for use inside other entries (provider, worksFor, publisher). */
+/**
+ * A short pointer to the business, for use inside other entries (provider,
+ * worksFor, publisher). It carries the address because Google checks each
+ * pointer as a local business of its own, without following the @id to the
+ * full entry, and reports an error on a local business with no address.
+ */
 export function businessRef(lang: Lang) {
   return {
     "@type": "ProfessionalService",
     "@id": BUSINESS_ID,
-    name: "Billy Nightingale",
+    name: company.name,
     url: SITE + routes.home[lang],
+    address: ADDRESS,
   };
 }
 
 /**
  * The business itself. Used in full on the home and contact pages.
- * Keep the name, phone number and opening hours the same as on the Google
- * Business Profile: search engines compare the two.
+ * Its name, web address and postal address come from businessRef above.
  */
 export function business(lang: Lang) {
   return {
@@ -142,31 +153,21 @@ export function business(lang: Lang) {
     description: businessText[lang].description,
     image: `${SITE}/assets/meta_preview1200x600.webp`,
     logo: `${SITE}/assets/nightingale_logo_gold.svg`,
-    telephone: "+33766095864",
-    email: "contact@billynightingale.com",
+    telephone: company.phone,
+    email: company.email,
     // The lowest and highest prices in the pricing table on the services page
     priceRange: "€700 - €6000",
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Capbreton",
-      postalCode: "40130",
-      addressRegion: "Landes",
-      addressCountry: "FR",
-    },
-    areaServed: AREA_SERVED,
+    areaServed: company.areaServed,
     openingHoursSpecification: [
       {
         "@type": "OpeningHoursSpecification",
-        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-        opens: "08:00",
-        closes: "18:00",
+        dayOfWeek: company.openingHours.days,
+        opens: company.openingHours.opens,
+        closes: company.openingHours.closes,
       },
     ],
-    founder: { "@type": "Person", "@id": PERSON_ID, name: "Billy Nightingale" },
-    sameAs: [
-      "https://www.instagram.com/billy.nightingale.studio/",
-      "https://www.linkedin.com/in/billynightingale/",
-    ],
+    founder: { "@type": "Person", "@id": PERSON_ID, name: company.name },
+    sameAs: [company.social.instagram, company.social.linkedin],
   };
 }
 
@@ -176,7 +177,7 @@ export function website(lang: Lang) {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": WEBSITE_ID,
-    name: "Billy Nightingale",
+    name: company.name,
     url: `${SITE}/`,
     inLanguage: ["en", "fr"],
     publisher: businessRef(lang),

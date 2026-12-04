@@ -9,6 +9,8 @@
 //     <a class="btn__primary btn__prim--light" href="...">...</a>
 //     <a class="btn__second btn__second--light" href="...">...</a>
 //   </ContactCta>
+import { company } from "../data/company-info";
+
 interface Props {
   heading: string;
   intro: string;
@@ -29,12 +31,7 @@ const { heading, intro, introClass, socialLinks = false, id } = Astro.props;
     <p class={introClass}>{intro}</p>
     {socialLinks && <ul>
       <li>
-        <a
-          href="https://www.linkedin.com/in/billynightingale/"
-          target="_blank"
-          rel="noopener"
-          aria-label="LinkedIn"
-        >
+        <a href={company.social.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn">
           <svg
             aria-hidden="true"
             class="contact-cta__icon"
@@ -50,12 +47,7 @@ const { heading, intro, introClass, socialLinks = false, id } = Astro.props;
         </a>
       </li>
       <li>
-        <a
-          href="https://www.instagram.com/billy.nightingale.studio/"
-          target="_blank"
-          rel="noopener"
-          aria-label="instagram"
-        >
+        <a href={company.social.instagram} target="_blank" rel="noopener" aria-label="instagram">
           <svg
             aria-hidden="true"
             class="contact-cta__icon"
@@ -82,12 +74,7 @@ const { heading, intro, introClass, socialLinks = false, id } = Astro.props;
         </a>
       </li>
       <li>
-        <a
-          href="https://www.github.com/Billy-Night"
-          target="_blank"
-          rel="noopener"
-          aria-label="GitHub"
-        >
+        <a href={company.social.github} target="_blank" rel="noopener" aria-label="GitHub">
           <svg
             aria-hidden="true"
             class="contact-cta__icon"
@@ -101,7 +88,7 @@ const { heading, intro, introClass, socialLinks = false, id } = Astro.props;
         </a>
       </li>
       <li>
-        <a href="mailto:contact@billynightingale.com" aria-label="Mail">
+        <a href={company.emailLink} aria-label="Mail">
           <svg
             aria-hidden="true"
             class="contact-cta__icon"
