@@ -26,7 +26,9 @@ src/
   components/consent/  The cookie banner and the analytics it gives consent to, with its own README.
   assets/images/    Photos. Astro's <Image> serves them from /_astro/ as WebP, in several widths (see "Adding a photo").
   i18n/routes.ts    Every page URL in both languages. Canonicals, hreflang and the language switch come from here.
-  data/schema.ts    Shared structured data (the "Person" used on every page)
+  data/company-info.ts  The business's details, written once: name, address, phone, email, profile links,
+                    opening hours. The structured data, footer, menu and contact sections read them from here.
+  data/schema.ts    Shared structured data (the business and the person, used across the pages)
   scripts/          One script per feature (header menu, reviews, timeline, contact form...).
                     Each component imports the one it needs, so a page only loads the scripts it uses.
   styles/           The stylesheet, one file per part of the site. Joined into public/css/style.css (see styles/README.md).
