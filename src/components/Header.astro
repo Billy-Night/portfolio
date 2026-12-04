@@ -135,7 +135,7 @@ const linkedIn =
   <nav class="menu" id="site-menu" aria-label={labels.navLabel}>
     <ul class="menu__list">
       {links.map((link) => <li>
-        {/* aria-current tells screen readers which link is the page they are on; the styles underline it */}
+        {/* aria-current tells screen readers which link is the page they are on. It looks the same as the others. */}
         <a
           class="menu__link"
           href={link.href}
@@ -477,22 +477,6 @@ const linkedIn =
     font-size: clamp(2.5rem, min(7vw, 9vh), 5rem);
     line-height: var(--leading-title);
     transition: opacity 0.2s ease;
-  }
-
-  /* The link to the page the visitor is on is underlined. The line is drawn
-     under the link, not as a text decoration: the menu letters are split into
-     separate boxes (menuLetters.js), which a text decoration does not reach. */
-  .menu__link[aria-current] {
-    position: relative;
-  }
-
-  .menu__link[aria-current]::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    border-bottom: 2px solid currentColor;
   }
 
   /* Hovering one link fades the others. 0.6 is the faintest this gold can go
