@@ -20,8 +20,6 @@ export interface Package {
   features: Record<Lang, string[]>;
   bestFor: Text;
   delivery: Text;
-  /** Read out by screen readers in place of the icon, where the icon has a meaning */
-  iconLabel?: Text;
   /** true for the recommended package: larger title, icon and text, and a background pattern */
   highlighted?: boolean;
 }
@@ -112,10 +110,6 @@ export const packages: Package[] = [
       en: "2-3 weeks",
       fr: "2 à 3 semaines",
     },
-    iconLabel: {
-      en: "Three concentric diamonds",
-      fr: "Trois losanges concentriques",
-    },
     highlighted: true,
   },
   {
@@ -159,10 +153,6 @@ export const packages: Package[] = [
     delivery: {
       en: "4–6 weeks",
       fr: "4 à 6 semaines",
-    },
-    iconLabel: {
-      en: "Three concentric circles",
-      fr: "Trois cercles concentriques",
     },
   },
 ];

@@ -13,14 +13,13 @@ if (titleText) {
     label.textContent = `${height}px`;
   }
 
-  function initMeasure() {
-    updateMeasure();
-
-    window.addEventListener("resize", updateMeasure);
-    window.addEventListener("load", updateMeasure);
-  }
-
-  document.fonts.ready.then(initMeasure);
+  // Measured again whenever the title changes size: the window is resized, or
+  // the title font arrives. This also runs once at the start.
+  // The title's <h1> is watched too: on narrow screens the text is an inline
+  // element, whose size a ResizeObserver cannot follow.
+  const titleSizes = new ResizeObserver(updateMeasure);
+  titleSizes.observe(titleText);
+  if (titleText.parentElement) titleSizes.observe(titleText.parentElement);
 }
 
 animateOrbit({
@@ -54,6 +53,8 @@ function animateOrbit({ path, drawPath, dot, duration = 18000, reverse = false }
     return;
   }
 
+  let frameId = null;
+
   function loop(timeStamp) {
     // const rawProgress = (timeStamp % duration) / duration
     // const progress = reverse ? 1 - rawProgress : rawProgress
@@ -67,8 +68,12 @@ function animateOrbit({ path, drawPath, dot, duration = 18000, reverse = false }
 
     drawPath.style.strokeDashoffset = `${length - distance}px`;
 
-    requestAnimationFrame(loop);
+    frameId = requestAnimationFrame(loop);
   }
 
-  requestAnimationFrame(loop);
+  // The orbit only turns while it is on screen
+  new IntersectionObserver(([entry]) => {
+    cancelAnimationFrame(frameId);
+    frameId = entry.isIntersecting ? requestAnimationFrame(loop) : null;
+  }).observe(path.ownerSVGElement ?? path);
 }

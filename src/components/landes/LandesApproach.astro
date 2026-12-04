@@ -63,6 +63,7 @@ const t = {
     <div class="landes-approach__row--1">
       <div class="landes-approach__card--design landes-approach__card">
         <svg
+          aria-hidden="true"
           class="landes-approach__icon"
           width="302"
           height="102"
@@ -89,6 +90,7 @@ const t = {
       </div>
       <div class="landes-approach__card--design landes-approach__card">
         <svg
+          aria-hidden="true"
           class="landes-approach__icon"
           width="302"
           height="102"
@@ -117,6 +119,7 @@ const t = {
     <div class="landes-approach__row--2">
       <div class="landes-approach__card--performance landes-approach__card">
         <svg
+          aria-hidden="true"
           class="landes-approach__icon"
           width="302"
           height="102"
@@ -258,6 +261,15 @@ const t = {
     .landes-approach__card-heading {
       width: 240px;
       background-size: contain;
+    }
+  }
+
+  /* Reduced motion: the card's heading stays in place on hover. This must come
+     after the rules above that move it. */
+  @media (prefers-reduced-motion: reduce) {
+    .landes-approach__card:hover .landes-approach__card-heading,
+    .landes-approach__card-heading:hover {
+      transform: translateY(-50%);
     }
   }
 </style>

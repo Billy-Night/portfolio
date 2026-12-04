@@ -50,10 +50,12 @@ const t = {
     gap: var(--space-7);
   }
 
+  /* A least height, not a fixed one: a card grows when its text needs more
+     room (larger text, a longer translation, a narrow screen). */
   .task-card {
     position: relative;
     transition: var(--transition-lift);
-    height: 200px;
+    min-height: 200px;
     background-color: var(--glass-bg-light);
     border: var(--glass-border);
     border-radius: var(--corner-rad);
@@ -65,7 +67,7 @@ const t = {
     justify-content: center;
     align-items: center;
     text-align: center;
-    padding: 0 var(--space-8) 0 var(--space-8);
+    padding: var(--space-3) var(--space-8);
   }
 
   .task-card :global(h3) {
@@ -115,9 +117,9 @@ const t = {
     }
 
     .task-card {
-      height: 150px;
+      min-height: 150px;
       width: auto;
-      padding: 0 var(--space-6) 0 var(--space-6);
+      padding: var(--space-3) var(--space-6);
     }
   }
 
@@ -125,6 +127,14 @@ const t = {
     .project-management-container {
       display: grid;
       grid-template-columns: repeat(1, 1fr);
+    }
+  }
+
+  /* Reduced motion: the card does not lift on hover. This must come after the
+     rules above that move it. */
+  @media (prefers-reduced-motion: reduce) {
+    .task-card:hover {
+      transform: none;
     }
   }
 </style>

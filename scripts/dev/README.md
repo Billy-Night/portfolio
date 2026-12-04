@@ -12,8 +12,11 @@ They need Google Chrome at `/Applications/Google Chrome.app`, Node 24 and Python
    ```
 2. Make the change, then `npm run build`.
 3. Run the checks below that fit the change, comparing `/tmp/dist-before` with `dist`.
-4. Run `npm run seo:compare`. It must show only what you intended. To accept the change, take a new baseline:
-   `python3 scripts/seo_snapshot.py snapshot dist seo-baseline/local.json`
+4. If the change touches markup, content or configuration, compare what search engines see. It must show only what you intended:
+   ```bash
+   python3 scripts/seo_snapshot.py snapshot /tmp/dist-before /tmp/seo-before.json
+   python3 scripts/seo_snapshot.py compare /tmp/seo-before.json dist
+   ```
 
 ## Behaviour: clicks, hovers, scrolling, the form
 
@@ -55,6 +58,8 @@ node scripts/dev/cdp_eval.mjs dist scripts/dev/reveal_expr.js contact.html
 ```
 
 Set `REDUCE=1` to run Chrome with the "reduce motion" setting on, to check what those visitors get.
+
+Set `DPR=2` to run it as a high-density screen, where the browser chooses larger image files.
 
 Set `BASE` to run the same expression against a deployed site. Pages are then given as paths:
 
@@ -108,7 +113,18 @@ done
 python3 scripts/dev/matrixcmp.py /tmp/matrix 2      # boxes may differ by up to 2px
 ```
 
-Each pass takes about a minute per window width. `matrixcmp.py` also lists images displayed larger than the file the browser chose ("less sharp than before").
+Each pass takes about a minute per window width. `matrixcmp.py` also lists images whose `sizes` value is smaller than the width they are displayed at ("less sharp than before"): the browser chooses a file from that value, so it would pick one that is too small.
+
+`imgfile_expr.js` shows what the browser really downloads: for every photo, the width it is displayed at, the pixels that needs on this screen, the real width of the file chosen and its weight, with the total for the page. Run it on both builds, on a normal screen and on a high-density one (`DPR=2`, which most phones and laptops are), and compare:
+
+```bash
+for dpr in 1 2; do
+  DPR=$dpr SIZE=1280,900 node scripts/dev/cdp_eval.mjs /tmp/dist-before scripts/dev/imgfile_expr.js index.html about.html > /tmp/files_before_$dpr.txt
+  DPR=$dpr SIZE=1280,900 node scripts/dev/cdp_eval.mjs dist             scripts/dev/imgfile_expr.js index.html about.html > /tmp/files_after_$dpr.txt
+done
+```
+
+A photo marked `SOFT` is shown from a file with fewer pixels than the screen could use. That is expected at `DPR=2` for a photo whose original is less than twice its displayed width: what matters is that no photo gets a smaller file than it did before the change. Headless Chrome's window is never narrower than 500px, so `SIZE=390,844` measures a 500px window.
 
 ## Screenshots
 

@@ -10,7 +10,6 @@ The website for [billynightingale.com](https://www.billynightingale.com/), in En
 | `npm run dev`          | Start the local dev server                                                                                              |
 | `npm run build`        | Type-check, then build the site into `dist/`. A type error stops the build (see [docs/tests.md](docs/tests.md))         |
 | `npm run preview`      | Serve the built site locally                                                                                            |
-| `npm run seo:compare`  | Compare the build against the SEO baseline (run `npm run build` first)                                                  |
 | `npm run check`        | Everything before a commit: the formatting check, the type check, then a build. Stops at the first one that fails       |
 | `npm run format`       | Format every file with [Prettier](https://prettier.io/) (settings in `.prettierrc`, skipped paths in `.prettierignore`) |
 | `npm run format:check` | List the files Prettier would change, without changing them                                                             |
@@ -25,7 +24,7 @@ src/
   layouts/          BaseLayout.astro: the whole <head> (meta tags, canonical, hreflang, social tags, structured data)
   components/       Header, Footer, NotFound
   components/consent/  The cookie banner and the analytics it gives consent to, with its own README.
-  assets/images/    Photos, served from /_astro/ through components/Photo.astro (originals untouched, smaller versions for small screens).
+  assets/images/    Photos. Astro's <Image> serves them from /_astro/ as WebP, in several widths (see "Adding a photo").
   i18n/routes.ts    Every page URL in both languages. Canonicals, hreflang and the language switch come from here.
   data/schema.ts    Shared structured data (the "Person" used on every page)
   scripts/          One script per feature (header menu, reviews, timeline, contact form...).
@@ -35,8 +34,7 @@ src/
 public/             Served as-is: the social preview image, logos, icons, fonts, robots.txt, llms.txt,
                     the Markdown copies of each page, and Netlify's _redirects and _headers
 netlify/functions/  contact.js: the contact form backend (forwards to a Make.com webhook, and emails an alert if that fails)
-scripts/            seo_snapshot.py: the SEO snapshot and compare tool. dev/: regression tests for behaviour, layout and images
-seo-baseline/       The SEO baseline the build is compared against
+scripts/            seo_snapshot.py: compares what search engines see in two builds. dev/: regression tests for behaviour, layout and images
 ```
 
 ## URLs must not change
@@ -45,39 +43,56 @@ The live URLs have no trailing slash (`/about`, `/fr/a-propos`), except the two 
 
 ## Adding a photo
 
-Export the photo as WebP at the quality you want, at about twice the size it will be displayed. Put it in `src/assets/images/`, import it in the component and use `Photo`:
+Put the photo in `src/assets/images/`, about twice as wide as the widest it will be displayed. Import it in the component and use Astro's own `Image`:
 
 ```astro
 ---
-import Photo from "../Photo.astro";
+import { Image } from "astro:assets";
 import photo from "../../assets/images/portraits/my_photo.webp";
 ---
 
-<Photo src={photo} alt="…" class="…" loading="lazy" />
+<Image
+  src={photo}
+  alt="…"
+  class="…"
+  widths={[600, 900, 1200]}
+  sizes="(max-width: 800px) 100vw, 50vw"
+  quality={90}
+/>
 ```
 
-[Photo.astro](src/components/Photo.astro) serves your file as it is, with no recompression, and generates smaller versions for small screens. Add `maxWidth={…}` only when the file is much larger than it is ever displayed. Use `loading="eager"` only for an image visible when the page first opens.
+Astro makes WebP versions of the file at build time, and the browser downloads the smallest one that is sharp enough for the screen. Your file itself is not served by the page.
+
+- **`widths`** lists the versions to make, in pixels: from about the narrowest the photo is displayed to twice the widest, so that sharp screens have enough pixels. Astro never makes one wider than your file; it stops at the file's width.
+- **`sizes`** tells the browser how wide the photo is displayed, so that it can choose a version before the styles have loaded. The example reads "the full window up to 800px, then half the window". Use plain `px` and `vw` values. Never give a value smaller than the photo is really displayed: the browser would pick a version that is too small and the photo would look soft.
+- **`quality={90}`** is the level every photo uses. Write it on each photo: it is part of the generated file's name, so changing it makes new files. A quality set once in `astro.config.mjs` is not, and changing it there would leave the old files in the build cache and in visitors' browsers.
+- **`width`** only when the file is much wider than the largest version, for example a 6000px screenshot: `width={1200}`. Without it Astro also makes a full-size version for the plain `src` address, which is the one search engines index.
+- **`loading="eager" fetchpriority="high"`** only for the one photo visible when the page first opens. The others load as the visitor scrolls to them.
+
+The size of the photo on the page comes from its CSS, not from these values. After adding or changing a photo, run the image comparison in [scripts/dev/README.md](scripts/dev/README.md): it checks the position and size of every image at seven window widths, and reports any that would be less sharp than before.
 
 The originals are also copied to `dist/assets/` on every build (see `legacyImageUrls` in `astro.config.mjs`), so the image addresses the site used before Astro keep working.
 
-## Checking SEO before a deploy
+## Checking what search engines see
 
-`scripts/seo_snapshot.py` records what search engines see on every page: title, meta tags, canonical, hreflang, structured data, headings, links, image alt text and visible text.
+`scripts/seo_snapshot.py` records what search engines see on every page: title, meta tags, canonical, hreflang, structured data, headings, links, image alt text and visible text. It was written to prove that the move to Astro changed none of it. The stored baseline from that move is gone: the site now changes on purpose, so the tool compares the build before a change with the build after it.
 
 ```bash
+npm run build && rm -rf /tmp/dist-before && cp -R dist /tmp/dist-before    # before the change
+# ...make the change...
 npm run build
-npm run seo:compare        # lists every difference from seo-baseline/local.json
+python3 scripts/seo_snapshot.py snapshot /tmp/dist-before /tmp/seo-before.json
+python3 scripts/seo_snapshot.py compare /tmp/seo-before.json dist           # lists every difference
 ```
 
-The compare does not read styles or scripts, so it is only worth running for a change to markup, content or configuration.
+It does not read styles or scripts, so it is only worth running for a change to markup, content or configuration. The second argument of `compare` can also be a web address, to compare with a deploy preview or the live site.
 
-When a difference is intended, accept it by taking a new baseline:
+To check one build on its own (canonicals, hreflang pairs, sitemap coverage and internal links):
 
 ```bash
-python3 scripts/seo_snapshot.py snapshot dist seo-baseline/local.json
+python3 scripts/seo_snapshot.py snapshot dist /tmp/seo.json
+python3 scripts/seo_snapshot.py check /tmp/seo.json
 ```
-
-`python3 scripts/seo_snapshot.py check seo-baseline/local.json` runs consistency checks: canonicals, hreflang pairs, sitemap coverage and internal links.
 
 ## Deployment
 

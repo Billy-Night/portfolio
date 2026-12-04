@@ -43,7 +43,9 @@ const probe = `(async () => {
   r.orbit1_dot_moves = a.o1 != null && a.o1 !== b.o1
   r.orbit1_line_draws = !!a.d1 && a.d1 !== b.d1
   r.orbit2_dot_moves = a.o2 != null && a.o2 !== b.o2
-  r.review_ring_draws = a.ring === undefined ? 'n/a' : (!!a.ring && a.ring !== b.ring)
+  // The reviews only run while they are on screen, so they are scrolled into view first
+  const stage = q('.reviews__stage')
+  if (stage) { stage.scrollIntoView({ block: 'center', behavior: 'instant' }); await sleep(500); const r1 = snap(); await sleep(1200); const r2 = snap(); r.review_ring_draws = !!r1.ring && r1.ring !== r2.ring; scrollTo({ top: 0, behavior: 'instant' }); await sleep(300) } else r.review_ring_draws = 'n/a'
   const tl = q('.timeline__body'); const top = tl.getBoundingClientRect().top + scrollY
   scrollTo({ top: Math.max(0, top - 300), behavior: 'instant' }); await sleep(700); const c = snap()
   scrollTo({ top: top + 600, behavior: 'instant' }); await sleep(700); const e = snap()
@@ -51,7 +53,7 @@ const probe = `(async () => {
   r.timeline_dot_moves_on_scroll = c.dot !== e.dot
   r.timeline_steps_revealed = document.querySelectorAll('.timeline__step-heading.timeline__step-heading--reveal').length
   r.header_small_after_scroll = q('.header').classList.contains('small-nav')
-  if (a.review >= 0) { scrollTo({ top: 0, behavior: 'instant' }); await sleep(4200); r.review_auto_advances = snap().review !== a.review } else r.review_auto_advances = 'n/a'
+  if (stage) { stage.scrollIntoView({ block: 'center', behavior: 'instant' }); await sleep(300); const first = snap().review; await sleep(5600); r.review_auto_advances = snap().review !== first } else r.review_auto_advances = 'n/a'
   r.title_measure_label = q('.hero__measure-label')?.textContent
   return JSON.stringify(r)
 })()`;

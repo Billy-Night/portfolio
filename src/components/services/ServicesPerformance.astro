@@ -11,13 +11,11 @@ const { lang } = Astro.props;
 const t = {
   en: {
     heading: "Built for performance & Longevity",
-    performanceIconAlt: "icon indicating improving web performance",
     performanceHeading: "Performance & Accessibility",
     performanceText1:
       "I ensure all my clients sites are performance tested before and after deployment, to ensure the best service.",
     performanceText2:
       "All my sites are built to industry standard and meet all accessibility requirements.",
-    hostingIconAlt: "icon tech stack",
     hostingHeading: "Maintenance & Hosting",
     hostingText1:
       "I offer care packages for all my sites, keep them updated and my clients stress free.",
@@ -25,13 +23,11 @@ const t = {
   },
   fr: {
     heading: "Conçu pour la performance et la durabilité",
-    performanceIconAlt: "qui indique une amélioration des performances du site web",
     performanceHeading: "Performance et accessibilité",
     performanceText1:
       "Je m’assure que tous les sites de mes clients sont testés en matière de performance avant et après la mise en ligne, afin de garantir un service de qualité.",
     performanceText2:
       "Tous mes sites sont développés selon les standards du secteur et respectent les exigences en matière d’accessibilité.",
-    hostingIconAlt: "icon qui indique le tech stack",
     hostingHeading: "Maintenance & Hébergement",
     hostingText1:
       "Je propose des formules de maintenance pour tous mes sites, afin de les maintenir à jour et d’offrir à mes clients une totale tranquillité d’esprit.",
@@ -46,10 +42,11 @@ const t = {
   <div class="sec-service-addons-content-container">
     <div class="addons-content-container">
       <div class="addons-performance-img-frame">
-        <img src="/assets/icons/performance_arrow.svg" alt={t.performanceIconAlt} />
+        {/* Decoration beside the heading: an empty description, so screen readers pass over it */}
+        <img src="/assets/icons/performance_arrow.svg" alt="" />
       </div>
       <div class="addons-performance-text-container">
-        <h2>{t.performanceHeading}</h2>
+        <h3 class="h2-style">{t.performanceHeading}</h3>
         <p>
           {t.performanceText1}
         </p>
@@ -60,10 +57,10 @@ const t = {
     </div>
     <div class="addons-content-container">
       <div class="addons-performance-img-frame">
-        <img alt={t.hostingIconAlt} src="/assets/icons/tech_stack_icon.svg" />
+        <img alt="" src="/assets/icons/tech_stack_icon.svg" />
       </div>
       <div class="addons-performance-text-container">
-        <h2>{t.hostingHeading}</h2>
+        <h3 class="h2-style">{t.hostingHeading}</h3>
         <p>
           {t.hostingText1}
         </p>
@@ -108,7 +105,7 @@ const t = {
     padding: var(--space-4);
   }
 
-  .addons-performance-text-container :global(h2) {
+  .addons-performance-text-container :global(h3) {
     font-size: var(--title-5);
     margin-bottom: var(--space-4);
     color: var(--font-colour-dark);
@@ -119,7 +116,8 @@ const t = {
       gap: var(--space-4);
     }
 
-    .sec-service-addons :global(h2) {
+    .sec-service-addons :global(h2),
+    .sec-service-addons :global(h3) {
       margin-bottom: var(--space-2);
     }
   }

@@ -15,7 +15,7 @@ Parts used on several pages are components too, so their styles live with them: 
 A scoped rule cannot see three kinds of element, because they are not written in the component's own file:
 
 - content passed in through a `<slot>` (the text and photo given to `Hero`, the boxes given to `Timeline`);
-- anything a child component renders (the `<img>` from `Photo`, the list from `BulletList`);
+- anything a child component renders (the `<img>` from Astro's `Image`, the list from `BulletList`);
 - a plain tag such as `p`, `ul` or `img`, which could be either of the above.
 
 Wrap that part of the selector in `:global(...)` and it works as an unscoped selector:
@@ -55,7 +55,7 @@ What every page needs, joined in the order of the file names into one stylesheet
 | `08-legal.css`          | The two legal pages, which have no component                                                  |
 | `09-reduced-motion.css` | Reduced motion for the fade-in sections. Keep it last                                         |
 
-`scripts/build-styles.mjs` does the joining, at the start of `npm run dev` and `npm run build` and each time a file here is saved. Nothing is processed or minified. `public/css/style.css` is the generated result: do not edit it, and it is not in git.
+`scripts/build-styles.mjs` does the joining, at the start of `npm run dev` and `npm run build` and each time a file here is saved. Nothing in them is changed. `public/css/style.css` is the generated result: do not edit it, and it is not in git. A build minifies the copy it puts in `dist/` (comments and spaces removed, for the same browsers as the component styles); the copy in `public/`, which `npm run dev` serves, stays readable.
 
 ## Tokens
 

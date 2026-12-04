@@ -6,9 +6,14 @@
 //
 //   <Hero title="..." titleClass="...">
 //     <span slot="title-word">...</span>     the small line above the title
-//     <Photo slot="photo" ... />             the portrait
+//     <Fragment slot="photo">                the portrait
+//       <Image ... />
+//     </Fragment>
 //     ...                                    the heading, text and buttons
 //   </Hero>
+//
+// The slot name goes on a Fragment around the photo, not on the <Image>:
+// Astro's Image copies every attribute it is given onto the <img>.
 //
 // The orbit and the title measure are animated by src/scripts/heroTitle.js.
 interface Props {
@@ -23,6 +28,7 @@ const { title, titleClass } = Astro.props;
 
 <section class="hero" id="intro">
   <svg
+    aria-hidden="true"
     class="hero__line--top"
     width="3000"
     height="1"
@@ -33,6 +39,7 @@ const { title, titleClass } = Astro.props;
     <line x1="3000" y1="0.5" y2="0.5" />
   </svg>
   <svg
+    aria-hidden="true"
     class="hero__line--left"
     width="1"
     height="3000"
@@ -43,6 +50,7 @@ const { title, titleClass } = Astro.props;
     <line x1="0.5" y1="3000" x2="0.5" />
   </svg>
   <svg
+    aria-hidden="true"
     class="hero__line--right"
     width="1"
     height="3000"
@@ -53,6 +61,7 @@ const { title, titleClass } = Astro.props;
     <line x1="0.5" y1="3000" x2="0.5" />
   </svg>
   <svg
+    aria-hidden="true"
     class="hero__line--bottom"
     width="3000"
     height="1"
@@ -69,7 +78,8 @@ const { title, titleClass } = Astro.props;
         <slot name="title-word" />{" "}
         <h1 class:list={["hero__title", titleClass]}>
           <span class="hero__title-text">{title}</span>
-          <span class="hero__measure">
+          {/* The measure and its "243px" label are decoration: without aria-hidden a screen reader reads the label as part of the title */}
+          <span class="hero__measure" aria-hidden="true">
             <svg
               class="hero__measure-svg"
               width="14"
@@ -111,6 +121,7 @@ const { title, titleClass } = Astro.props;
     </div>
     <div class="hero__photo-area">
       <svg
+        aria-hidden="true"
         class="hero__orbit--small"
         width="900"
         height="900"
@@ -149,6 +160,7 @@ const { title, titleClass } = Astro.props;
     </div>
     <div class="hero__text-area">
       <svg
+        aria-hidden="true"
         class="hero__orbit--large"
         width="900"
         height="900"

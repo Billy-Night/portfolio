@@ -1,43 +1,39 @@
-// Homepage FAQ (vertical switcher): show an answer on hover or click.
+// Homepage FAQ: a click on a question opens its answer, and a second click closes it.
+// Each question opens and closes on its own, so nothing moves under the reader.
 // Used by src/components/home/HomeFaq.astro.
 
-const verticalSwitcher = document.querySelector(".faq");
-const verticalSwitcherContent = document.querySelectorAll(".faq__item");
+const faq = document.querySelector(".faq");
 
-if (verticalSwitcher && verticalSwitcherContent.length > 0) {
-  function activateVerticalSwitcherContent(content) {
-    if (!content) return;
-    const button = content.querySelector(".faq__button");
-    const text = content.querySelector(".faq__answer");
-
-    if (!button || !text) return;
-
-    verticalSwitcher.querySelectorAll(".faq__button").forEach((btn) => {
-      btn.classList.remove("is-active");
-      btn.setAttribute("aria-expanded", "false");
-    });
-
-    verticalSwitcher.querySelectorAll(".faq__answer").forEach((txt) => {
-      txt.classList.remove("is-active");
-    });
-
-    button.classList.add("is-active");
-    // Tells screen readers which question's answer is showing
-    button.setAttribute("aria-expanded", "true");
-    text.classList.add("is-active");
+if (faq) {
+  function setOpen(button, answer, open) {
+    button.classList.toggle("is-active", open);
+    // Tells screen readers whether this question's answer is showing
+    button.setAttribute("aria-expanded", String(open));
+    if (open) {
+      answer.removeAttribute("hidden");
+    } else {
+      // Hidden, and still searched by the browser's "find in page"
+      answer.setAttribute("hidden", "until-found");
+    }
   }
 
-  verticalSwitcher.addEventListener("click", (event) => {
+  const buttonOf = (answer) => faq.querySelector(`[aria-controls="${answer.id}"]`);
+
+  faq.addEventListener("click", (event) => {
     const button = event.target.closest(".faq__button");
     if (!button) return;
 
-    const content = button.closest(".faq__item");
-    activateVerticalSwitcherContent(content);
+    const answer = document.getElementById(button.getAttribute("aria-controls"));
+    if (!answer) return;
+
+    setOpen(button, answer, button.getAttribute("aria-expanded") !== "true");
   });
 
-  verticalSwitcherContent.forEach((content) => {
-    content.addEventListener("mouseenter", () => {
-      activateVerticalSwitcherContent(content);
-    });
+  // "Find in page" opens a closed answer that holds the words searched for:
+  // its question must then say that it is open.
+  faq.addEventListener("beforematch", (event) => {
+    const answer = event.target.closest(".faq__answer");
+    const button = answer && buttonOf(answer);
+    if (button) setOpen(button, answer, true);
   });
 }

@@ -1,6 +1,8 @@
 ---
 // Shared by the English and French pages. Text that differs is in the table below.
-import Photo from "../Photo.astro";
+// The portrait's `sizes` repeats its width in the styles below,
+// clamp(260px, 45vw, 650px). Change one, change the other.
+import { Image } from "astro:assets";
 import imgBillyNightingaleWebDesignerV2 from "../../assets/images/portraits/billy_nightingale_web_designer_v2.webp";
 import { routes, type Lang, type RouteKey } from "../../i18n/routes";
 
@@ -40,6 +42,7 @@ const t = {
     </div>
     <div class="landes-hero-img-container">
       <svg
+        aria-hidden="true"
         class="landes-hero-svg1"
         viewBox="0 0 900 900"
         fill="none"
@@ -51,6 +54,7 @@ const t = {
         />
       </svg>
       <svg
+        aria-hidden="true"
         class="landes-hero-svg2"
         width="682"
         height="682"
@@ -64,11 +68,15 @@ const t = {
         />
       </svg>
 
-      <Photo
+      <Image
         src={imgBillyNightingaleWebDesignerV2}
         alt={t.imageAlt}
         class="landes-hero-img"
+        widths={[450, 680, 900]}
+        sizes="(max-width: 578px) 260px, (max-width: 1444px) 45vw, 650px"
+        quality={90}
         loading="eager"
+        fetchpriority="high"
       />
     </div>
   </div>

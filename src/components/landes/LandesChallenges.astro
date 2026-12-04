@@ -97,11 +97,11 @@ const t = {
       <div class="challenges__answer is-active" id="challenge-panel-0">
         <h3>{t.bookingHeading}</h3>
         <p>Client: Monkey Mood</p>
-        <h3>{t.challengeLabel}</h3>
+        <h4 class="h3-style">{t.challengeLabel}</h4>
         <p class="max-txt-width">
           {t.bookingChallenge}
         </p>
-        <h3>Solution</h3>
+        <h4 class="h3-style">Solution</h4>
         <p class="max-txt-width">
           {t.bookingSolution}
         </p>
@@ -109,11 +109,11 @@ const t = {
       <div class="challenges__answer" id="challenge-panel-1">
         <h3>{t.revenueHeading}</h3>
         <p>Client: Pacific Coast Cafe</p>
-        <h3>{t.challengeLabel}</h3>
+        <h4 class="h3-style">{t.challengeLabel}</h4>
         <p class="max-txt-width">
           {t.revenueChallenge}
         </p>
-        <h3>Solution</h3>
+        <h4 class="h3-style">Solution</h4>
         <p class="max-txt-width">
           {t.revenueSolution}
         </p>
@@ -121,11 +121,11 @@ const t = {
       <div class="challenges__answer" id="challenge-panel-2">
         <h3>{t.launchHeading}</h3>
         <p>Client: Turbulente Kombucha</p>
-        <h3>{t.challengeLabel}</h3>
+        <h4 class="h3-style">{t.challengeLabel}</h4>
         <p class="max-txt-width">
           {t.launchChallenge}
         </p>
-        <h3>Solution</h3>
+        <h4 class="h3-style">Solution</h4>
         <p class="max-txt-width">
           {t.launchSolution}
         </p>
@@ -194,7 +194,9 @@ const t = {
     grid-area: 1 / 1;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.4s ease visibility 0.4s ease;
+    transition:
+      opacity 0.4s ease,
+      visibility 0.4s ease;
     pointer-events: none;
   }
 
@@ -212,7 +214,8 @@ const t = {
     }
   }
 
-  @media screen and (max-width: 752px) {
+  /* The same width as the rule above and as the two columns stacking (.layout-two-column) */
+  @media screen and (max-width: 767px) {
     .challenges__answers {
       position: sticky;
       height: auto;

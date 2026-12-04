@@ -1,6 +1,6 @@
 // Tests the contact form backend (netlify/functions/contact.js) without the
 // network: Make and Brevo are replaced by fakes. Checks what the visitor is
-// answered and whether the failure alert is sent, in twelve situations.
+// answered, what is passed on to Make and whether the failure alert is sent.
 //
 //   node scripts/dev/contact_alert_test.mjs      (must end with "0 failed")
 
@@ -81,8 +81,8 @@ ok("nothing logged", r.errors.length === 0);
 
 r = await run("2. Make answers 500", { env: full, make: { status: 500, body: "Scenario off" } });
 ok(
-  "visitor still gets 502",
-  r.res.status === 502 && r.text.includes("Make webhook error: 500 Scenario off"),
+  "visitor still gets 502, without Make's own words",
+  r.res.status === 502 && r.text === '{"ok":false}' && !r.text.includes("Scenario off"),
 );
 ok("one alert sent", r.alerts.length === 1);
 const a = r.alerts[0];
@@ -202,6 +202,111 @@ for (const [label, o, status] of [
     r.res.status === status && r.alerts.length === 0 && r.makeCalls.length === 0,
   );
 }
+
+for (const [label, body] of [
+  ["13. Body is not an object", "null"],
+  ["14. Email is not text", { ...good, email: 5 }],
+  ["15. Email is a list", { ...good, email: ["@"] }],
+  ["16. Unknown reason", { ...good, reason: "other" }],
+  ["17. Name too long", { ...good, name: "x".repeat(101) }],
+  ["18. SEO objectives are not a list", { ...good, seoFeatures: "local" }],
+]) {
+  r = await run(label, { env: full, make: { status: 200 }, body });
+  ok(
+    "refused with 400, no crash, Make not called",
+    r.res.status === 400 && r.makeCalls.length === 0,
+  );
+}
+
+r = await run("19. Fields the form does not have are not passed on", {
+  env: full,
+  make: { status: 200 },
+  body: { ...good, extra: "x", admin: true },
+});
+const forwarded = JSON.parse(r.makeCalls[0].init.body);
+ok(
+  "Make receives the form's fields only",
+  r.res.status === 200 && !("extra" in forwarded) && !("admin" in forwarded),
+);
+ok(
+  "and all of them, unchanged",
+  Object.keys(good).every((key) => JSON.stringify(forwarded[key]) === JSON.stringify(good[key])),
+);
+
+// The form posted by the browser itself, when contactForm.js did not load
+const formReq = (fields) =>
+  new Request("https://www.billynightingale.com/api/contact", {
+    method: "POST",
+    headers: {
+      origin: "https://www.billynightingale.com",
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: new URLSearchParams(fields).toString(),
+  });
+const formFields = [
+  ["form-name", "contact-form"],
+  ["lang", "fr"],
+  ["web-check", ""],
+  ["name", "Test Visitor"],
+  ["email", "visitor@example.org"],
+  ["reason", "seo"],
+  ["business", ""],
+  ["url", ""],
+  ["seo-features[]", "local"],
+  ["seo-features[]", "content"],
+  ["message", "Bonjour"],
+];
+const runForm = async (label, fields, make) => {
+  for (const k of ["MAKE_FORM_API", "BREVO_API_KEY", "ALERT_EMAIL_TO", "ALERT_EMAIL_FROM"])
+    delete process.env[k];
+  Object.assign(process.env, full);
+  const calls = [];
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url: String(url), init });
+    return new Response("{}", { status: String(url).includes("brevo") ? 201 : make });
+  };
+  const realError = console.error;
+  console.error = () => {};
+  const res = await contact(formReq(fields));
+  console.error = realError;
+  console.log(label);
+  return { res, makeCalls: calls.filter((c) => !c.url.includes("brevo")) };
+};
+
+r = await runForm("20. Form posted by the browser, Make works", formFields, 200);
+ok(
+  "visitor is sent back to the French contact page, to the success message",
+  r.res.status === 303 && r.res.headers.get("location") === "/fr/contact#form-sent",
+);
+const posted = JSON.parse(r.makeCalls[0].init.body);
+ok(
+  "Make receives the same fields as from the script",
+  posted.name === "Test Visitor" &&
+    posted.email === "visitor@example.org" &&
+    posted.reason === "seo" &&
+    posted.message === "Bonjour" &&
+    posted.business === null &&
+    posted.formName === "contact-form" &&
+    JSON.stringify(posted.seoFeatures) === '["local","content"]',
+);
+
+r = await runForm("21. Form posted by the browser, Make fails", formFields, 500);
+ok(
+  "visitor is sent back to the error message",
+  r.res.status === 303 && r.res.headers.get("location") === "/fr/contact#form-error",
+);
+
+r = await runForm(
+  "22. Form posted by the browser, no message",
+  formFields.filter(([name]) => name !== "message" && name !== "lang"),
+  200,
+);
+ok(
+  "sent back to the English page's error message, Make not called",
+  r.res.status === 303 &&
+    r.res.headers.get("location") === "/contact#form-error" &&
+    r.makeCalls.length === 0,
+);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

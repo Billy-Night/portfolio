@@ -18,12 +18,31 @@
 #   rename the header to Content-Security-Policy to enforce it.
 #   'unsafe-inline' is needed because Astro and Cloudflare put small scripts
 #   directly in the page.
+#
+#   Where the reports go: nowhere yet. A browser that meets something the
+#   policy would block writes it in its own console, so only the person
+#   browsing can see it. To see what real visitors trigger, the policy needs an
+#   address to send reports to: a "Reporting-Endpoints" header naming it, and
+#   "report-to <name>" at the end of the policy. That address can be a small
+#   Netlify function that writes each report to its log, or a reporting service
+#   (report-uri.com, Sentry). Not set up: to be decided before enforcing.
+#
+#   Also to address before or when enforcing (see TODO.md):
+#   - script-src: 'unsafe-inline' with a list of addresses protects little. The
+#     stronger form is a hash for each inline script plus 'strict-dynamic'.
+#   - base-uri 'self' can become base-uri 'none': no page uses a <base> tag.
+#   - require-trusted-types-for 'script' is not in the policy. It would block
+#     the analytics loader (src/components/consent/consent.js) and the menu
+#     letters (GSAP SplitText) until both are adapted.
+# - Cross-Origin-Opener-Policy: a page on another site that opens this one, or
+#   is opened by it, cannot reach into its window
 /*
   Cache-Control: public, max-age=600, must-revalidate
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
   Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://*.clarity.ms https://*.googletagmanager.com https://www.googleadservices.com https://www.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.clarity.ms https://c.bing.com https://*.google-analytics.com https://*.googletagmanager.com https://*.google.com https://*.google.fr https://*.google.es https://*.google.co.uk https://*.g.doubleclick.net https://www.googleadservices.com https://pagead2.googlesyndication.com; font-src 'self'; connect-src 'self' https://*.clarity.ms https://c.bing.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.google.com https://*.google.fr https://*.google.es https://*.google.co.uk https://*.g.doubleclick.net https://ad.doubleclick.net https://www.googleadservices.com https://pagead2.googlesyndication.com; frame-src https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
 
 # style.css is linked with a content hash (?v=...), added by assetUrl() in

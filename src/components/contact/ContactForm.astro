@@ -1,10 +1,13 @@
 ---
 // Contact form. src/scripts/contactForm.js handles it: it shows the project fields
 // for the chosen reason and posts the data to /api/contact (netlify/functions/contact.js).
-// The ids, names and option values are what contactForm.js and the Make scenario
-// read, so they are the same in both languages. Only the visible text changes.
+// If that script does not load, the browser posts the form to the same address
+// itself, and the function sends the visitor back here, to #form-sent or #form-error.
+// The ids, names and option values are what contactForm.js, the function and
+// the Make scenario read, so they are the same in both languages. Only the
+// visible text changes. A length limit here must match TEXT_FIELDS in the function.
 // Shared by src/pages/contact.astro and src/pages/fr/contact.astro.
-import type { Lang } from "../../i18n/routes";
+import { routes, type Lang } from "../../i18n/routes";
 
 interface Props {
   lang: Lang;
@@ -15,6 +18,7 @@ const { lang } = Astro.props;
 const t = {
   en: {
     formTitle: "Project details",
+    requiredNote: "Fields marked * are required.",
     name: "Name",
     namePlaceholder: "Your name",
     email: "Email",
@@ -29,7 +33,7 @@ const t = {
     business: "Business name (optional)",
     businessPlaceholder: "Business name",
     url: "Current website (optional)",
-    urlPlaceholder: "https://yourwebsite.com",
+    urlPlaceholder: "yourwebsite.com",
     seoGoal: "Main goal for SEO",
     seoLocal: "Local SEO",
     seoTechnical: "Technical optimisation",
@@ -53,12 +57,16 @@ const t = {
     message: "Message",
     messagePlaceholder: "Tell me more about your project or question...",
     submit: "Send Message",
+    sending: "Sending your message…",
+    privacyNote: "Your details are used only to reply to you.",
+    privacyLink: "Privacy policy",
     success: "The form has been submitted, thanks",
     // Followed by the email address as a link, then a full stop
     error: "There was an issue submitting the form. Please try again, or email me at",
   },
   fr: {
     formTitle: "Détails du projet",
+    requiredNote: "Les champs marqués d’un * sont obligatoires.",
     name: "Nom",
     namePlaceholder: "Votre nom",
     email: "Email",
@@ -73,7 +81,7 @@ const t = {
     business: "Nom de l’entreprise (optionnel)",
     businessPlaceholder: "Nom de l’entreprise",
     url: "Site web actuel (optionnel)",
-    urlPlaceholder: "https://votresite.com",
+    urlPlaceholder: "votresite.com",
     seoGoal: "Objectif principal pour le SEO",
     seoLocal: "SEO local",
     seoTechnical: "Optimisation technique",
@@ -97,6 +105,9 @@ const t = {
     message: "Message",
     messagePlaceholder: "Parlez-moi de votre projet ou de votre question…",
     submit: "Envoyer le message",
+    sending: "Envoi de votre message…",
+    privacyNote: "Vos informations servent uniquement à vous répondre.",
+    privacyLink: "Politique de confidentialité",
     success: "Le formulaire a bien été envoyé, merci !",
     error:
       "Un problème est survenu lors de l’envoi du formulaire. Veuillez réessayer, ou écrivez-moi à",
@@ -109,29 +120,50 @@ const t = {
     <div class="contact-form-title">
       <h2 class="h3-style">{t.formTitle}</h2>
     </div>
-    <form id="contact-form">
+    {/* data-clarity-mask: Microsoft Clarity records no text typed or shown in the form */}
+    <form id="contact-form" method="post" action="/api/contact" data-clarity-mask="true">
       <input type="hidden" name="form-name" value="contact-form" />
-      {/* Honeypot: hidden from people, filled in by bots */}
-      <input
-        type="text"
-        name="web-check"
-        tabindex="-1"
-        autocomplete="off"
-        style="position: absolute; left: -9999px; top: -9999px"
-      />
+      {/* Read by the function when the browser posts the form itself, to know which contact page to return to */}
+      <input type="hidden" name="lang" value={lang} />
+      {/* Honeypot: hidden from people and from screen readers, filled in by bots */}
+      <div class="form-honeypot" aria-hidden="true">
+        <input type="text" name="web-check" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <p class="form-required-note">{t.requiredNote}</p>
 
       <div class="form-group">
-        <label for="name">{t.name}</label>
-        <input type="text" id="name" name="name" required placeholder={t.namePlaceholder} />
+        <label for="name">{t.name} <span class="form-required" aria-hidden="true">*</span></label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          required
+          maxlength="100"
+          autocomplete="name"
+          placeholder={t.namePlaceholder}
+        />
       </div>
 
       <div class="form-group">
-        <label for="email">{t.email}</label>
-        <input type="email" id="email" name="email" required placeholder={t.emailPlaceholder} />
+        <label for="email">{t.email} <span class="form-required" aria-hidden="true">*</span></label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          required
+          maxlength="254"
+          autocomplete="email"
+          autocapitalize="none"
+          spellcheck="false"
+          placeholder={t.emailPlaceholder}
+        />
       </div>
 
       <div class="form-group">
-        <label for="reason">{t.reason}</label>
+        <label for="reason"
+          >{t.reason} <span class="form-required" aria-hidden="true">*</span></label
+        >
         <select id="reason" name="reason" required>
           <option value="" disabled selected>{t.reasonPlaceholder}</option>
           <option value="new-website">{t.reasonNewWebsite}</option>
@@ -142,20 +174,38 @@ const t = {
         </select>
       </div>
 
-      {/* Shown by contactForm.js depending on the chosen reason */}
+      {/* Shown by contactForm.js depending on the chosen reason. It also switches off the fields of a hidden group, so they are neither checked nor sent. */}
       <div id="form-project-fields" class="hide-element">
         <div class="form-group">
           <label for="business">{t.business}</label>
-          <input type="text" id="business" name="business" placeholder={t.businessPlaceholder} />
+          <input
+            type="text"
+            id="business"
+            name="business"
+            maxlength="150"
+            autocomplete="organization"
+            placeholder={t.businessPlaceholder}
+          />
         </div>
 
+        {/* A text field, not type="url": that type refuses an address written without https:// */}
         <div class="form-group">
           <label for="url">{t.url}</label>
-          <input type="url" id="url" name="url" placeholder={t.urlPlaceholder} />
+          <input
+            type="text"
+            inputmode="url"
+            id="url"
+            name="url"
+            maxlength="2048"
+            autocomplete="url"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder={t.urlPlaceholder}
+          />
         </div>
 
-        <div class="form-group" id="seo-objective-form">
-          <label for="seo-objective">{t.seoGoal}</label>
+        <fieldset class="form-group" id="seo-objective-form">
+          <legend>{t.seoGoal}</legend>
           <div>
             <input type="checkbox" id="local" name="seo-features[]" value="local" />
             <label for="local">{t.seoLocal}</label>
@@ -168,7 +218,7 @@ const t = {
             <input type="checkbox" id="content" name="seo-features[]" value="content" />
             <label for="content">{t.seoContent}</label>
           </div>
-        </div>
+        </fieldset>
 
         <div class="form-group" id="SEO-budget-form">
           <label for="seo-budget">{t.seoBudget}</label>
@@ -217,21 +267,30 @@ const t = {
       </div>
 
       <div class="form-group">
-        <label for="message">{t.message}</label>
+        <label for="message"
+          >{t.message} <span class="form-required" aria-hidden="true">*</span></label
+        >
         <textarea
           id="message"
           name="message"
           rows="5"
           required
+          maxlength="5000"
           placeholder={t.messagePlaceholder}
         ></textarea>
       </div>
 
       <button type="submit" class="btn btn-form-submit">{t.submit}</button>
+      <p class="form-privacy-note">
+        {t.privacyNote}{" "}<a href={routes.privacy[lang]}>{t.privacyLink}</a>
+      </p>
       <div>
-        <p class="form-status-pass hide-element">{t.success}</p>
+        {/* contactForm.js writes the result here. The element is always in the page, so screen readers announce what is written into it. */}
+        <div class="form-status" role="status" data-sending={t.sending}></div>
+        {/* The two results. contactForm.js copies one of them into the element above. When the browser posted the form itself, the function sends the visitor back to #form-sent or #form-error, and the styles below show that one. */}
+        <p class="form-result form-status-pass hide-element" id="form-sent">{t.success}</p>
         {/* The address is here so that an enquiry is not lost when the form cannot send it */}
-        <p class="form-status-error hide-element">
+        <p class="form-result form-status-error hide-element" id="form-error">
           {t.error}{" "}<a href="mailto:contact@billynightingale.com"
             >contact@billynightingale.com</a
           >.
@@ -255,6 +314,9 @@ const t = {
   }
 
   .contact-form-container {
+    /* A light panel on a dark site: the browser draws its fields, and their
+       dropdown lists, for a light background */
+    color-scheme: light;
     background: linear-gradient(135deg, #f7f3ee 0%, #eae2d5 50%, #e5d7bd 100%);
     color: black;
     border-radius: var(--corner-rad);
@@ -288,6 +350,17 @@ const t = {
     width: 100%;
   }
 
+  /* Off the screen, where only a bot finds it */
+  .form-honeypot {
+    position: absolute;
+    left: -9999px;
+    top: -9999px;
+  }
+
+  .form-required-note {
+    margin: 0;
+  }
+
   .form-group {
     margin: 20px auto 20px auto;
     display: flex;
@@ -295,9 +368,27 @@ const t = {
     font-family: var(--sans);
   }
 
-  .form-group :global(label) {
+  /* contactForm.js adds .hide-element to the groups that do not fit the chosen
+     reason. This must come after .form-group, which would otherwise show them. */
+  .form-group.hide-element {
+    display: none;
+  }
+
+  /* The group of checkboxes: a fieldset without the browser's frame */
+  fieldset.form-group {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .form-group :global(label),
+  .form-group :global(legend) {
     font-size: var(--text-m);
     margin-bottom: 5px;
+  }
+
+  .form-group :global(legend) {
+    padding: 0;
   }
 
   .form-group :global(input) {
@@ -347,10 +438,37 @@ const t = {
     font-size: var(--text-base);
   }
 
+  .form-privacy-note {
+    font-size: var(--text-base);
+  }
+
   /* Links are gold elsewhere, which is hard to read on this light panel */
+  .form-privacy-note a,
+  .form-status a,
   .form-status-error a {
     color: inherit;
     text-decoration: underline;
+  }
+
+  .form-status:not(:empty) {
+    margin: var(--space-4) 0;
+    line-height: var(--leading-body);
+  }
+
+  /* After the browser posted the form itself (contactForm.js did not load),
+     the function sends the visitor back to #form-sent or #form-error. Once
+     contactForm.js has handled a send, it shows the result itself. */
+  #contact-form:not([data-handled]) .form-result:target {
+    display: block;
+  }
+
+  /* When the visitor's device replaces the site's colours with its own, the
+     arrow drawn on the dropdowns disappears: the browser's own is used. */
+  @media (forced-colors: active) {
+    .form-group :global(select) {
+      -webkit-appearance: auto;
+      appearance: auto;
+    }
   }
 
   @media screen and (max-width: 600px) {

@@ -32,17 +32,18 @@ const t = {
     </p>
   </div>
   <div class="flex-center">
-    <div class="layout-6x6-grid home-services-grid">
-      <div class="home-services-design flex-center"><p class="home-services__label">Design</p></div>
-      <div class="home-services-development flex-center">
+    <ul class="layout-6x6-grid home-services-grid">
+      <li class="home-services-design flex-center"><p class="home-services__label">Design</p></li>
+      <li class="home-services-development flex-center">
         <p class="home-services__label">{t.developmentLabel}</p>
-      </div>
-      <div class="home-services-seo flex-center"><p class="home-services__label">SEO</p></div>
-      <div class="home-services-automation flex-center">
+      </li>
+      <li class="home-services-seo flex-center"><p class="home-services__label">SEO</p></li>
+      <li class="home-services-automation flex-center">
         <p class="home-services__label">{t.automationLabel}</p>
-      </div>
-      <div class="home-services-img flex-center">
+      </li>
+      <li class="home-services-img flex-center" aria-hidden="true">
         <svg
+          aria-hidden="true"
           class="home-services__circle"
           viewBox="0 0 440 440"
           fill="none"
@@ -91,8 +92,8 @@ const t = {
             stroke="url(#rustic-metal)"
           />
         </svg>
-      </div>
-    </div>
+      </li>
+    </ul>
   </div>
 </section>
 
@@ -107,8 +108,10 @@ const t = {
   }
 
   .home-services-grid {
+    list-style: none;
+    padding: 0;
     width: min(100%, 860px);
-    margin-inline: auto;
+    margin: 0 auto;
     grid-template-areas:
       ". . development development . ."
       ". img img img img ."

@@ -3,9 +3,13 @@ dist/
 .astro/
 node_modules/
 package-lock.json
-# Written by scripts/seo_snapshot.py, whose layout Prettier would undo
-seo-baseline/
 
 # Static assets
 public/
 src/assets/
+
+# Skills installed by the `skills` tool (see skills-lock.json). They are someone
+# else's files: reformatting them would make them differ from what was installed.
+.agents/
+.claude/skills/
+skills-lock.json

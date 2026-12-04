@@ -1,7 +1,7 @@
 ---
 // Shared by the English and French pages. Text that differs is in the table below.
 import Hero from "../Hero.astro";
-import Photo from "../Photo.astro";
+import { Image } from "astro:assets";
 import imgBillyNightingaleWebDesignerCapbreton from "../../assets/images/portraits/billy_nightingale_web_designer_capbreton.webp";
 import { routes, type Lang, type RouteKey } from "../../i18n/routes";
 
@@ -15,6 +15,7 @@ const r = (key: RouteKey) => routes[key][lang];
 const t = {
   en: {
     titleWord: "ABOUT",
+    photoAlt: "Portrait of Billy Nightingale looking at web design on laptop",
     introHeading: "A BRIEF INTRO",
     intro1:
       "I’m Billy Nightingale, a web designer and developer based in Capbreton, which is part of the Landes region in France. I help small local businesses create modern, high-performing websites that are fast, search-engine friendly, and designed to support real business growth.",
@@ -26,6 +27,7 @@ const t = {
   },
   fr: {
     titleWord: "À PROPOS",
+    photoAlt: "Portrait de Billy Nightingale regardant un design web sur son ordinateur portable",
     introHeading: "BRÈVE INTRODUCTION",
     intro1:
       "Je suis Billy Nightingale, web designer et développeur basé à Capbreton, dans les Landes, en France. J’aide les petites entreprises locales à créer des sites web modernes, performants, rapides, optimisés pour les moteurs de recherche et pensés pour soutenir leur croissance.",
@@ -40,14 +42,16 @@ const t = {
 
 <Hero title="BILLY NIGHTINGALE">
   <span slot="title-word" class="hero__title-word">{t.titleWord}</span>
-  <Photo
-    slot="photo"
-    src={imgBillyNightingaleWebDesignerCapbreton}
-    alt="Portrait of Billy Nightingale looking at web design on laptop"
-    class="hero__photo--about"
-    loading="eager"
-    fetchpriority="high"
-  />
+  <Fragment slot="photo">
+    <Image
+      src={imgBillyNightingaleWebDesignerCapbreton}
+      alt={t.photoAlt}
+      class="hero__photo--about"
+      quality={90}
+      loading="eager"
+      fetchpriority="high"
+    />
+  </Fragment>
   <h2>{t.introHeading}</h2>
   <p>
     {t.intro1}

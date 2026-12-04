@@ -70,9 +70,14 @@ Each of these was a fault found on the live site.
 - **Google Analytics writes a cookie back while the page reloads.** Deleting the cookies when "Deny" is clicked removes `_ga`, but `_ga_<measurement ID>` reappears, written by the script that is still running. This is why cookies are also deleted on every page load without consent, when no analytics script is running.
 - **A cookie is only deleted when its domain is named.** The tools set their cookies on `.example.com`, not on `www.example.com`, so the deletion is tried for each form of the domain.
 
-## Advertising storage is denied on purpose
+## What "Accept" covers
 
-The banner and the privacy policy say the cookies measure the audience, and nothing else. Granting `ad_Storage` to Clarity would let Microsoft set its advertising cookies. Changing it means changing the banner text and the privacy policy too.
+The banner and the privacy policy say the cookies measure the audience and the results of the site's advertising.
+
+- **Google Analytics** is linked to Google Ads. No consent settings are sent to Google, so after "Accept" the tag works in full: it measures visits, and whether a visit that came from an advert led to a contact request.
+- **Clarity's advertising storage stays denied.** Clarity is used for audience measurement only, and granting `ad_Storage` would let Microsoft set its advertising cookies.
+
+Showing adverts again to people who visited the site (remarketing) is not what the banner or the policy describe. Using it means changing both texts first.
 
 ## Keep these in step
 

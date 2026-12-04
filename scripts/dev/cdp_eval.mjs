@@ -1,4 +1,4 @@
-// usage: [SIZE=1920,1080] [BASE=https://site] [REDUCE=1 for the reduced-motion setting] node cdp_eval.mjs <dist-dir> <expression-file> <page> [page...]
+// usage: [SIZE=1920,1080] [DPR=2 for a high-density screen] [BASE=https://site] [REDUCE=1 for the reduced-motion setting] node cdp_eval.mjs <dist-dir> <expression-file> <page> [page...]
 // Evaluate an async expression on built pages in real time.
 import { spawn } from "node:child_process";
 import { rmSync, readFileSync } from "node:fs";
@@ -22,6 +22,7 @@ const chrome = spawn(
     `--user-data-dir=${profile}`,
     `--remote-debugging-port=${DBG}`,
     `--window-size=${SIZE}`,
+    ...(process.env.DPR ? [`--force-device-scale-factor=${process.env.DPR}`] : []),
     ...(process.env.REDUCE ? ["--force-prefers-reduced-motion"] : []),
     "about:blank",
   ],

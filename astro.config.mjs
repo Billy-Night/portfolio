@@ -2,7 +2,13 @@
 import { defineConfig } from "astro/config";
 import { cp } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { buildStylesheet, stylesDir } from "./scripts/build-styles.mjs";
+import { buildStylesheet, minifyStylesheet, stylesDir } from "./scripts/build-styles.mjs";
+
+// The oldest browsers the styles are written for. Naming an older Safari keeps
+// the -webkit- line of each backdrop-filter pair when styles are minified:
+// without it the glass panels lose their blur in Safari before version 18
+// (iPhones on iOS 17 and older).
+const CSS_BROWSERS = { chrome: 100, firefox: 100, safari: 14 };
 
 /**
  * Photos live in src/assets/images/ and are optimised by Astro, which serves
@@ -32,7 +38,8 @@ function legacyImageUrls() {
  * The stylesheet is written as separate files in src/styles/ and served as
  * one file, public/css/style.css. This joins them (scripts/build-styles.mjs)
  * when a build or dev session starts, and in dev again each time one of the
- * files is saved, then reloads the page.
+ * files is saved, then reloads the page. A build also minifies its own copy,
+ * dist/css/style.css.
  *
  * @returns {import('astro').AstroIntegration}
  */
@@ -49,6 +56,9 @@ function stylesheet() {
           if (!file.startsWith(stylesDir) || !file.endsWith(".css")) return;
           if (buildStylesheet()) server.ws.send({ type: "full-reload" });
         });
+      },
+      "astro:build:done": async ({ dir }) => {
+        await minifyStylesheet(fileURLToPath(new URL("./css/style.css", dir)), CSS_BROWSERS);
       },
     },
   };
@@ -88,11 +98,9 @@ export default defineConfig({
   integrations: [stylesheet(), legacyImageUrls()],
   vite: {
     build: {
-      // Styles written inside components are minified by Astro. Without this it
-      // removes the -webkit- line of each backdrop-filter pair, and the glass
-      // panels lose their blur in Safari before version 18 (iPhones on iOS 17
-      // and older). Naming an older Safari here keeps both lines.
-      cssTarget: ["chrome100", "firefox100", "safari14"],
+      // Styles written inside components are minified by Astro, for the
+      // browsers named in CSS_BROWSERS at the top of this file.
+      cssTarget: Object.entries(CSS_BROWSERS).map(([name, version]) => name + version),
     },
   },
 });

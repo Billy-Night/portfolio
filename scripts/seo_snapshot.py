@@ -3,20 +3,21 @@
 SEO snapshot & comparison tool (Python stdlib only, no installs needed).
 
 Captures everything search engines care about from a site, either from a folder
-of built HTML files or from a live URL, so the Astro migration can be checked
-against the current site field by field.
+of built HTML files or from a live URL, so that two versions of the site can be
+compared field by field. Written for the move to Astro; used since to compare
+the build before a change with the build after it.
 
 Usage:
-  # 1. Baseline of the current site (local files and/or live production)
-  python3 scripts/seo_snapshot.py snapshot .                                  seo-baseline/local.json
-  python3 scripts/seo_snapshot.py snapshot https://www.billynightingale.com   seo-baseline/live.json
+  # 1. Snapshot of the site before the change (a build folder or a live URL)
+  python3 scripts/seo_snapshot.py snapshot /tmp/dist-before                   /tmp/seo-before.json
+  python3 scripts/seo_snapshot.py snapshot https://www.billynightingale.com   /tmp/seo-live.json
 
-  # 2. After migrating: compare the Astro build or a Netlify deploy preview
-  python3 scripts/seo_snapshot.py compare seo-baseline/local.json dist
-  python3 scripts/seo_snapshot.py compare seo-baseline/live.json  https://<preview>.netlify.app
+  # 2. Compare the new build, or a Netlify deploy preview, with it
+  python3 scripts/seo_snapshot.py compare /tmp/seo-before.json dist
+  python3 scripts/seo_snapshot.py compare /tmp/seo-live.json   https://<preview>.netlify.app
 
   # Sanity checks on a single snapshot (canonicals, hreflang, sitemap, links)
-  python3 scripts/seo_snapshot.py check seo-baseline/local.json
+  python3 scripts/seo_snapshot.py check /tmp/seo-before.json
 
 Exit code is 1 when differences / problems are found.
 """

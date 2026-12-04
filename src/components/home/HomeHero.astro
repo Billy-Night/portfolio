@@ -1,7 +1,9 @@
 ---
 // Shared by the English and French pages. Text that differs is in the table below.
 import Hero from "../Hero.astro";
-import Photo from "../Photo.astro";
+// The portrait's `sizes` repeats its width in Hero.astro (.hero__photo--home):
+// 375px at most, 310px at most on phones. Change one, change the other.
+import { Image } from "astro:assets";
 import imgBillyNightingalePortraitStandingLaptopV4 from "../../assets/images/portraits/billy_nightingale_portrait_standing_laptop_v4.webp";
 import { routes, type Lang, type RouteKey } from "../../i18n/routes";
 
@@ -15,6 +17,7 @@ const r = (key: RouteKey) => routes[key][lang];
 const t = {
   en: {
     titleText: "GROW YOUR BUSINESS",
+    photoAlt: "Portrait of Billy Nightingale looking at web design on laptop",
     subheading: "CREATING WEBSITES & SYSTEMS",
     introStart: "I'm",
     introRest:
@@ -26,6 +29,7 @@ const t = {
   },
   fr: {
     titleText: "DÉVELOPPEZ VOTRE ENTREPRISE",
+    photoAlt: "Portrait de Billy Nightingale regardant un design web sur son ordinateur portable",
     subheading: "CRÉATION DE SITE WEB ET SYSTÈMES",
     introStart: "Je suis",
     introRest:
@@ -47,15 +51,19 @@ const t = {
     ]}
     >WEB DESIGNER CAPBRETON HOSSEGOR</span
   >
-  <Photo
-    slot="photo"
-    src={imgBillyNightingalePortraitStandingLaptopV4}
-    maxWidth={750}
-    alt="Portrait of Billy Nightingale looking at web design on laptop"
-    class="hero__photo--home"
-    loading="eager"
-    fetchpriority="high"
-  />
+  <Fragment slot="photo">
+    <Image
+      src={imgBillyNightingalePortraitStandingLaptopV4}
+      alt={t.photoAlt}
+      class="hero__photo--home"
+      width={750}
+      widths={[375, 560, 750]}
+      sizes="(max-width: 800px) 310px, 375px"
+      quality={90}
+      loading="eager"
+      fetchpriority="high"
+    />
+  </Fragment>
   <h2>{t.subheading}</h2>
   <p class="max-hero-txt-width">
     {t.introStart} <span class="hero__name">Billy Nightingale,</span> {t.introRest}

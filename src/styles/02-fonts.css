@@ -72,3 +72,20 @@
   font-style: normal;
   font-display: swap;
 }
+
+/* The stand-in for the text font, shown until Switzer arrives ("swap" above).
+   Arial, Helvetica and Roboto are as wide as Switzer to within half a percent
+   (measured on the font files, weighted by how often each letter occurs), so
+   no size-adjust is needed. Their lines are lower, though: wherever the styles
+   set no line-height (lists, links, labels: everything outside a paragraph) a
+   line of Switzer is 1.32 times the font size, a line of Helvetica 1.0 and of
+   Arial 1.15, and the text below moved down when Switzer arrived. The three
+   overrides give the stand-in Switzer's own line: 98% above the baseline, 25%
+   below, 9% between lines. Used through --sans in 01-tokens.css. */
+@font-face {
+  font-family: "Switzer-Standin";
+  src: local("Arial"), local("Helvetica"), local("Roboto");
+  ascent-override: 98%;
+  descent-override: 25%;
+  line-gap-override: 9%;
+}

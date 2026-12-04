@@ -34,6 +34,16 @@ function updatePhases(activePhase) {
   });
 }
 
+// Reduced motion: the moving sheen on the first phase's drawing is stopped at
+// its start. It is animated inside the SVG itself (<animate>), which the
+// "animation: none" rule in the component's styles does not reach.
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.querySelectorAll(".process__phase-svg").forEach((svg) => {
+    svg.pauseAnimations();
+    svg.setCurrentTime(0);
+  });
+}
+
 if (processWrapper) {
   processWrapper.addEventListener("click", (e) => {
     const button = e.target.closest(".process__toggle");

@@ -41,6 +41,9 @@ function loadGoogleAnalytics() {
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsId}`;
   document.head.appendChild(script);
+  // No consent settings are sent to Google: once the visitor has accepted, the
+  // tag works in full, which includes measuring what a Google Ads advert
+  // brings. The banner and the privacy policy say so.
   window.dataLayer = window.dataLayer || [];
   // Google's own snippet: it must push the `arguments` object, not an array
   function gtag() {
@@ -89,11 +92,18 @@ const acceptButton = document.querySelector("#cookie-accept");
 const denyButton = document.querySelector("#cookie-deny");
 
 if (banner && acceptButton && denyButton) {
+  /** The "Cookie settings" button that reopened the banner, if one did */
+  let openedBy = null;
+
   const showBanner = () => {
     banner.style.display = "block";
   };
   const hideBanner = () => {
     banner.style.display = "none";
+    // The pressed button has just disappeared. The keyboard focus goes back
+    // to where the visitor was, not to the top of the page.
+    openedBy?.focus();
+    openedBy = null;
   };
 
   // Shown until the visitor has chosen, either way
@@ -124,6 +134,7 @@ if (banner && acceptButton && denyButton) {
   // again, so a visitor can change their choice.
   document.querySelectorAll("[data-cookie-settings]").forEach((button) => {
     button.addEventListener("click", () => {
+      openedBy = button;
       showBanner();
       // Keyboard and screen reader users land on the choice
       acceptButton.focus();

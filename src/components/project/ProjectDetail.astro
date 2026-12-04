@@ -2,7 +2,9 @@
 // The main part of a project page: heading, screenshot, facts box and the
 // client / problem / work / result text. The text comes from
 // src/data/projects.ts; the labels shared by every project are in the table below.
-import Photo from "../Photo.astro";
+// The screenshot's `sizes` follows .project-page__photo below: the full
+// window, up to 1000px.
+import { Image } from "astro:assets";
 import BulletList from "../BulletList.astro";
 import { routes, type Lang } from "../../i18n/routes";
 import type { ClientProject, ProjectPage } from "../../data/projects";
@@ -65,11 +67,14 @@ const home = routes.home[lang];
   </nav>
   <p class="project-page__meta">{page.sector[lang]} · {page.town} · {page.year}</p>
   <h1>{page.title[lang]}</h1>
-  <Photo
+  <Image
     src={project.photo}
-    maxWidth={project.photoMaxWidth}
     alt={project.photoAlt[lang]}
     class="project-page__photo"
+    width={Math.min(1440, project.photo.width)}
+    widths={[600, 900, 1200, 1440]}
+    sizes="(max-width: 1000px) 100vw, 1000px"
+    quality={90}
     loading="eager"
     fetchpriority="high"
   />

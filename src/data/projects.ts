@@ -38,8 +38,6 @@ export interface ClientProject {
   technologies: string[];
   photo: ImageMetadata;
   photoAlt: Text;
-  /** Resize the screenshot to this width. Only for files much larger than their displayed size. */
-  photoMaxWidth?: number;
   /** The project's own page. Leave out for a project that has none. */
   page?: ProjectPage;
 }
@@ -329,7 +327,6 @@ export const clientProjects: ClientProject[] = [
       en: "Eve-Marie, a sophrologue website created by Billy Nightingale",
       fr: "Billy Nightingale client Eve-Marie, capture ecran de site web",
     },
-    photoMaxWidth: 1440,
     page: {
       slug: "sophro-by-eve",
       title: {
@@ -446,7 +443,6 @@ export const clientProjects: ClientProject[] = [
       en: "Billy Nightingale client Turbulente, website screenshot",
       fr: "Billy Nightingale client Turbulente, capture ecran de site web",
     },
-    photoMaxWidth: 1440,
   },
 ];
 

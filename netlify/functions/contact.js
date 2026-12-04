@@ -1,20 +1,103 @@
-function validate(data) {
-  if (!data.email) return "Email is required";
-  if (!data.message) return "Message is required";
-  if (!data.email.includes("@")) return "Invalid email";
+// The contact form's backend. It checks what the form sent, passes it to Make,
+// and emails the site owner if Make fails. The form normally sends JSON from
+// src/scripts/contactForm.js. If that script did not load, the browser posts
+// the form itself: the same checks apply, and the visitor is sent back to the
+// contact page, where the result is shown.
 
-  // server-side honeypot: match your payload key
-  if (String(data.honeypot || "").trim()) return "Bot detected";
-  if (String(data.message || "").length > 5000) return "Message too long";
-  if (String(data.email || "").length > 254) return "Email too long";
+/** The values of the "How can I help you?" list in ContactForm.astro */
+const REASONS = new Set([
+  "new-website",
+  "improve-website",
+  "project-discussion",
+  "seo",
+  "general-question",
+]);
 
-  return null;
+/** Every text field the form can send, with the longest value accepted */
+const TEXT_FIELDS = {
+  formName: 40,
+  name: 100,
+  email: 254,
+  reason: 40,
+  message: 5000,
+  business: 150,
+  url: 2048,
+  seoBudget: 40,
+  seoTimeline: 40,
+  webBudget: 40,
+  webTimeline: 40,
+};
+
+/** The form's field names, for a form posted by the browser itself */
+const FORM_FIELD_NAMES = {
+  formName: "form-name",
+  honeypot: "web-check",
+  name: "name",
+  email: "email",
+  reason: "reason",
+  message: "message",
+  business: "business",
+  url: "url",
+  seoBudget: "seo-budget",
+  seoTimeline: "seo-timeline",
+  webBudget: "web-budget",
+  webTimeline: "web-timeline",
+};
+
+/**
+ * Check what was sent and copy the known fields, and only those, into a new
+ * object: nothing else is passed on to Make.
+ * @param {unknown} body
+ * @returns {{ error: string } | { data: Record<string, any> }}
+ */
+function clean(body) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) return { error: "Invalid request" };
+
+  // The honeypot field is hidden from people: only a bot fills it in
+  if (String(body.honeypot ?? "").trim()) return { error: "Invalid request" };
+
+  /** @type {Record<string, any>} */
+  const data = { honeypot: "" };
+  for (const [key, maxLength] of Object.entries(TEXT_FIELDS)) {
+    const value = body[key];
+    if (value === undefined || value === null || value === "") {
+      data[key] = null;
+      continue;
+    }
+    if (typeof value !== "string") return { error: `Invalid ${key}` };
+    if (value.length > maxLength) return { error: `${key} is too long` };
+    data[key] = value;
+  }
+
+  if (!data.email) return { error: "Email is required" };
+  if (!data.message) return { error: "Message is required" };
+  if (!data.email.includes("@")) return { error: "Invalid email" };
+  if (data.reason && !REASONS.has(data.reason)) return { error: "Invalid reason" };
+
+  const features = body.seoFeatures ?? [];
+  if (
+    !Array.isArray(features) ||
+    features.length > 10 ||
+    features.some((feature) => typeof feature !== "string" || feature.length > 40)
+  ) {
+    return { error: "Invalid seoFeatures" };
+  }
+  data.seoFeatures = features;
+
+  return { data };
 }
+
+/** Sent with every answer: it is never cached, never guessed to be another file type, and never readable by another site */
+const RESPONSE_HEADERS = {
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
+  "Cross-Origin-Resource-Policy": "same-origin",
+};
 
 const json = (status, body) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json" },
+    headers: { ...RESPONSE_HEADERS, "Content-Type": "application/json" },
   });
 
 // --- Alert when a message could not be delivered ---------------------------
@@ -119,36 +202,70 @@ async function sendFailureAlert(problem, data) {
 const allowedOrigins = new Set([
   "https://billynightingale.com",
   "https://www.billynightingale.com",
-  "http://localhost:8888", // netlify dev
 ]);
+// The address of `netlify dev`, accepted only while it is running on this computer
+if (process.env.NETLIFY_DEV === "true") allowedOrigins.add("http://localhost:8888");
 
 export default async function contact(request) {
   if (request.method !== "POST") {
-    return new Response("Method Not Allowed", { status: 405 });
+    return new Response("Method Not Allowed", { status: 405, headers: RESPONSE_HEADERS });
   }
 
   // Browsers send Origin on every POST, so a request without one does not
   // come from the form and is refused too.
   if (!allowedOrigins.has(request.headers.get("origin"))) {
-    return new Response("Forbidden", { status: 403 });
+    return new Response("Forbidden", { status: 403, headers: RESPONSE_HEADERS });
   }
 
-  let data;
+  // contactForm.js sends JSON. Anything else is the form posted by the browser.
+  const isJson = (request.headers.get("content-type") || "").includes("application/json");
+
+  let body;
+  /** The contact page to send the visitor back to after a form posted by the browser */
+  let contactPage = "/contact";
   try {
-    data = JSON.parse((await request.text()) || "{}");
+    if (isJson) {
+      body = JSON.parse((await request.text()) || "{}");
+    } else {
+      const form = await request.formData();
+      if (form.get("lang") === "fr") contactPage = "/fr/contact";
+      body = { seoFeatures: form.getAll("seo-features[]") };
+      for (const [key, fieldName] of Object.entries(FORM_FIELD_NAMES)) {
+        body[key] = form.get(fieldName);
+      }
+    }
   } catch {
-    return json(400, { ok: false, error: "Invalid JSON" });
+    return json(400, { ok: false, error: "Invalid request" });
   }
 
-  const error = validate(data);
-  if (error) return json(400, { ok: false, error });
+  /**
+   * The answer to the visitor. contactForm.js reads the JSON. A browser that
+   * posted the form itself is sent back to the contact page, to the message
+   * with that id (ContactForm.astro shows it).
+   */
+  const answer = (status, error) => {
+    if (isJson) return json(status, error ? { ok: false, error } : { ok: status < 400 });
+    return new Response(null, {
+      status: 303,
+      headers: {
+        ...RESPONSE_HEADERS,
+        Location: `${contactPage}#${status < 400 ? "form-sent" : "form-error"}`,
+      },
+    });
+  };
+
+  const result = clean(body);
+  if ("error" in result) return answer(400, result.error);
+  const { data } = result;
 
   // From here on the message is a real one, so every failure sends an alert.
+  // What went wrong is written to the function log and to the alert email,
+  // and never sent to the visitor's browser.
 
   const makeWebhookUrl = process.env.MAKE_FORM_API;
   if (!makeWebhookUrl) {
     await sendFailureAlert("the MAKE_FORM_API setting is missing in Netlify", data);
-    return new Response("Missing MAKE_FORM_API env var", { status: 500 });
+    return answer(500);
   }
 
   try {
@@ -164,15 +281,13 @@ export default async function contact(request) {
         `Make answered with an error (${res.status}) ${text.slice(0, 200)}`,
         data,
       );
-      return new Response(`Make webhook error: ${res.status} ${text}`, {
-        status: 502,
-      });
+      return answer(502);
     }
 
-    return json(200, { ok: true });
+    return answer(200);
   } catch (err) {
     await sendFailureAlert(`Make could not be reached (${err})`, data);
-    return json(500, { ok: false, error: String(err) });
+    return answer(500);
   }
 }
 

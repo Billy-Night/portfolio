@@ -1,7 +1,10 @@
 ---
 // Contact page: photo and introduction text.
 // Shared by src/pages/contact.astro and src/pages/fr/contact.astro.
-import Photo from "../Photo.astro";
+// The photo's `sizes` follows the two-column layout in
+// src/styles/04-utilities.css: half the window and never more than 900px,
+// or nearly the full window (90%) under 768px, where the columns stack.
+import { Image } from "astro:assets";
 import imgBillyNightingaleWebDesignerRendezVousAvecPacificCoastCafeHossegor from "../../assets/images/client_meetings/billy_nightingale_web_designer_rendez_vous_avec_pacific_coast_cafe_hossegor.webp";
 import type { Lang } from "../../i18n/routes";
 
@@ -34,11 +37,15 @@ const t = {
 <section class="section-pad">
   <div class="layout-two-column content-cont-marg-right">
     <div class="layout-two-column-img img-overlay-blur-left">
-      <Photo
+      <Image
         src={imgBillyNightingaleWebDesignerRendezVousAvecPacificCoastCafeHossegor}
         alt={t.imageAlt}
         class="img-rad"
+        widths={[450, 680, 900, 1080]}
+        sizes="(max-width: 767px) 90vw, (max-width: 1800px) 50vw, 900px"
+        quality={90}
         loading="eager"
+        fetchpriority="high"
       />
     </div>
     <div class="layout-two-column-txt contact__txt-normal-flow glass__back loc-mob-margin-left">

@@ -43,7 +43,7 @@ const t = {
         {pkg.name[lang]}
       </h3>
     </div>
-    <PackageIcon id={pkg.id} label={pkg.iconLabel?.[lang]} large={large} />
+    <PackageIcon id={pkg.id} large={large} />
   </div>
   <div class="package-card__divider package-card__divider--short"></div>
   <div class="package-card__label">
@@ -87,6 +87,9 @@ const t = {
     position: relative;
     display: flex;
     flex-direction: column;
+    /* hidden, not clip: besides cutting off what sticks out, hidden lets the
+       card be narrower than its longest word. With clip the three columns of
+       the French page come out at different widths. */
     overflow: hidden;
     border: 1px solid var(--gold);
     border-radius: var(--corner-rad);
@@ -250,6 +253,16 @@ const t = {
 
     .package-card:hover {
       transform: none;
+    }
+  }
+
+  /* Forced colours remove background colours and gradients: the two lines are
+     drawn in the text colour instead. */
+  @media (forced-colors: active) {
+    .package-card__label-line,
+    .package-card__divider {
+      forced-color-adjust: none;
+      background: CanvasText;
     }
   }
 </style>
