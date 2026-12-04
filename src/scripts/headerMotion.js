@@ -67,12 +67,21 @@ export function initHeaderMotion({
 
   const showN = () => !reducedMotion.matches && logoMorph.play();
   const showBird = () => logoMorph.reverse();
-  logoLink.addEventListener("mouseenter", showN);
-  logoLink.addEventListener("mouseleave", showBird);
+  // Only a mouse hovers. On a touch screen a tap also counts as "entering" the
+  // logo, and nothing ever "leaves" it, so the N would start on the way to the
+  // home page and stay.
+  const isMouse = (e) => e.pointerType === "mouse";
+  logoLink.addEventListener("pointerenter", (e) => isMouse(e) && showN());
+  logoLink.addEventListener("pointerleave", (e) => isMouse(e) && showBird());
   logoLink.addEventListener("focus", () => logoLink.matches(":focus-visible") && showN());
   logoLink.addEventListener("blur", showBird);
-  // The pointer may already be on the logo: reaching for the header is what loads this file
-  if (logoLink.matches(":hover")) showN();
+  // The pointer may already be on the logo: reaching for the header is what loads
+  // this file. Not on a touch screen, where the logo counts as hovered after a tap.
+  if (window.matchMedia("(hover: hover)").matches && logoLink.matches(":hover")) showN();
+  // The back button brings a page back exactly as it was left. The logo is put
+  // back to the bird on leaving, or a page left with the pointer on the logo
+  // would come back showing the N with no pointer on it.
+  window.addEventListener("pagehide", () => logoMorph.pause(0));
 
   // Hovering the button empties each line and fills it again. The top line
   // travels forwards (left to right) and the bottom one backwards, and the bottom
@@ -107,9 +116,11 @@ export function initHeaderMotion({
       0.55,
     );
 
-  // One full run per hover: moving off and on again mid-run does not restart it
-  menuBtn.addEventListener("mouseenter", () => {
-    if (!reducedMotion.matches && !iconHover.isActive()) iconHover.restart();
+  // One full run per hover: moving off and on again mid-run does not restart it.
+  // Only for a mouse: on a touch screen the tap that opens the menu would play
+  // it on top of the morph.
+  menuBtn.addEventListener("pointerenter", (e) => {
+    if (isMouse(e) && !reducedMotion.matches && !iconHover.isActive()) iconHover.restart();
   });
 
   return { setIcon };
