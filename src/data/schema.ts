@@ -127,6 +127,14 @@ const businessText = {
 };
 
 /**
+ * What kind of thing the business is. ProfessionalService is the specific
+ * kind, which Google reads as a local business. It is already a kind of
+ * Organization, but some audit tools (Ahrefs) only recognise an organisation
+ * when that word itself is there, so both are listed.
+ */
+const BUSINESS_TYPE = ["Organization", "ProfessionalService"];
+
+/**
  * A short pointer to the business, for use inside other entries (provider,
  * worksFor, publisher). It carries the address because Google checks each
  * pointer as a local business of its own, without following the @id to the
@@ -134,7 +142,7 @@ const businessText = {
  */
 export function businessRef(lang: Lang) {
   return {
-    "@type": "ProfessionalService",
+    "@type": BUSINESS_TYPE,
     "@id": BUSINESS_ID,
     name: company.name,
     url: SITE + routes.home[lang],
@@ -167,7 +175,16 @@ export function business(lang: Lang) {
       },
     ],
     founder: { "@type": "Person", "@id": PERSON_ID, name: company.name },
-    sameAs: [company.social.instagram, company.social.linkedin],
+    // The business's official profiles. Audit tools look for this list on the
+    // business entry itself, not on the person's.
+    sameAs: [
+      company.social.googleBusiness,
+      company.social.linkedin,
+      company.social.instagram,
+      company.social.facebook,
+      company.social.malt,
+      company.social.github,
+    ],
   };
 }
 

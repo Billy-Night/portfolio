@@ -46,11 +46,19 @@ export const company = {
   /** For the href of a link that starts an email */
   emailLink: `mailto:${email}`,
 
-  /** Profile pages */
+  /**
+   * Profile pages. The structured data lists all of them as the business's
+   * official profiles; the footer, menu and contact sections link to some.
+   */
   social: {
     linkedin: "https://www.linkedin.com/in/billynightingale/",
     instagram: "https://www.instagram.com/billy.nightingale.studio/",
+    facebook: "https://www.facebook.com/billy.nightingale.studio",
     github: "https://github.com/Billy-Night",
+    /** The freelance marketplace profile */
+    malt: "https://www.malt.fr/profile/billynightingale",
+    /** The Google Business Profile, by the link its "Share" button gives */
+    googleBusiness: "https://share.google/9vlfm5ogqYNPgQAWQ",
   },
 
   /** Where clients are: listed in the structured data */
