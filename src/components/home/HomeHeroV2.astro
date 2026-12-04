@@ -1,0 +1,158 @@
+---
+// The homepage hero, second version: a section as tall as the screen, with the
+// contour map of the Gouf de Capbreton as its background and the page title in
+// its centre.
+// Shared by the English and French pages. Text that differs is in the table below.
+//
+// The map is src/assets/art/gouf-de-capbreton-lines.svg, written into the page
+// as code so that its lines can be styled and animated. It holds three paths,
+// one per kind of line: .minor and .major (the depth contours) and .land (the
+// coast). The file has no styles of its own: they are all in the block below.
+// A <style> inside the file would apply to every drawing on the page.
+//
+// The first version stays in HomeHero.astro (built on Hero.astro, which the
+// About page also uses): its words, portrait and buttons are there to copy
+// from. To put it back, change <HomeHeroV2> to <HomeHero> in
+// src/pages/index.astro and src/pages/fr/index.astro.
+import GoufMap from "../../assets/art/gouf-de-capbreton-lines.svg";
+import type { Lang } from "../../i18n/routes";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const t = {
+  en: {
+    // One entry per line of the title
+    titleLines: ["CUSTOM BUILT WEBSITE", "AND DIGITAL PRODUCTS"],
+  },
+  fr: {
+    titleLines: ["SITE WEB ET PRODUITS", "NUMÉRIQUES SUR MESURE"],
+  },
+}[lang];
+
+// How much land the map shows. The drawing is 1920 wide and 1080 high, in its
+// own units, and the hero's bottom right corner is placed on the point given
+// here. The coast runs at about 1765 across (the right side) and 930 down
+// (the lowest part of the bottom), so what lies beyond those is land:
+// - a smaller number shows less land: 1765 and 930 leave almost none;
+// - 1920 and 1080 show all of it.
+const mapRight = 1820;
+const mapBottom = 990;
+---
+
+<section class="hero" id="intro">
+  {/* Decoration: hidden from screen readers, with its title.
+      viewBox is the part of the drawing to show, up to the point set above.
+      preserveAspectRatio holds that part by its bottom right corner, where the land is: see .hero__map below. */}
+  <GoufMap
+    class="hero__map"
+    viewBox={`0 0 ${mapRight} ${mapBottom}`}
+    preserveAspectRatio="xMaxYMax slice"
+    aria-hidden="true"
+  />
+  {/* The space between the two lines is what a screen reader and a search engine read between the words */}
+  <h1 class="hero__title">
+    <span class="hero__title-line">{t.titleLines[0]}</span>{" "}
+    <span class="hero__title-line">{t.titleLines[1]}</span>
+  </h1>
+</section>
+
+<!-- This component's own styles. They apply only to this component's elements.
+     How styles are organised: src/styles/README.md -->
+<style>
+  /* Full height: the hero fills the first screen, from the very top. It starts
+     behind the header, whose bar is see-through, so the map shows around the
+     logo and the menu button. It grows if its content needs more. Its content
+     sits in the centre, across and down, of the part below the header. */
+  .hero {
+    /* The height of the header's bar (src/components/Header.astro) */
+    --header-height: 79px;
+    position: relative;
+    /* Keeps the map, which is placed behind the content, in front of the page's background */
+    isolation: isolate;
+    /* Pulls the hero up behind the header, which comes before it on the page */
+    margin-top: calc(-1 * var(--header-height));
+    /* The first line is for browsers that do not know "svh": the screen's
+       height while a phone's address bar is showing, so the hero does not
+       change size when the bar slides away */
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: var(--padding-hor-section) var(--page-gutter);
+    /* The extra space at the top keeps the content clear of the header */
+    padding-top: calc(var(--header-height) + var(--padding-hor-section));
+    display: grid;
+    place-items: center;
+  }
+
+  /* The title: its font and colour are the site's own for an h1
+     (src/styles/03-base.css), at the large hero size. It is centred, on two
+     lines at every screen width: each line is its own block.
+     On a phone the hero size is too large for a line to fit (the longer,
+     French one is 6.8 times the text size wide), so there the size follows
+     the screen's width: 12.5vw, which is smaller than the hero size on
+     screens narrower than 448px.
+     It sits a little above the centre: moved up by 5% of the screen's height,
+     which is the hero's height. A browser that does not know "svh" leaves it
+     in the centre. */
+  .hero__title {
+    font-size: min(var(--title-hero-lg), 12.5vw);
+    text-align: center;
+    text-wrap: balance;
+    transform: translateY(-15svh);
+  }
+
+  .hero__title-line {
+    display: block;
+  }
+
+  /* The background: the depth contours of the Gouf de Capbreton. The map
+     covers the hero at every screen size and keeps its own proportions.
+     It is held by its bottom right corner, so the land, which runs along the
+     bottom and up the right side, stays on screen: a narrow screen cuts the
+     drawing off on the left, a wide one at the top. That is the
+     preserveAspectRatio="xMaxYMax slice" on the <GoufMap> above ("xMax" and
+     "YMax" hold the right and the bottom, "slice" covers and crops).
+     How much land shows is set at the top of this file (mapRight, mapBottom). */
+  .hero__map {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    /* The contour lines take this colour. The land has its own, below. */
+    color: var(--white);
+    /* The pointer passes through, so the drawing's title never shows as a tooltip */
+    pointer-events: none;
+  }
+
+  /* The lines. They are written in the file, not here, so each selector needs
+     :global(...) to reach them (see src/styles/README.md). */
+  .hero__map :global(path) {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* The fine contours: the more numerous lines */
+  .hero__map :global(.minor) {
+    stroke-width: 1;
+    opacity: 0.08;
+  }
+
+  /* The heavier contours, which run close together */
+  .hero__map :global(.major) {
+    stroke-width: 1.6;
+    opacity: 0.1;
+  }
+
+  /* The land: the coast line and the shape it closes, both in the same colour */
+  .hero__map :global(.land) {
+    fill: var(--cream);
+    stroke: var(--cream);
+    stroke-width: 2;
+  }
+</style>
