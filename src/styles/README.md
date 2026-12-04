@@ -15,7 +15,7 @@ Parts used on several pages are components too, so their styles live with them: 
 A scoped rule cannot see three kinds of element, because they are not written in the component's own file:
 
 - content passed in through a `<slot>` (the text and photo given to `Hero`, the boxes given to `Timeline`);
-- anything a child component renders (the `<img>` from `Photo`, the list from `BulletList`);
+- anything a child component renders (the `<img>` from Astro's `Image`, the list from `BulletList`);
 - a plain tag such as `p`, `ul` or `img`, which could be either of the above.
 
 Wrap that part of the selector in `:global(...)` and it works as an unscoped selector:

@@ -6,9 +6,14 @@
 //
 //   <Hero title="..." titleClass="...">
 //     <span slot="title-word">...</span>     the small line above the title
-//     <Photo slot="photo" ... />             the portrait
+//     <Fragment slot="photo">                the portrait
+//       <Image ... />
+//     </Fragment>
 //     ...                                    the heading, text and buttons
 //   </Hero>
+//
+// The slot name goes on a Fragment around the photo, not on the <Image>:
+// Astro's Image copies every attribute it is given onto the <img>.
 //
 // The orbit and the title measure are animated by src/scripts/heroTitle.js.
 interface Props {

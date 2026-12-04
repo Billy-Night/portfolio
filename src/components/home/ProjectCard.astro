@@ -9,7 +9,9 @@
 //     <Fragment slot="below">...</Fragment>   anything under the panel
 //   </ProjectCard>
 import type { ImageMetadata } from "astro";
-import Photo from "../Photo.astro";
+// The screenshot's `sizes` follows the styles below: half the page from 801px,
+// which stops growing at 1280px, and the full width on smaller screens.
+import { Image } from "astro:assets";
 
 interface Props {
   /** The small line above the name */
@@ -19,11 +21,9 @@ interface Props {
   reverse: boolean;
   photo: ImageMetadata;
   photoAlt: string;
-  /** Resize the screenshot to this width. Only for files much larger than their displayed size. */
-  photoMaxWidth?: number;
 }
 
-const { category, name, reverse, photo, photoAlt, photoMaxWidth } = Astro.props;
+const { category, name, reverse, photo, photoAlt } = Astro.props;
 
 // The headings carry 'project-card__heading--align-right' on the projects that are not reversed
 const headingReverse = !reverse && "project-card__heading--align-right";
@@ -41,7 +41,15 @@ const headingReverse = !reverse && "project-card__heading--align-right";
     </div>
     <slot name="below" />
   </div>
-  <Photo src={photo} maxWidth={photoMaxWidth} alt={photoAlt} loading="lazy" />
+  <Image
+    src={photo}
+    alt={photoAlt}
+    width={Math.min(1440, photo.width)}
+    widths={[600, 900, 1200, 1440]}
+    sizes="(max-width: 800px) 100vw, (max-width: 1280px) 50vw, 600px"
+    quality={90}
+    loading="lazy"
+  />
 </article>
 
 <!-- This component's own styles. They apply only to this component's elements; a selector in :global(...) also

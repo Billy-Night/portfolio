@@ -1,6 +1,9 @@
 ---
 // Shared by the English and French pages. Text that differs is in the table below.
-import Photo from "../Photo.astro";
+// The photo's frame is a square of 180px at most. A landscape photo fills it
+// by its height, so it needs to be half as wide again as the frame: 270px,
+// and 540px for sharp screens.
+import { Image } from "astro:assets";
 import type { Lang } from "../../i18n/routes";
 import { reviews } from "../../data/reviews";
 
@@ -100,11 +103,14 @@ const t = {
         class:list={["reviews__item", index === 0 && "reviews__item--active"]}
       >
         <div class="reviews__avatar">
-          <Photo
+          <Image
             src={review.photo}
-            maxWidth={360}
             alt={review.photoAlt[lang]}
             class={review.photoClass}
+            width={Math.min(540, review.photo.width)}
+            widths={[270, 540]}
+            sizes="270px"
+            quality={90}
             loading="lazy"
           />
         </div>

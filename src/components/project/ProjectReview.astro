@@ -1,7 +1,10 @@
 ---
 // The client's review on their project page. The review comes from
 // src/data/reviews.ts: the one whose `project` names this page's slug.
-import Photo from "../Photo.astro";
+// The photo's frame is a square of 180px at most. A landscape photo fills it
+// by its height, so it needs to be half as wide again as the frame: 270px,
+// and 540px for sharp screens.
+import { Image } from "astro:assets";
 import type { Lang } from "../../i18n/routes";
 import type { Review } from "../../data/reviews";
 
@@ -22,11 +25,14 @@ const t = {
   <figure class="project-review">
     <h2>{t.heading}</h2>
     <div class="project-review__photo">
-      <Photo
+      <Image
         src={review.photo}
-        maxWidth={360}
         alt={review.photoAlt[lang]}
         class={review.photoClass}
+        width={Math.min(540, review.photo.width)}
+        widths={[270, 540]}
+        sizes="270px"
+        quality={90}
         loading="lazy"
       />
     </div>

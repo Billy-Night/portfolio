@@ -1,6 +1,9 @@
 ---
 // Shared by the English and French pages. Text that differs is in the table below.
-import Photo from "../Photo.astro";
+// Each photo's `sizes` follows the two-column layout in
+// src/styles/04-utilities.css: half the window and never more than 900px,
+// or nearly the full window (90%) under 768px, where the columns stack.
+import { Image } from "astro:assets";
 import imgWebDesignCapbretonHossegor from "../../assets/images/about_wid/web_design_capbreton_hossegor.webp";
 import imgBillyNightingaleSnowboardLaMongie from "../../assets/images/about_wid/billy_nightingale_snowboard_la_mongie.webp";
 import type { Lang } from "../../i18n/routes";
@@ -53,10 +56,13 @@ const t = {
   </div>
   <div class="layout-two-column content-cont-marg-right">
     <div class="layout-two-column-img img-overlay-blur-left">
-      <Photo
+      <Image
         src={imgWebDesignCapbretonHossegor}
         alt={t.locationImageAlt}
         class="img-rad"
+        widths={[450, 680, 900, 1080]}
+        sizes="(max-width: 767px) 90vw, (max-width: 1800px) 50vw, 900px"
+        quality={90}
         loading="lazy"
       />
     </div>
@@ -75,10 +81,13 @@ const t = {
   </div>
   <div class="layout-two-column location__row--reversed content-cont-marg-left">
     <div class="layout-two-column-img img-overlay-blur-right">
-      <Photo
+      <Image
         src={imgBillyNightingaleSnowboardLaMongie}
         alt={t.interestsImageAlt}
         class="img-rad location__image--reversed"
+        widths={[450, 680, 900, 1080]}
+        sizes="(max-width: 767px) 90vw, (max-width: 1800px) 50vw, 900px"
+        quality={90}
         loading="lazy"
       />
     </div>

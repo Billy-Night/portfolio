@@ -2,7 +2,9 @@
 // Shared by the English and French pages. Text that differs is in the table below.
 import ImageTextRow from "../ImageTextRow.astro";
 import ImageTextRows from "../ImageTextRows.astro";
-import Photo from "../Photo.astro";
+// Each photo's `sizes` follows the layout in ImageTextRows.astro: half the
+// window, the full width up to 900px.
+import { Image } from "astro:assets";
 import imgBillyNightingaleWebDesignFigma from "../../assets/images/about_wid/billy_nightingale_web_design_figma.webp";
 import imgBillyNightingaleWebOptimistationLighthouse from "../../assets/images/about_wid/billy_nightingale_web_optimistation_lighthouse.webp";
 import imgBillyNightingaleWebDevelopment from "../../assets/images/about_wid/billy_nightingale_web_development.webp";
@@ -59,12 +61,16 @@ const t = {
 
 <ImageTextRows heading={t.heading} intro={t.intro}>
   <ImageTextRow imageSide="left">
-    <Photo
-      slot="image"
-      src={imgBillyNightingaleWebDesignFigma}
-      alt={t.designImageAlt}
-      loading="lazy"
-    />
+    <Fragment slot="image">
+      <Image
+        src={imgBillyNightingaleWebDesignFigma}
+        alt={t.designImageAlt}
+        widths={[600, 900, 1200]}
+        sizes="(max-width: 900px) 100vw, 50vw"
+        quality={90}
+        loading="lazy"
+      />
+    </Fragment>
     <h3>{t.designHeading}</h3>
     <p>
       {t.designText1}
@@ -79,12 +85,16 @@ const t = {
   </ImageTextRow>
 
   <ImageTextRow imageSide="right">
-    <Photo
-      slot="image"
-      src={imgBillyNightingaleWebOptimistationLighthouse}
-      alt={t.seoImageAlt}
-      loading="lazy"
-    />
+    <Fragment slot="image">
+      <Image
+        src={imgBillyNightingaleWebOptimistationLighthouse}
+        alt={t.seoImageAlt}
+        widths={[600, 900, 1200]}
+        sizes="(max-width: 900px) 100vw, 50vw"
+        quality={90}
+        loading="lazy"
+      />
+    </Fragment>
     <h3>{t.seoHeading}</h3>
     <p>
       {t.seoText}
@@ -96,12 +106,16 @@ const t = {
   </ImageTextRow>
 
   <ImageTextRow imageSide="left">
-    <Photo
-      slot="image"
-      src={imgBillyNightingaleWebDevelopment}
-      alt={t.developmentImageAlt}
-      loading="lazy"
-    />
+    <Fragment slot="image">
+      <Image
+        src={imgBillyNightingaleWebDevelopment}
+        alt={t.developmentImageAlt}
+        widths={[600, 900, 1200]}
+        sizes="(max-width: 900px) 100vw, 50vw"
+        quality={90}
+        loading="lazy"
+      />
+    </Fragment>
     <h3>{t.developmentHeading}</h3>
     <p>
       {t.developmentText}

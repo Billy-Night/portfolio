@@ -22,9 +22,10 @@ To address before or when enforcing, from the audit of 2026-12-03 (the notes are
 
 ## Images
 
-`src/components/Photo.astro` serves the original file untouched and only generates smaller versions for small screens. Open questions, parked on purpose:
+Every photo goes through Astro's `<Image>` at quality 90, in two to four widths (see "Adding a photo" in [README.md](README.md)). Open questions, not started:
 
-- A `quality` setting, or compressing the large versions too. This needs the uncompressed originals to be worth doing.
-- Whether Astro's own `<Image>` or `<Picture>` could replace `Photo.astro` without losing the "originals untouched" rule.
+- **The uncompressed originals.** The files in `src/assets/images/` are already WebP at about quality 95, so each generated version is a second lossy pass. With the PNG or JPEG exports in their place, Astro would compress each photo once, and a lower quality could be tried without the softening seen at quality 80.
+- **AVIF.** Astro's `<Picture>` can offer AVIF with WebP as the fallback. Measured on five photos on 2026-12-03, AVIF was 10 to 30% smaller than WebP at the same closeness to the original. It adds a `<picture>` element around each image, which the layout would need checking against.
+- **The Landes phone screens.** `LandesPhone.astro` still serves its six 800px originals (about 60 KB each, one loaded at first), because its script swaps the image address and does not use `<Image>`.
 
 Any change here must be checked with the image comparison in `scripts/dev/README.md` (position, size and sharpness at seven widths).

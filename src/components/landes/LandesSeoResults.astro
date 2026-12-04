@@ -2,7 +2,9 @@
 // Shared by the English and French pages. Text that differs is in the table below.
 import ImageTextRow from "../ImageTextRow.astro";
 import ImageTextRows from "../ImageTextRows.astro";
-import Photo from "../Photo.astro";
+// Each photo's `sizes` follows the layout in ImageTextRows.astro: half the
+// window, the full width up to 900px.
+import { Image } from "astro:assets";
 import imgMonkeyMoodSeoMockup from "../../assets/images/landes_seo_mockups/monkey_mood_seo_mockup.webp";
 import imgPacificCoastCafeSeoMockup from "../../assets/images/landes_seo_mockups/Pacific_Coast_cafe_seo_mockup.webp";
 import { routes, type Lang, type RouteKey } from "../../i18n/routes";
@@ -57,7 +59,16 @@ const t = {
 
 <ImageTextRows heading={t.heading} intro={t.intro}>
   <ImageTextRow imageSide="left">
-    <Photo slot="image" src={imgMonkeyMoodSeoMockup} alt={t.monkeyMoodImageAlt} loading="lazy" />
+    <Fragment slot="image">
+      <Image
+        src={imgMonkeyMoodSeoMockup}
+        alt={t.monkeyMoodImageAlt}
+        widths={[600, 900, 1200]}
+        sizes="(max-width: 900px) 100vw, 50vw"
+        quality={90}
+        loading="lazy"
+      />
+    </Fragment>
     <h3>{t.monkeyMoodHeading}</h3>
     <p>
       {t.monkeyMoodText1}
@@ -72,12 +83,16 @@ const t = {
   </ImageTextRow>
 
   <ImageTextRow imageSide="right">
-    <Photo
-      slot="image"
-      src={imgPacificCoastCafeSeoMockup}
-      alt={t.pacificCoastImageAlt}
-      loading="lazy"
-    />
+    <Fragment slot="image">
+      <Image
+        src={imgPacificCoastCafeSeoMockup}
+        alt={t.pacificCoastImageAlt}
+        widths={[600, 900, 1200]}
+        sizes="(max-width: 900px) 100vw, 50vw"
+        quality={90}
+        loading="lazy"
+      />
+    </Fragment>
     <h3>{t.pacificCoastHeading}</h3>
     <p>
       {t.pacificCoastText1}

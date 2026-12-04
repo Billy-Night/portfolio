@@ -5,10 +5,15 @@
 //
 //   <ImageTextRows heading="..." intro="...">
 //     <ImageTextRow imageSide="left">
-//       <Photo slot="image" ... />
+//       <Fragment slot="image">
+//         <Image ... />
+//       </Fragment>
 //       <h3>...</h3> <p>...</p>
 //     </ImageTextRow>
 //   </ImageTextRows>
+//
+// The slot name goes on a Fragment around the photo, not on the <Image>:
+// Astro's Image copies every attribute it is given onto the <img>.
 interface Props {
   heading: string;
   intro: string;

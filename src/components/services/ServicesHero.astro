@@ -1,6 +1,8 @@
 ---
 // Shared by the English and French pages. Text that differs is in the table below.
-import Photo from "../Photo.astro";
+// The portrait's `sizes` repeats its width in the styles below,
+// clamp(300px, 40vw, 450px). Change one, change the other.
+import { Image } from "astro:assets";
 import imgPortraitSittingWorkingV2 from "../../assets/images/portraits/portrait_sitting_working_v2.webp";
 import type { Lang } from "../../i18n/routes";
 
@@ -66,9 +68,12 @@ const t = {
           ><span>{t.projectManagementLink}</span></a
         >
       </p>
-      <Photo
+      <Image
         src={imgPortraitSittingWorkingV2}
         alt={t.imageAlt}
+        widths={[480, 720, 960]}
+        sizes="(max-width: 750px) 300px, (max-width: 1125px) 40vw, 450px"
+        quality={90}
         loading="eager"
         fetchpriority="high"
       />
