@@ -16,11 +16,11 @@ const pageContent = document.querySelectorAll("main, footer");
 
 // The button's icon: the two lines of src/assets/art/hamburger-menu.svg become
 // the two strokes of a cross, drawn on the same 220px canvas. The cross is
-// drawn against the right edge of the canvas, where the lines end, so the
-// button's icon keeps the same right-hand edge in both shapes.
+// narrower than the lines and sits in the middle of the canvas, so both ends
+// of each line move in by the same amount and the icon does not shift sideways.
 const iconLines = [...menuBtn.querySelectorAll("path")];
 const LINES = iconLines.map((line) => line.getAttribute("d"));
-const CROSS = ["M80 40L220 180", "M80 180L220 40"];
+const CROSS = ["M40 40L180 180", "M40 180L180 40"];
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 

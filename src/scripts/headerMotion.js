@@ -116,9 +116,11 @@ export function initHeaderMotion({
       0.55,
     );
 
-  // One full run per hover: moving off and on again mid-run does not restart it
-  menuBtn.addEventListener("mouseenter", () => {
-    if (!reducedMotion.matches && !iconHover.isActive()) iconHover.restart();
+  // One full run per hover: moving off and on again mid-run does not restart it.
+  // Only for a mouse: on a touch screen the tap that opens the menu would play
+  // it on top of the morph.
+  menuBtn.addEventListener("pointerenter", (e) => {
+    if (isMouse(e) && !reducedMotion.matches && !iconHover.isActive()) iconHover.restart();
   });
 
   return { setIcon };
