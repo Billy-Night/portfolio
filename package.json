@@ -9,8 +9,7 @@
     "astro": "astro",
     "check": "npm run format:check && astro check && astro build",
     "format": "prettier . --write",
-    "format:check": "prettier . --check",
-    "seo:compare": "python3 scripts/seo_snapshot.py compare seo-baseline/local.json dist"
+    "format:check": "prettier . --check"
   },
   "repository": {
     "type": "git",

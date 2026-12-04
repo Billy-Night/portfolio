@@ -12,8 +12,11 @@ They need Google Chrome at `/Applications/Google Chrome.app`, Node 24 and Python
    ```
 2. Make the change, then `npm run build`.
 3. Run the checks below that fit the change, comparing `/tmp/dist-before` with `dist`.
-4. Run `npm run seo:compare`. It must show only what you intended. To accept the change, take a new baseline:
-   `python3 scripts/seo_snapshot.py snapshot dist seo-baseline/local.json`
+4. If the change touches markup, content or configuration, compare what search engines see. It must show only what you intended:
+   ```bash
+   python3 scripts/seo_snapshot.py snapshot /tmp/dist-before /tmp/seo-before.json
+   python3 scripts/seo_snapshot.py compare /tmp/seo-before.json dist
+   ```
 
 ## Behaviour: clicks, hovers, scrolling, the form
 

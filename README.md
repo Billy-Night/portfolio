@@ -10,7 +10,6 @@ The website for [billynightingale.com](https://www.billynightingale.com/), in En
 | `npm run dev`          | Start the local dev server                                                                                              |
 | `npm run build`        | Type-check, then build the site into `dist/`. A type error stops the build (see [docs/tests.md](docs/tests.md))         |
 | `npm run preview`      | Serve the built site locally                                                                                            |
-| `npm run seo:compare`  | Compare the build against the SEO baseline (run `npm run build` first)                                                  |
 | `npm run check`        | Everything before a commit: the formatting check, the type check, then a build. Stops at the first one that fails       |
 | `npm run format`       | Format every file with [Prettier](https://prettier.io/) (settings in `.prettierrc`, skipped paths in `.prettierignore`) |
 | `npm run format:check` | List the files Prettier would change, without changing them                                                             |
@@ -35,8 +34,7 @@ src/
 public/             Served as-is: the social preview image, logos, icons, fonts, robots.txt, llms.txt,
                     the Markdown copies of each page, and Netlify's _redirects and _headers
 netlify/functions/  contact.js: the contact form backend (forwards to a Make.com webhook, and emails an alert if that fails)
-scripts/            seo_snapshot.py: the SEO snapshot and compare tool. dev/: regression tests for behaviour, layout and images
-seo-baseline/       The SEO baseline the build is compared against
+scripts/            seo_snapshot.py: compares what search engines see in two builds. dev/: regression tests for behaviour, layout and images
 ```
 
 ## URLs must not change
@@ -75,24 +73,26 @@ The size of the photo on the page comes from its CSS, not from these values. Aft
 
 The originals are also copied to `dist/assets/` on every build (see `legacyImageUrls` in `astro.config.mjs`), so the image addresses the site used before Astro keep working.
 
-## Checking SEO before a deploy
+## Checking what search engines see
 
-`scripts/seo_snapshot.py` records what search engines see on every page: title, meta tags, canonical, hreflang, structured data, headings, links, image alt text and visible text.
+`scripts/seo_snapshot.py` records what search engines see on every page: title, meta tags, canonical, hreflang, structured data, headings, links, image alt text and visible text. It was written to prove that the move to Astro changed none of it. The stored baseline from that move is gone: the site now changes on purpose, so the tool compares the build before a change with the build after it.
 
 ```bash
+npm run build && rm -rf /tmp/dist-before && cp -R dist /tmp/dist-before    # before the change
+# ...make the change...
 npm run build
-npm run seo:compare        # lists every difference from seo-baseline/local.json
+python3 scripts/seo_snapshot.py snapshot /tmp/dist-before /tmp/seo-before.json
+python3 scripts/seo_snapshot.py compare /tmp/seo-before.json dist           # lists every difference
 ```
 
-The compare does not read styles or scripts, so it is only worth running for a change to markup, content or configuration.
+It does not read styles or scripts, so it is only worth running for a change to markup, content or configuration. The second argument of `compare` can also be a web address, to compare with a deploy preview or the live site.
 
-When a difference is intended, accept it by taking a new baseline:
+To check one build on its own (canonicals, hreflang pairs, sitemap coverage and internal links):
 
 ```bash
-python3 scripts/seo_snapshot.py snapshot dist seo-baseline/local.json
+python3 scripts/seo_snapshot.py snapshot dist /tmp/seo.json
+python3 scripts/seo_snapshot.py check /tmp/seo.json
 ```
-
-`python3 scripts/seo_snapshot.py check seo-baseline/local.json` runs consistency checks: canonicals, hreflang pairs, sitemap coverage and internal links.
 
 ## Deployment
 
