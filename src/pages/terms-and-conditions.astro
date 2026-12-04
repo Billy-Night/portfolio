@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import { company } from "../data/company-info";
 
 // No structured data: this page is marked noindex, like the French one (fr/cgv.astro)
 ---
@@ -20,7 +21,7 @@ import Footer from "../components/Footer.astro";
     <p>
       <strong>Billy Nightingale – Website Creation &amp; Web Development</strong>
     </p>
-    <p>Based in Capbreton, France – contact@billynightingale.com</p>
+    <p>Based in Capbreton, France – {company.email}</p>
     <section id="purpose">
       <h2>1. Purpose</h2>
       <p>

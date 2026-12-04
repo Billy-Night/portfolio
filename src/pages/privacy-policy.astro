@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import { company } from "../data/company-info";
 
 // What this page says must match what the site does. If the contact form's
 // route (netlify/functions/contact.js), the analytics (components/consent/)
@@ -34,8 +35,7 @@ import Footer from "../components/Footer.astro";
         Capbreton, France. I am the data controller for the personal data collected through it.
       </p>
       <p>
-        For any question about your data, write to
-        <a href="mailto:contact@billynightingale.com">contact@billynightingale.com</a>.
+        For any question about your data, write to <a href={company.emailLink}>{company.email}</a>.
       </p>
     </section>
 
@@ -135,8 +135,7 @@ import Footer from "../components/Footer.astro";
         any time.
       </p>
       <p>
-        To use these rights, write to
-        <a href="mailto:contact@billynightingale.com">contact@billynightingale.com</a>. I will reply
+        To use these rights, write to <a href={company.emailLink}>{company.email}</a>. I will reply
         within one month.
       </p>
       <p>

@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer.astro";
+import { company } from "../../data/company-info";
 
 // What this page says must match what the site does. If the contact form's
 // route (netlify/functions/contact.js), the analytics (components/consent/)
@@ -35,7 +36,7 @@ import Footer from "../../components/Footer.astro";
       </p>
       <p>
         Pour toute question concernant vos données, écrivez à
-        <a href="mailto:contact@billynightingale.com">contact@billynightingale.com</a>.
+        <a href={company.emailLink}>{company.email}</a>.
       </p>
     </section>
 
@@ -145,8 +146,7 @@ import Footer from "../../components/Footer.astro";
         publicités.
       </p>
       <p>
-        Pour exercer ces droits, écrivez à
-        <a href="mailto:contact@billynightingale.com">contact@billynightingale.com</a>. Je vous
+        Pour exercer ces droits, écrivez à <a href={company.emailLink}>{company.email}</a>. Je vous
         répondrai dans un délai d’un mois.
       </p>
       <p>

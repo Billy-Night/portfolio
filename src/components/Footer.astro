@@ -1,6 +1,7 @@
 ---
 import { GITHUB, INSTAGRAM_1, INSTAGRAM_2, LINKEDIN, MAIL } from "./icons";
 import { routes, type Lang, type RouteKey } from "../i18n/routes";
+import { company } from "../data/company-info";
 
 interface Props {
   lang: Lang;
@@ -48,19 +49,13 @@ const t = {
       <p class="footer__business">{t.subheading}</p>
       <p class="footer__contact-title">{t.contact}</p>
       <address class="footer__address">
-        Capbreton, Landes, 40130, France<br /> <a href="tel:+33766095864">+33 7 66 09 58 64</a
-        ><br />
-        <a href="mailto:contact@billynightingale.com">contact@billynightingale.com</a>
+        {company.addressLine}<br /> <a href={company.phoneLink}>{company.phoneDisplay}</a><br />
+        <a href={company.emailLink}>{company.email}</a>
       </address>
       <div class="footer__icons">
         <ul>
           <li>
-            <a
-              href="https://www.linkedin.com/in/billynightingale/"
-              target="_blank"
-              rel="noopener"
-              aria-label="LinkedIn"
-            >
+            <a href={company.social.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn">
               <svg
                 aria-hidden="true"
                 class="footer__icon"
@@ -75,7 +70,7 @@ const t = {
           </li>
           <li>
             <a
-              href="https://www.instagram.com/billy.nightingale.studio/"
+              href={company.social.instagram}
               target="_blank"
               rel="noopener"
               aria-label="instagram"
@@ -102,12 +97,7 @@ const t = {
             </a>
           </li>
           <li>
-            <a
-              href="https://www.github.com/Billy-Night"
-              target="_blank"
-              rel="noopener"
-              aria-label="GitHub"
-            >
+            <a href={company.social.github} target="_blank" rel="noopener" aria-label="GitHub">
               <svg
                 aria-hidden="true"
                 class="footer__icon"
@@ -119,7 +109,7 @@ const t = {
             </a>
           </li>
           <li>
-            <a href="mailto:contact@billynightingale.com" aria-label="Mail">
+            <a href={company.emailLink} aria-label="Mail">
               <svg
                 aria-hidden="true"
                 class="footer__icon"
