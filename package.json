@@ -22,7 +22,7 @@
   },
   "homepage": "https://github.com/Billy-Night/portfolio#readme",
   "dependencies": {
-    "astro": "^7.4.13",
+    "astro": "^7.5.0",
     "gsap": "^3.15.1"
   },
   "private": true,
@@ -32,5 +32,8 @@
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "^6.0.3"
+  },
+  "allowScripts": {
+    "fsevents@2.3.3": true
   }
 }
