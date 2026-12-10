@@ -5,10 +5,28 @@
 // Shared by the English and French pages. Text that differs is in the table below.
 //
 // The map is src/assets/art/gouf-de-capbreton-lines.svg, written into the page
-// as code so that its lines can be styled and animated. It holds three paths,
-// one per kind of line: .minor and .major (the depth contours) and .land (the
-// coast). The file has no styles of its own: they are all in the block below.
-// A <style> inside the file would apply to every drawing on the page.
+// as code so that its lines can be styled and animated. It holds, in order:
+// - two groups of depth contours, .minor (the fine ones) and .major (the
+//   heavier ones). Each contour is a path of its own, so that each can be
+//   drawn and moved by itself;
+// - one path, .land: the coast and the land behind it;
+// - a group, .capbreton: the label of Capbreton.
+// The file has no styles of its own: they are all in the block below. A
+// <style> inside the file would apply to every drawing on the page.
+//
+// The label is the end of the file, from <g class="capbreton">. It is part of
+// the drawing, so it stays by Capbreton at every screen size.
+// - transform="translate(1768 600)" is Capbreton itself: across and down, in
+//   the drawing's units. The label's two lines of text are placed from that
+//   point. The hero shows about 50 units of land to the right of it (see
+//   mapRight below).
+// - For each line of text, x is its centre (0 is straight below Capbreton)
+//   and y the line its letters stand on: 143 and 171 units below Capbreton.
+//   Much higher than that, and on a small phone the start of the label
+//   reaches the sea, where its dark text cannot be read.
+// - Their font, sizes and colour are in the styles below. The label does not
+//   shrink with the map below a size that can be read: see .capbreton__label
+//   there.
 //
 // The first version stays in HomeHero.astro (built on Hero.astro, which the
 // About page also uses): its words, portrait and buttons are there to copy
@@ -39,6 +57,9 @@ const t = {
 // (the lowest part of the bottom), so what lies beyond those is land:
 // - a smaller number shows less land: 1765 and 930 leave almost none;
 // - 1920 and 1080 show all of it.
+// The styles below need the same two numbers, to work out how large the map is
+// on screen: if these change, change them in --map-zoom-out too, and the 52 in
+// the label's rule (it is mapRight less 1768, where Capbreton is).
 const mapRight = 1820;
 const mapBottom = 990;
 ---
@@ -61,8 +82,10 @@ const mapBottom = 990;
 </section>
 
 <script>
-  // The title is uncovered from its bottom edge up when the page opens: see the file for how
-  import "../../scripts/heroTitleReveal.js";
+  // The opening animation: the title is uncovered from its bottom edge up,
+  // the contour lines are drawn out from Capbreton and its label fades in.
+  // See the file for how.
+  import "../../scripts/heroIntro.js";
   // The contour lines follow the mouse and spring back: see the file for how
   import "../../scripts/heroMap.js";
 </script>
@@ -133,6 +156,29 @@ const mapBottom = 990;
     color: var(--white);
     /* The pointer passes through, so the drawing's title never shows as a tooltip */
     pointer-events: none;
+    /* How much the label of Capbreton is enlarged, so that it does not get
+       too small when the map does (see .capbreton__label below). Not at all
+       here: the rule that follows works it out. */
+    --label-scale: 1;
+  }
+
+  /* --map-zoom-out is how many of the drawing's units share one pixel of the
+     screen: 1 when the map is shown at its own size, 2 at half that size. The
+     map covers the hero, so its 1820 units (mapRight, at the top of this
+     file) fill the screen's width, or its 990 (mapBottom) fill the screen's
+     height, whichever shows it larger. CSS cannot divide a length by a
+     length, so each division is written tan(atan2(a, b)), which gives the
+     same number as a / b.
+     --label-scale then makes up for it: the label is enlarged by as much as
+     the map is reduced, and not at all while the map is at its own size or
+     larger.
+     @supports: a browser from before 2023 does not know these functions. It
+     keeps the 1 above, and the label simply follows the map. */
+  @supports (scale: tan(atan2(1px, 1px))) {
+    .hero__map {
+      --map-zoom-out: min(tan(atan2(1820px, 100vw)), tan(atan2(990px, 100svh)));
+      --label-scale: max(1, var(--map-zoom-out));
+    }
   }
 
   /* The lines. They are written in the file, not here, so each selector needs
@@ -144,7 +190,9 @@ const mapBottom = 990;
     stroke-linejoin: round;
   }
 
-  /* The fine contours: the more numerous lines */
+  /* The fine contours: the more numerous lines. This rule and the next are
+     on the group that holds them: the thickness passes down to each line, and
+     the group is made see-through as a whole. */
   .hero__map :global(.minor) {
     stroke-width: 1;
     opacity: 0.08;
@@ -163,30 +211,89 @@ const mapBottom = 990;
     stroke-width: 2;
   }
 
-  /* The title's reveal. When the page opens, src/scripts/heroTitleReveal.js
-     uncovers the title from its bottom edge up. Until that script is ready,
-     the title is kept covered here, from the very first moment, so it is
-     never seen and then hidden again.
-     The cover is an animation that holds the title covered for as long as it
-     runs, and it ends by itself after four seconds: if the script never
-     arrives, the title shows anyway. The script removes it sooner. Four
+  /* The label of Capbreton, on the land below the place itself, where the
+     head of the canyon meets the coast. Its text and its place are in the
+     map's file (see the top of this file).
+     It keeps a size that can be read. On a large screen it grows with the
+     map. On a smaller one, where the map is shown below its own size, it
+     stops shrinking: it is enlarged by as much as the map is reduced
+     (--label-scale, set on the map above), so one of its units is never less
+     than one pixel of the screen. The sizes below are therefore the smallest
+     the text is ever shown at, in pixels. It is enlarged from Capbreton, so
+     it also moves further below it, where more land shows.
+     Once enlarged it can be too wide for the land shown to the right of
+     Capbreton, so it is also moved left, just far enough to stay on the
+     screen. The screen ends 52 units of the map to the right of Capbreton,
+     which is 52 / --label-scale of the label's own units, and the label
+     needs 53.8 of them: half the width of its longer line (45.8) and a
+     margin (8). When there is room, min() leaves it centred below Capbreton. */
+  .hero__map :global(.capbreton__label) {
+    fill: var(--brown-dark);
+    font-family: var(--display);
+    transform: scale(var(--label-scale)) translateX(min(0px, 52px / var(--label-scale) - 53.8px));
+  }
+
+  /* Never under 15px on screen (see above). Larger, and the 45.8 above must
+     grow with it: this line of text is 6.1 times its font size wide. */
+  .hero__map :global(.capbreton__coordinates) {
+    font-size: 15px;
+  }
+
+  .hero__map :global(.capbreton__name) {
+    font-size: 26px;
+    letter-spacing: 0.04em;
+  }
+
+  /* The opening animation. When the page opens, src/scripts/heroIntro.js
+     uncovers the title from its bottom edge up, draws the contour lines out
+     from Capbreton and fades in its label. Until that script is ready, the
+     title, the contours and the label are kept hidden here, from the very
+     first moment, so they are never seen and then hidden again.
+     Each cover is an animation that holds its element hidden for as long as
+     it runs, and it ends by itself after four seconds: if the script never
+     arrives, everything shows anyway. The script removes them sooner. Four
      seconds is longer than the three the browser waits for the title's font
      (src/styles/02-fonts.css).
-     Only where the reveal plays: with scripts switched on, and for visitors
-     who have not asked for reduced motion. Everyone else sees the title at
-     once. So does a browser from before 2024, which does not know "scripting". */
+     Only where the animation plays: with scripts switched on, and for
+     visitors who have not asked for reduced motion. Everyone else sees the
+     title, the contours and the label at once. So does a browser from before
+     2024, which does not know "scripting". */
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     .hero__title {
       animation: hero-title-wait 4s;
     }
+
+    .hero__map :global(.minor),
+    .hero__map :global(.major),
+    .hero__map :global(.capbreton__label) {
+      animation: hero-map-wait 4s;
+    }
   }
 
-  /* Covered: the visible part's top edge is moved all the way down to the
-     bottom, so nothing of the title shows. The script looks for this name. */
+  /* A very short screen, such as a phone held sideways: there is not enough
+     land below Capbreton for the label at a size that can be read, so it is
+     left out. */
+  @media (max-height: 400px) {
+    .hero__map :global(.capbreton__label) {
+      display: none;
+    }
+  }
+
+  /* The title covered: the visible part's top edge is moved all the way down
+     to the bottom, so nothing of it shows. The script looks for this name,
+     and for the next one. */
   @keyframes hero-title-wait {
     from,
     to {
       clip-path: inset(100% 0% 0% 0%);
+    }
+  }
+
+  /* A part of the map hidden: a group of contours, or the label */
+  @keyframes hero-map-wait {
+    from,
+    to {
+      visibility: hidden;
     }
   }
 </style>

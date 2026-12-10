@@ -1,7 +1,7 @@
 // The pull on the homepage hero's map: as the mouse passes over the contour
 // lines, it drags the ones near it along, and they spring back once it has
-// moved on. Only the contours (.minor and .major) move. The land is never
-// touched. heroMap.js loads this file, after the page.
+// moved on. Only the contours (the lines in .minor and .major) move. The land
+// is never touched. heroMap.js loads this file, after the page.
 //
 // How it works. Each contour is a chain of points joined by straight segments.
 // On every frame, the points near the mouse are moved by a share of the
@@ -18,6 +18,7 @@
 // 15,000 of them.
 
 import { gsap } from "gsap";
+import { CONTOURS, readLines } from "./heroMapLines.js";
 
 // The settings. Distances are in the drawing's own units: the map is 1920 wide
 // and 1080 high (see mapRight and mapBottom in HomeHeroV2.astro).
@@ -56,52 +57,6 @@ const AT_REST_SPEED = 0.5;
  */
 
 /**
- * Reads the points of a path made of straight lines only (the commands M and
- * L, in capitals or not), cutting its long segments into short ones.
- * @param {string} d the path's "d" attribute
- * @returns {number[][] | null} one list of x, y, x, y... per line, or null if
- *   the path holds anything else, such as a curve
- */
-function readLines(d) {
-  const tokens = d.match(/[a-z]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) ?? [];
-  /** @type {number[][]} */
-  const lines = [];
-  /** @type {number[]} */
-  let line = [];
-  let command = "";
-  let x = 0;
-  let y = 0;
-
-  for (let i = 0; i < tokens.length;) {
-    if (/[a-z]/i.test(tokens[i])) {
-      command = tokens[i++];
-      if (!"MmLl".includes(command)) return null;
-      continue;
-    }
-    // A small letter means the numbers are counted from the point before
-    const relative = command === "m" || command === "l";
-    const nextX = Number(tokens[i++]) + (relative ? x : 0);
-    const nextY = Number(tokens[i++]) + (relative ? y : 0);
-    if (Number.isNaN(nextX) || Number.isNaN(nextY)) return null;
-
-    if (command === "M" || command === "m") {
-      // A new line starts here. Any further numbers after an M are points of that line.
-      line = [nextX, nextY];
-      lines.push(line);
-      command = relative ? "l" : "L";
-    } else {
-      const pieces = Math.max(1, Math.ceil(Math.hypot(nextX - x, nextY - y) / MAX_SEGMENT));
-      for (let piece = 1; piece <= pieces; piece++) {
-        line.push(x + ((nextX - x) * piece) / pieces, y + ((nextY - y) * piece) / pieces);
-      }
-    }
-    x = nextX;
-    y = nextY;
-  }
-  return lines;
-}
-
-/**
  * Writes a line as path data, through its points where they are now.
  * @param {Float32Array} home
  * @param {Float32Array} offset
@@ -124,11 +79,12 @@ export function initHeroMapMotion(map, mediaQuery) {
   // at the end) if it stops matching: for example when reduced motion is
   // turned on while the page is open.
   gsap.matchMedia().add(mediaQuery, () => {
-    // The contours, each path split into its separate lines. A path that is
-    // not made of straight lines only is left out, and stays still.
-    const paths = [...map.querySelectorAll(".minor, .major")].flatMap((element) => {
+    // The contours. Each path of the drawing is one line, but it is read as a
+    // list of lines all the same, in case a path ever holds several. A path
+    // that is not made of straight lines only is left out, and stays still.
+    const paths = [...map.querySelectorAll(CONTOURS)].flatMap((element) => {
       const original = element.getAttribute("d") ?? "";
-      const lines = readLines(original);
+      const lines = readLines(original, MAX_SEGMENT);
       if (!lines) return [];
       return {
         element,
