@@ -54,13 +54,19 @@ const t = {
 <!-- This component's own styles. They apply only to this component's elements; a selector in :global(...) also
      reaches elements written elsewhere. How styles are organised: src/styles/README.md -->
 <style>
+  /* The banner stays at the bottom of the screen, in the middle. It is held
+     the same distance from the left and the right edge, and is no wider than
+     its content or its greatest width: the space left over is shared equally
+     between the two sides ("margin-inline: auto"), which centres it. */
   .cookie-banner {
     display: none;
+    width: fit-content;
     max-width: 300px;
     z-index: 1000;
     position: fixed;
     bottom: var(--space-4);
-    right: var(--page-gutter);
+    inset-inline: var(--page-gutter);
+    margin-inline: auto;
     color: var(--white);
     padding: var(--space-4);
     border-radius: var(--corner-rad);
@@ -69,7 +75,6 @@ const t = {
   @media screen and (max-width: 800px) {
     .cookie-banner {
       max-width: 90%;
-      right: var(--page-gutter);
     }
   }
 </style>
