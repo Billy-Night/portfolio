@@ -61,6 +61,8 @@ const mapBottom = 990;
 </section>
 
 <script>
+  // The title is uncovered from its bottom edge up when the page opens: see the file for how
+  import "../../scripts/heroTitleReveal.js";
   // The contour lines follow the mouse and spring back: see the file for how
   import "../../scripts/heroMap.js";
 </script>
@@ -159,5 +161,32 @@ const mapBottom = 990;
     fill: var(--cream);
     stroke: var(--cream);
     stroke-width: 2;
+  }
+
+  /* The title's reveal. When the page opens, src/scripts/heroTitleReveal.js
+     uncovers the title from its bottom edge up. Until that script is ready,
+     the title is kept covered here, from the very first moment, so it is
+     never seen and then hidden again.
+     The cover is an animation that holds the title covered for as long as it
+     runs, and it ends by itself after four seconds: if the script never
+     arrives, the title shows anyway. The script removes it sooner. Four
+     seconds is longer than the three the browser waits for the title's font
+     (src/styles/02-fonts.css).
+     Only where the reveal plays: with scripts switched on, and for visitors
+     who have not asked for reduced motion. Everyone else sees the title at
+     once. So does a browser from before 2024, which does not know "scripting". */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .hero__title {
+      animation: hero-title-wait 4s;
+    }
+  }
+
+  /* Covered: the visible part's top edge is moved all the way down to the
+     bottom, so nothing of the title shows. The script looks for this name. */
+  @keyframes hero-title-wait {
+    from,
+    to {
+      clip-path: inset(100% 0% 0% 0%);
+    }
   }
 </style>
