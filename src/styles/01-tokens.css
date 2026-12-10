@@ -29,8 +29,11 @@
   /* Button colours */
 
   /* Font colours */
+  /* Every heading is the same bright gold: page titles (h1) take the first,
+     all the other headings and heading-like labels the second. A heading on
+     a light background sets its own dark colour where it is styled. */
   --title-colour: var(--bright-gold);
-  --sub-heading-colour: var(--gold);
+  --sub-heading-colour: var(--bright-gold);
   --txt-body: var(--body-colour);
 
   --font-colour-dark: var(--dark);
