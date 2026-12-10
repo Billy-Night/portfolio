@@ -17,7 +17,7 @@ I work as a technical partner from design through launch and SEO, and I'm availa
 - [View client projects](https://www.billynightingale.com/#projects)
 - [About Billy Nightingale](https://www.billynightingale.com/about)
 
-## How I Grow Your Business
+## What I Offer
 
 I offer services to help businesses succeed online:
 

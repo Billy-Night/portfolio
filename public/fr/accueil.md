@@ -14,7 +14,7 @@ Votre partenaire technique, de la conception au lancement et au SEO.
 
 Disponible pour de nouveaux projets, sur place ou à distance.
 
-## Services pour votre entreprise
+## Ce que je propose
 
 Je propose des prestations pour accompagner les entreprises dans leur présence en ligne et leur développement numérique :
 
