@@ -52,7 +52,7 @@
     "MgDisplay-Standin-Roboto", sans-serif;
   --sub-heading: var(--display);
 
-  --corner-rad: 5px;
+  --corner-rad: 4px;
   --corner-rad-lg: 20px; /* the rounded frame around screenshots */
 
   /* Micro spacing (typography & UI) */
