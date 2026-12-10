@@ -3,6 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { business, person, service, website } from "../data/schema";
 import Header from "../components/Header.astro";
 import HomeHeroV2 from "../components/home/HomeHeroV2.astro";
+import HomeIntro from "../components/home/HomeIntro.astro";
 import HomeServices from "../components/home/HomeServices.astro";
 import HomeProjects from "../components/home/HomeProjects.astro";
 import HomeProcess from "../components/home/HomeProcess.astro";
@@ -34,7 +35,11 @@ const jsonLd = [website("en"), business("en"), person("en"), service("en")];
   <Header lang="en" route="home" />
   <main id="main-content">
     <HomeHeroV2 lang="en" />
-    <HomeServices lang="en" />
+    {/* The intro and the services section share one screen while the page
+        moves from the one to the other: see HomeIntro.astro */}
+    <HomeIntro lang="en">
+      <HomeServices lang="en" />
+    </HomeIntro>
     <div class="gradient"></div>
     <HomeProjects lang="en" />
     <HomeProcess lang="en" />
