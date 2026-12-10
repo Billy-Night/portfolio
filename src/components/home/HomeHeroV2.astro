@@ -1,7 +1,12 @@
 ---
 // The homepage hero, second version: a section as tall as the screen, with the
-// contour map of the Gouf de Capbreton as its background and the page title in
-// its centre.
+// contour map of the Gouf de Capbreton as its background, the page title in
+// its centre and a button to the contact page under the title. In its bottom
+// right corner, on the land, a line says who the site is by: it is typed out
+// when the page opens (see "The typewriter" in the styles below).
+// When the page is scrolled down, the title and the button float up and off
+// the top of the screen, ahead of the rest of the hero: see "The float" in the
+// styles below.
 // Shared by the English and French pages. Text that differs is in the table below.
 //
 // The map is src/assets/art/gouf-de-capbreton-lines.svg, written into the page
@@ -33,7 +38,7 @@
 // from. To put it back, change <HomeHeroV2> to <HomeHero> in
 // src/pages/index.astro and src/pages/fr/index.astro.
 import GoufMap from "../../assets/art/gouf-de-capbreton-lines.svg";
-import type { Lang } from "../../i18n/routes";
+import { routes, type Lang } from "../../i18n/routes";
 
 interface Props {
   lang: Lang;
@@ -45,9 +50,11 @@ const t = {
   en: {
     // One entry per line of the title
     titleLines: ["CUSTOM BUILT WEBSITE", "AND DIGITAL PRODUCTS"],
+    byline: "By Billy Nightingale - Web Designer",
   },
   fr: {
     titleLines: ["SITE WEB ET PRODUITS", "NUMÉRIQUES SUR MESURE"],
+    byline: "Par Billy Nightingale - Web Designer",
   },
 }[lang];
 
@@ -79,6 +86,14 @@ const mapBottom = 990;
     <span class="hero__title-line">{t.titleLines[0]}</span>{" "}
     <span class="hero__title-line">{t.titleLines[1]}</span>
   </h1>
+  {/* The button's look is the site's secondary button (src/styles/05-buttons.css).
+      Its word is the same in English and French. */}
+  <a class="btn__second btn__second--light hero__button" href={routes.contact[lang]}>Contact</a>
+  {/* --chars is how many characters the line has: the typewriter in the styles
+      types one at a time, and needs to know how many there are. */}
+  <p class="hero__byline" style={`--chars:${t.byline.length}`}>
+    <span class="hero__byline-text">{t.byline}</span>
+  </p>
 </section>
 
 <script>
@@ -95,8 +110,11 @@ const mapBottom = 990;
 <style>
   /* Full height: the hero fills the first screen, from the very top. It starts
      behind the header, whose bar is see-through, so the map shows around the
-     logo and the menu button. It grows if its content needs more. Its content
-     sits in the centre, across and down, of the part below the header. */
+     logo and the menu button. It grows if its content needs more.
+     Its content is centred across, in three rows, of the part below the
+     header: the title is the middle row, and the rows above and below it
+     share the space that is left equally ("1fr" each), so the title is in the
+     centre down the hero. The button is at the top of the row below it. */
   .hero {
     /* The height of the header's bar (src/components/Header.astro) */
     --header-height: 79px;
@@ -114,7 +132,16 @@ const mapBottom = 990;
     /* The extra space at the top keeps the content clear of the header */
     padding-top: calc(var(--header-height) + var(--padding-hor-section));
     display: grid;
+    grid-template-rows: 1fr auto 1fr;
     place-items: center;
+  }
+
+  /* The title and the button sit a little above the centre: both are moved up
+     by 15% of the screen's height, which is the hero's height. A browser that
+     does not know "svh" leaves them where the rows put them. */
+  .hero__title,
+  .hero__button {
+    transform: translateY(-15svh);
   }
 
   /* The title: its font and colour are the site's own for an h1
@@ -123,19 +150,107 @@ const mapBottom = 990;
      On a phone the hero size is too large for a line to fit (the longer,
      French one is 6.8 times the text size wide), so there the size follows
      the screen's width: 12.5vw, which is smaller than the hero size on
-     screens narrower than 448px.
-     It sits a little above the centre: moved up by 5% of the screen's height,
-     which is the hero's height. A browser that does not know "svh" leaves it
-     in the centre. */
+     screens narrower than 448px. */
   .hero__title {
+    grid-row: 2;
     font-size: min(var(--title-hero-lg), 12.5vw);
     text-align: center;
     text-wrap: balance;
-    transform: translateY(-15svh);
   }
 
   .hero__title-line {
     display: block;
+  }
+
+  /* The button to the contact page, under the title: at the top of the row
+     below it, with a space between the two. */
+  .hero__button {
+    grid-row: 3;
+    align-self: start;
+    margin-top: var(--gap-lg);
+  }
+
+  /* Who the site is by: one line in the hero's bottom right corner, on the
+     land, in the dark brown made for text on it. It is in the site's
+     typewriter font, in which every character has the same width: the
+     typewriter below depends on that.
+     It stays on one line. On a phone the site's text size is too large for
+     the line to fit across the screen, so there the size follows the screen's
+     width: 4vw, which is smaller than the text size on screens narrower than
+     400px.
+     It is placed from the hero's own corner, and is not part of the rows
+     that hold the title and the button. It is close to the bottom edge
+     because the land along the bottom is a thin strip: about 33px high on
+     the smallest phone, where the line and the space below it take 27px. */
+  .hero__byline {
+    position: absolute;
+    right: var(--page-gutter);
+    bottom: var(--space-3);
+    margin: 0;
+    font-family: var(--mono);
+    font-size: min(var(--text-base), 4vw);
+    line-height: var(--leading-title);
+    color: var(--brown-dark);
+    white-space: nowrap;
+  }
+
+  /* The text is a block of its own inside the line, as wide as its characters */
+  .hero__byline-text {
+    display: block;
+  }
+
+  /* The typewriter's cursor: a thin bar as tall as the line, at its left end.
+     It shows only while the typewriter runs (below). */
+  .hero__byline::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 2px;
+    background-color: currentColor;
+    opacity: 0;
+  }
+
+  /* The typewriter. When the page opens the line is typed out, one character
+     at a time from the left, behind a cursor. The cursor then blinks three
+     times and goes. It needs no script.
+     - --type-start is how long after the page opens the typing starts: long
+       enough for the title to have been revealed first.
+     - --type-speed is the time each character takes, and --type-duration the
+       time for the whole line (--chars, how many characters it has, is
+       written in the page).
+     How it works. The text is in its place from the start, and what shows of
+     it is cut off on the right ("clip-path", as for the title). "steps" makes
+     that cut move in jumps and not smoothly: as many jumps as there are
+     characters, and so one character's width at a time, as every character
+     is as wide as the next. The cursor moves in the same jumps: "1ch" is the
+     width of one character.
+     The cursor has three animations: it moves with the typing and shows
+     for as long, then it blinks. When the last has ended it is hidden again,
+     as its own rule above leaves it.
+     Only for visitors who have not asked for reduced motion: everyone else
+     sees the whole line at once, with no cursor. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__byline {
+      --type-start: 1.2s;
+      --type-speed: 0.07s;
+      --type-duration: calc(var(--chars) * var(--type-speed));
+    }
+
+    /* "backwards" keeps the text cut off while it waits for its start */
+    .hero__byline-text {
+      animation: hero-byline-type var(--type-duration) steps(var(--chars)) var(--type-start)
+        backwards;
+    }
+
+    /* "forwards" leaves the cursor at the end of the line once it has moved
+       there. The "3" is how many times it blinks, and 0.8s how long one blink
+       takes. */
+    .hero__byline::after {
+      animation:
+        hero-byline-cursor var(--type-duration) steps(var(--chars)) var(--type-start) forwards,
+        hero-byline-cursor-show var(--type-duration) var(--type-start),
+        hero-byline-blink 0.8s steps(1) calc(var(--type-start) + var(--type-duration)) 3;
+    }
   }
 
   /* The background: the depth contours of the Gouf de Capbreton. The map
@@ -270,10 +385,73 @@ const mapBottom = 990;
     }
   }
 
-  /* A very short screen, such as a phone held sideways: there is not enough
+  /* The float. When the page is scrolled down, the title and the button rise
+     faster than the page, so they float up and off the top of the screen
+     ahead of the rest of the hero. The two move together: the space between
+     them stays the same. It needs no script: the browser ties the animation
+     "hero-float" (at the end of this block) to how far the page has been
+     scrolled, in place of time.
+     - animation-timeline: scroll(root block) is that tie: the animation's
+       progress is the page's scroll, down the page.
+     - animation-range is the part of the scroll it plays over: from the top
+       of the page to one screen's height further down, which is the hero's
+       height. So it starts with the first pixel scrolled, and ends when the
+       hero has left the screen.
+     - "linear" keeps their speed even, and "both" holds the last position
+       once the hero is past.
+     - --hero-float is how far they have been moved, on top of the scroll
+       itself, by the end. A larger number is a faster float. At 50svh they
+       have risen by half a screen's height more than the page when the page
+       has been scrolled by one screen, so they move at one and a half times
+       the page's speed.
+     The movement is written with "translate", which is added to the
+     "transform" that places the title and the button: neither replaces the
+     other.
+     Only for visitors who have not asked for reduced motion, and only in a
+     browser that knows these properties (all the current ones do, since
+     2026). Elsewhere the title and the button simply scroll with the page. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      .hero__title,
+      .hero__button {
+        --hero-float: 50svh;
+        animation: hero-float linear both;
+        /* These two come after "animation", which would reset them */
+        animation-timeline: scroll(root block);
+        animation-range: 0px 100svh;
+      }
+    }
+  }
+
+  /* The title then has two animations: the cover of the opening animation
+     (above) and the float. An element's animations are one list, and a rule
+     that sets the list replaces it whole, so where both apply they are
+     written together here, each with its own settings, in the same order. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      .hero__title {
+        animation:
+          hero-title-wait 4s,
+          hero-float linear both;
+        animation-timeline: auto, scroll(root block);
+        animation-range:
+          normal,
+          0px 100svh;
+      }
+    }
+  }
+
+  /* A very short screen, such as a phone held sideways. There is not enough
      land below Capbreton for the label at a size that can be read, so it is
-     left out. */
+     left out. The strip of land along the bottom is thinner too, about 24px,
+     so the byline sits closer to the bottom edge, in a line box no taller
+     than its letters. */
   @media (max-height: 400px) {
+    .hero__byline {
+      bottom: var(--space-1);
+      line-height: 1;
+    }
+
     .hero__map :global(.capbreton__label) {
       display: none;
     }
@@ -294,6 +472,54 @@ const mapBottom = 990;
     from,
     to {
       visibility: hidden;
+    }
+  }
+
+  /* The typewriter: the text from nothing showing to all of it. The second
+     number is how much is cut off on the right. */
+  @keyframes hero-byline-type {
+    from {
+      clip-path: inset(0% 100% 0% 0%);
+    }
+    to {
+      clip-path: inset(0% 0% 0% 0%);
+    }
+  }
+
+  /* The cursor from the start of the line to its end */
+  @keyframes hero-byline-cursor {
+    from {
+      translate: 0;
+    }
+    to {
+      translate: calc(var(--chars) * 1ch);
+    }
+  }
+
+  /* The cursor showing, for as long as this runs */
+  @keyframes hero-byline-cursor-show {
+    from,
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* One blink: the cursor shows for the first half and is hidden for the second */
+  @keyframes hero-byline-blink {
+    0% {
+      opacity: 1;
+    }
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* The float: where the title and the button have got to when the hero has
+     left the screen. Each starts from where it is, so only the end is given. */
+  @keyframes hero-float {
+    to {
+      translate: 0 calc(-1 * var(--hero-float));
     }
   }
 </style>
