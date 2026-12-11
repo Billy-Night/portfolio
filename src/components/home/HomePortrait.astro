@@ -1,0 +1,124 @@
+---
+// The portrait from the first homepage hero: the photo of Billy standing with
+// a laptop, in front of a navy panel that his head and shoulders rise above.
+// It is the photo and the panel only, with nothing around them, so it can be
+// put anywhere:
+//
+//   <HomePortrait lang="en" />
+//
+// The component is as wide as the panel and as high as the photo. Where the
+// photo's left side (the laptop) stands out past the panel's, it keeps that
+// much room free on its left as well, so that nothing beside it runs under
+// the photo. Where it goes on the page is for the component that uses it to
+// say, on an element of its own around it (see .home-intro__portrait in
+// HomeIntro.astro).
+//
+// The first hero keeps its own copy of the two (HomeHero.astro gives the photo
+// to Hero.astro, whose .hero__photo-frame is the panel): the sizes below were
+// copied from there.
+// Shared by the English and French pages. Text that differs is in the table below.
+//
+// The photo's `sizes` repeats its width in the styles below (--photo-width):
+// 375px at most, 310px at most on phones. Change one, change the other.
+import { Image } from "astro:assets";
+import imgBillyNightingalePortraitStandingLaptopV4 from "../../assets/images/portraits/billy_nightingale_portrait_standing_laptop_v4.webp";
+import type { Lang } from "../../i18n/routes";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const t = {
+  en: {
+    photoAlt: "Portrait of Billy Nightingale looking at web design on laptop",
+  },
+  fr: {
+    photoAlt: "Portrait de Billy Nightingale regardant un design web sur son ordinateur portable",
+  },
+}[lang];
+---
+
+{/* The navy panel is drawn by the styles (.home-portrait::before): it has no element of its own */}
+<div class="home-portrait">
+  <Image
+    src={imgBillyNightingalePortraitStandingLaptopV4}
+    alt={t.photoAlt}
+    class="home-portrait__photo"
+    width={750}
+    widths={[375, 560, 750]}
+    sizes="(max-width: 800px) 310px, 375px"
+    quality={90}
+    loading="lazy"
+  />
+</div>
+
+<!-- This component's own styles. They apply only to this component's elements; a selector in :global(...) also
+     reaches elements written elsewhere. How styles are organised: src/styles/README.md -->
+<style>
+  /* The whole component: as wide as the panel, as high as the photo.
+     - --panel-width and --panel-height are the gold panel's size;
+     - --photo-width is the photo's. Its height follows from it;
+     - --photo-shift is how far the photo stands to the left of the panel's
+       middle.
+     "isolation" keeps the panel, which is drawn behind the photo, in front of
+     whatever the component is placed on. */
+  .home-portrait {
+    --panel-width: clamp(320px, 30vw, 550px);
+    --panel-height: 350px;
+    --photo-width: clamp(315px, 30vw, 375px);
+    --photo-shift: 40px;
+
+    position: relative;
+    isolation: isolate;
+    width: var(--panel-width);
+    display: grid;
+    justify-items: center;
+  }
+
+  /* The navy panel: across the whole width, up from the bottom edge. The
+     photo is taller, so the head and shoulders rise above it. */
+  .home-portrait::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    z-index: -1;
+    height: var(--panel-height);
+    border-radius: var(--corner-rad);
+    background-color: var(--page-background);
+  }
+
+  /* The photo stands on the panel's bottom edge. The <img> comes from Astro's
+     Image, which is why the class is in :global(...). */
+  :global(.home-portrait__photo) {
+    display: block;
+    width: var(--photo-width);
+    height: auto;
+    translate: calc(var(--photo-shift) * -1) 0;
+  }
+
+  /* The room kept free on the left, from 801px up. The photo's left side is
+     --photo-shift to the left of where it would be in the middle of the
+     panel: half the difference between their widths inside the panel's left
+     side. What is left of the shift after that stands out past the panel:
+     nothing on a wide screen, where the panel is much wider than the photo,
+     and up to 40px on a small laptop. Below 801px the component is given the
+     whole width of the screen, and has nothing beside it. */
+  @media (min-width: 801px) {
+    .home-portrait {
+      margin-left: max(0px, var(--photo-shift) - (var(--panel-width) - var(--photo-width)) / 2);
+    }
+  }
+
+  /* Tablets and below: a lower panel, as wide as the space it is given up to
+     400px, and a smaller photo nearer its middle */
+  @media (max-width: 800px) {
+    .home-portrait {
+      --panel-width: min(100%, 400px);
+      --panel-height: 240px;
+      --photo-width: clamp(260px, 42vw, 310px);
+      --photo-shift: 24px;
+    }
+  }
+</style>

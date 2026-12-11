@@ -21,10 +21,10 @@ I work as a technical partner from design through launch and SEO, and I'm availa
 
 I offer services to help businesses succeed online:
 
-- **Web design:** Website design and visual presentation for businesses.
-- **Web development:** Website and digital system development.
-- **SEO:** Search engine optimisation and online visibility.
-- **Automation:** Automation as part of the studio's digital services.
+- **Design:** A clear, distinctive look for your brand.
+- **Development:** Fast, custom-built websites and web apps.
+- **SEO:** Be found on Google and in AI answers.
+- **Automation:** Less admin: routine tasks that run themselves.
 
 For detailed offerings and website packages, see [Web Design, Development & SEO Services](https://www.billynightingale.com/services). For work focused on the local market, see [Website Design & Development in Landes](https://www.billynightingale.com/website-development-landes).
 

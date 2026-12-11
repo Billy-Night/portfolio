@@ -18,10 +18,10 @@ Disponible pour de nouveaux projets, sur place ou à distance.
 
 Je propose des prestations pour accompagner les entreprises dans leur présence en ligne et leur développement numérique :
 
-- **Web design :** conception de sites et d’interfaces adaptés à l’identité et aux besoins des entreprises.
-- **Développement web :** création de sites web et de solutions digitales.
-- **SEO :** optimisation pour les moteurs de recherche et amélioration de la visibilité en ligne.
-- **Automatisation :** service d’automatisation mentionné parmi les prestations proposées.
+- **Design :** Une image claire et distinctive pour votre marque.
+- **Développement :** Des sites et applications web rapides, sur mesure.
+- **SEO :** Soyez trouvé sur Google et dans les réponses des IA.
+- **Automatisation :** Moins d’administratif : vos tâches courantes automatisées.
 
 Pour plus de détails : [Services](https://www.billynightingale.com/fr/services) et [Création de sites web dans les Landes](https://www.billynightingale.com/fr/creation-site-web-landes).
 

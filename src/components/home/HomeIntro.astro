@@ -1,13 +1,14 @@
 ---
 // The homepage intro: the section that follows the hero, in the colour of the
-// land on the hero's map, so the land carries on into it. It holds a title, a
-// paragraph of text and a button to the services page, in the middle of a
-// screen-high stage.
+// land on the hero's map, so the land carries on into it. It holds a portrait
+// to the upper left of a title, a paragraph of text and a button to the
+// services page, in the middle of a screen-high stage.
 //
 // It is given the section that follows it, between its tags:
 //
 //   <HomeIntro lang="en">
 //     <HomeServices lang="en" />
+//     <HomeFeaturedProjects slot="featured" lang="en" />
 //   </HomeIntro>
 //
 // because the two share one screen while the page moves from the one to the
@@ -21,14 +22,19 @@
 //   left, and a bulging edge comes in from the right and uncovers the next
 //   section, which is already in its place. When the edge has crossed the
 //   screen, the next section is all there, and the page scrolls on from it.
+// With a "featured" slot, a second screen of scrolling reveals the
+// land-coloured featured projects from below as the services move up.
+// Both transitions share one pin so they run in sequence.
 // Shared by the English and French pages. Text that differs is in the table below.
 import { routes, type Lang } from "../../i18n/routes";
+import HomePortrait from "./HomePortrait.astro";
 
 interface Props {
   lang: Lang;
 }
 
 const { lang } = Astro.props;
+const hasFeatured = Astro.slots.has("featured");
 
 const t = {
   en: {
@@ -52,7 +58,7 @@ const wordCount = titleWords.length + textWords.length;
 ---
 
 {/* The track the screen is pinned in, and the screen itself: see "The pin" in the styles */}
-<div class="home-intro">
+<div class:list={["home-intro", { "home-intro--featured": hasFeatured }]}>
   <div class="home-intro__screen">
     <section class="home-intro__stage">
       {/* --words is how many steps the reveal has (every word, and the button),
@@ -60,33 +66,45 @@ const wordCount = titleWords.length + textWords.length;
           revealed. The space written after each word is the one between it and
           the next. */}
       <div class="home-intro__content" style={`--words:${wordCount + 1}`}>
-        <h2 class="home-intro__title">
-          {titleWords.map((word, i) => (
-            <> <span class="home-intro__word" style={`--i:${i}`}>{word}</span>{" "} </>
-          ))}
-        </h2>
-        <p class="max-txt-width home-intro__text">
-          {textWords.map((word, i) => (
-            <>
-              <span class="home-intro__word" style={`--i:${titleWords.length + i}`}>{word}</span
-              >{" "}
-            </>
-          ))}
-        </p>
-        {/* The site's secondary button for a light background (src/styles/05-buttons.css),
+        <div class="home-intro__portrait">
+          <HomePortrait lang={lang} />
+        </div>
+        <div class="home-intro__copy">
+          <h2 class="home-intro__title">
+            {titleWords.map((word, i) => (
+              <> <span class="home-intro__word" style={`--i:${i}`}>{word}</span>{" "} </>
+            ))}
+          </h2>
+          <p class="max-txt-width home-intro__text">
+            {textWords.map((word, i) => (
+              <>
+                <span class="home-intro__word" style={`--i:${titleWords.length + i}`}>{word}</span
+                >{" "}
+              </>
+            ))}
+          </p>
+          {/* The site's secondary button for a light background (src/styles/05-buttons.css),
             in this section's dark brown: see .home-intro__button below */}
-        <a
-          class="btn__second btn__second--dark home-intro__button"
-          href={routes.services[lang]}
-          style={`--i:${wordCount}`}
-          >{t.button}</a
-        >
+          <a
+            class="btn__second btn__second--dark home-intro__button"
+            href={routes.services[lang]}
+            style={`--i:${wordCount}`}
+            >{t.button}</a
+          >
+        </div>
       </div>
     </section>
     {/* The next section, given between this component's tags */}
     <div class="home-intro__next">
-      <slot />
+      <div class="home-intro__services-fit">
+        <div class="home-intro__services-content">
+          <slot />
+        </div>
+      </div>
     </div>
+    {hasFeatured && <div class="home-intro__featured">
+      <slot name="featured" />
+    </div>}
   </div>
 </div>
 
@@ -112,12 +130,40 @@ const wordCount = titleWords.length + textWords.length;
     color: var(--brown-dark);
   }
 
-  /* The title, the text and the button, one above the other, all centred */
+  /* The portrait sits at the upper left, with the copy slightly lower to its
+     right. Both move together during the way across. */
   .home-intro__content {
+    inline-size: min(100%, var(--sec-width));
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: start;
+    gap: var(--gap-lg);
+  }
+
+  .home-intro__portrait {
+    min-inline-size: 0;
+  }
+
+  /* The title, the text and the button remain centred within the copy. */
+  .home-intro__copy {
+    min-inline-size: 0;
+    padding-block-start: var(--gap-lg);
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
+  }
+
+  /* Match the portrait's breakpoint: on smaller screens it comes first,
+     above the text, with enough width for its panel. */
+  @media (max-width: 800px) {
+    .home-intro__content {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .home-intro__copy {
+      padding-block-start: 0;
+    }
   }
 
   /* One size up from the site's own for a section title. The site's titles
@@ -139,6 +185,11 @@ const wordCount = titleWords.length + textWords.length;
   .home-intro__button {
     margin-top: var(--gap-md);
     border-color: var(--brown-dark);
+    color: var(--brown-dark);
+  }
+
+  .home-intro__featured {
+    background-color: var(--cream);
     color: var(--brown-dark);
   }
 
@@ -195,9 +246,15 @@ const wordCount = titleWords.length + textWords.length;
              edge has not started yet, so the text can be read: 0.2 is a
              fifth. */
         --pin-length: 100svh;
+        --track-length: var(--pin-length);
         --across-hold: 0.2;
         /* Where the way across starts, counted from the start of the pin */
         --across-start: calc(var(--pin-length) * var(--across-hold));
+      }
+
+      .home-intro--featured {
+        --track-length: calc(var(--pin-length) * 2);
+        --featured-start: calc(var(--pin-length) + var(--across-start));
       }
 
       /* The pin. The screen holds the intro and the next section in the same
@@ -205,17 +262,19 @@ const wordCount = titleWords.length + textWords.length;
          over its top (below). The screen is "sticky": when its top edge
          reaches the top of the browser's screen it stays there, for as long
          as the track has room left below it. That room is this empty block,
-         --pin-length high, after the screen. When it is used up the screen
+         --track-length high, after the screen. When it is used up the screen
          is let go, and scrolls on like the rest of the page. */
       .home-intro::after {
         content: "";
         display: block;
-        height: var(--pin-length);
+        height: var(--track-length);
       }
 
       .home-intro__screen {
         position: sticky;
         top: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
       }
 
       /* The intro is laid over the top of the next section, and no longer
@@ -255,6 +314,23 @@ const wordCount = titleWords.length + textWords.length;
           calc(var(--reveal-start) + var(--reveal-step) * (var(--i) + var(--reveal-fade)));
       }
 
+      /* A slight sticky feel on desktop: while the intro enters, the copy
+         drifts down relative to the portrait, so it travels up more slowly.
+         Reserve that distance below the grid so the button stays inside
+         the stage. Once pinned, the copy holds its position. */
+      @media (min-width: 801px) {
+        .home-intro__content {
+          --copy-drift: clamp(1.5rem, 6svh, 3rem);
+          padding-block-end: var(--copy-drift);
+        }
+
+        .home-intro__copy {
+          animation: home-intro-copy-drift linear both;
+          animation-timeline: --home-intro;
+          animation-range: entry 40% contain 0px;
+        }
+      }
+
       /* The way across, first part: the intro's content moves out to the
          left, just ahead of the bulging edge */
       .home-intro__content {
@@ -277,13 +353,44 @@ const wordCount = titleWords.length + textWords.length;
            section shorter than the screen sits in the middle of it. */
       .home-intro__next {
         position: relative;
+        grid-area: 1 / 1;
         min-height: 100svh;
         display: grid;
-        align-content: center;
+        align-content: start;
         background-color: var(--page-background);
         animation: home-intro-across linear backwards;
         animation-timeline: --home-intro;
         animation-range: contain var(--across-start) contain var(--pin-length);
+      }
+
+      /* After the services have been revealed, hold them for the same short
+         pause, then move their content up as the land colour rises below.
+         The services remain in normal layout to size the shared screen.
+         If taller than the viewport, move their bottom into view during
+         the hold, just as the intro does before its own transition. */
+      .home-intro--featured .home-intro__services-fit {
+        min-height: 100svh;
+        display: grid;
+        align-content: center;
+        animation: home-intro-fit linear both;
+        animation-timeline: --home-intro;
+        animation-range: contain var(--pin-length) contain var(--featured-start);
+      }
+
+      .home-intro--featured .home-intro__services-content {
+        animation: home-intro-leave-up linear both;
+        animation-timeline: --home-intro;
+        animation-range: contain var(--featured-start) contain var(--track-length);
+      }
+
+      .home-intro__featured {
+        position: relative;
+        grid-area: 1 / 1;
+        min-inline-size: 0;
+        min-height: 100svh;
+        animation: home-intro-rise linear backwards;
+        animation-timeline: --home-intro;
+        animation-range: contain var(--featured-start) contain var(--track-length);
       }
     }
   }
@@ -293,6 +400,15 @@ const wordCount = titleWords.length + textWords.length;
   @keyframes home-intro-word {
     from {
       opacity: var(--word-faint);
+    }
+  }
+
+  @keyframes home-intro-copy-drift {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: 0 var(--copy-drift);
     }
   }
 
@@ -312,6 +428,24 @@ const wordCount = titleWords.length + textWords.length;
   @keyframes home-intro-leave {
     to {
       translate: calc(-59vw - 59%) 0;
+    }
+  }
+
+  @keyframes home-intro-leave-up {
+    to {
+      translate: 0 calc(-59svh - 59%);
+    }
+  }
+
+  /* The featured projects' curved edge rises from below the stage. Relative
+     sizes cover all four corners before the clip is released, including
+     when the services make the stage taller than the viewport. */
+  @keyframes home-intro-rise {
+    from {
+      clip-path: ellipse(110% 150% at 50% 250%);
+    }
+    to {
+      clip-path: ellipse(110% 150% at 50% 132%);
     }
   }
 
