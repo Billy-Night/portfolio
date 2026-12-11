@@ -12,13 +12,13 @@
 // and by the project pages (src/pages/projects/ and src/components/project/).
 import type { ImageMetadata } from "astro";
 import type { Lang } from "../i18n/routes";
-import monkeyMoodPhoto from "../assets/images/client_sites/billy_nightingale_client_monkey_mood_creation_de_site_web.webp";
-import pacificCoastPhoto from "../assets/images/client_sites/Billy_nightingale_client_pacific_coast_cafe_hossegor.webp";
-import eveMariePhoto from "../assets/images/client_sites/client_eve-marie_website.webp";
-import turbulentePhoto from "../assets/images/client_sites/client_turbulente_website.webp";
-import surfJournalPhoto from "../assets/images/personal_projects/app_world_surf_journal.webp";
-import weatherWisePhoto from "../assets/images/personal_projects/app_weather_wise.webp";
-import trowitPhoto from "../assets/images/personal_projects/app_trowit.webp";
+import monkeyMoodPhoto from "../assets/images/client_sites/billy_nightingale_client_monkey_mood_creation_de_site_web.png";
+import pacificCoastPhoto from "../assets/images/client_sites/Billy_nightingale_client_pacific_coast_cafe_hossegor_trans.png";
+import eveMariePhoto from "../assets/images/client_sites/client_eve-marie_website.png";
+import turbulentePhoto from "../assets/images/client_sites/turbulente_creation_de_site_web.png";
+import surfJournalPhoto from "../assets/images/personal_projects/world_surf_journal-fullstack-application.png";
+import weatherWisePhoto from "../assets/images/personal_projects/weather_wise_frontend_application.png";
+import trowitPhoto from "../assets/images/personal_projects/app_trowit_full_size.png";
 
 type Text = Record<Lang, string>;
 
