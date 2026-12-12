@@ -1,0 +1,97 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Header from "../Header.astro";
+import Footer from "../Footer.astro";
+import HomeProjects from "../home/HomeProjects.astro";
+import ServicesContactCta from "../services/ServicesContactCta.astro";
+import { clientProjects, webApps } from "../../data/projects";
+import { SITE, projectPaths, routes, type Lang } from "../../i18n/routes";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = {
+  en: {
+    title: "All projects",
+    description:
+      "Explore Billy Nightingale’s client websites and web applications: restaurant websites, online shops, booking systems and React applications.",
+    intro:
+      "Client websites and web applications, from online shops and booking systems to personal projects built with React.",
+  },
+  fr: {
+    title: "Tous les projets",
+    description:
+      "Découvrez les sites clients et applications web de Billy Nightingale : restaurants, boutiques en ligne, systèmes de réservation et applications React.",
+    intro:
+      "Sites clients et applications web : boutiques en ligne, systèmes de réservation et projets personnels développés avec React.",
+  },
+}[lang];
+
+const pageUrl = SITE + routes.projects[lang];
+const projects = [...clientProjects, ...webApps];
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${pageUrl}#webpage`,
+    url: pageUrl,
+    name: t.title,
+    description: t.description,
+    inLanguage: lang === "en" ? "en-GB" : "fr-FR",
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: projects.length,
+      itemListElement: projects.map((project, index) => {
+        const href = project.page ? SITE + projectPaths(project.page.slug)[lang] : project.liveUrl;
+        return {
+          "@type": "ListItem",
+          position: index + 1,
+          name: project.name[lang],
+          ...(href ? { url: href } : {}),
+        };
+      }),
+    },
+  },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  route="projects"
+  title={`${t.title} | Billy Nightingale`}
+  description={t.description}
+  jsonLd={jsonLd}
+>
+  <Header lang={lang} route="projects" />
+  <main id="main-content">
+    <header class="projects-index__intro">
+      <h1>{t.title}</h1>
+      <p>{t.intro}</p>
+    </header>
+    <HomeProjects lang={lang} />
+    <div class="gradient"></div>
+    <ServicesContactCta lang={lang} />
+    <div class="gradient"></div>
+  </main>
+  <Footer lang={lang} />
+</BaseLayout>
+
+<style>
+  .projects-index__intro {
+    max-width: var(--sec-width);
+    margin-inline: auto;
+    padding: var(--padding-hor-section) var(--page-gutter) 0;
+  }
+
+  .projects-index__intro h1 {
+    margin-block-end: var(--space-5);
+  }
+
+  .projects-index__intro p {
+    max-inline-size: 60ch;
+    margin: 0;
+    font-size: var(--text-l);
+  }
+</style>

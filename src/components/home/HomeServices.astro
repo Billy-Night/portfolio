@@ -1,25 +1,44 @@
 ---
+// The homepage's services section: a title, a line of text, and the four
+// services around a circle. Each service is a link to the services page,
+// with a short text below it that shows while the mouse is on the service
+// (or the keyboard focus), on screens wider than a tablet: see
+// .home-services__text in the styles below.
+// The circle has one solid line through its centre, with an arrow on its top
+// end, and two dashed ones. It turns so that the arrow points at the mouse:
+// src/scripts/servicesCircle.js.
 // Shared by the English and French pages. Text that differs is in the table below.
-import type { Lang } from "../../i18n/routes";
+import { routes, type Lang } from "../../i18n/routes";
 
 interface Props {
   lang: Lang;
 }
 
 const { lang } = Astro.props;
+// Each of the four services links to the services page
+const servicesPage = routes.services[lang];
 
 const t = {
   en: {
-    heading: "How I grow your business",
+    heading: "What I offer",
     intro: "The services I offer to help your business succeed online.",
     developmentLabel: "Development",
     automationLabel: "Automation",
+    // The short text below each service
+    designText: "A clear, distinctive look for your brand.",
+    developmentText: "Fast, custom-built websites and web apps.",
+    seoText: "Be found on Google and in AI answers.",
+    automationText: "Less admin: routine tasks that run themselves.",
   },
   fr: {
-    heading: "Services pour votre entreprise",
+    heading: "Ce que je propose",
     intro: "Les services que je propose pour aider votre entreprise à réussir en ligne.",
     developmentLabel: "Développement",
     automationLabel: "Automatisation",
+    designText: "Une image claire et distinctive pour votre marque.",
+    developmentText: "Des sites et applications web rapides, sur mesure.",
+    seoText: "Soyez trouvé sur Google et dans les réponses des IA.",
+    automationText: "Moins d’administratif : vos tâches courantes automatisées.",
   },
 }[lang];
 ---
@@ -33,19 +52,42 @@ const t = {
   </div>
   <div class="flex-center">
     <ul class="layout-6x6-grid home-services-grid">
-      <li class="home-services-design flex-center"><p class="home-services__label">Design</p></li>
-      <li class="home-services-development flex-center">
-        <p class="home-services__label">{t.developmentLabel}</p>
+      {/* Each service: its label, then its short text, which must come
+          straight after the label for the styles to show it */}
+      <li class="home-services__item home-services-design flex-center">
+        <p class="home-services__label">
+          <a class="home-services__link" href={servicesPage}>Design</a>
+        </p>
+        <p class="home-services__text">{t.designText}</p>
       </li>
-      <li class="home-services-seo flex-center"><p class="home-services__label">SEO</p></li>
-      <li class="home-services-automation flex-center">
-        <p class="home-services__label">{t.automationLabel}</p>
+      <li class="home-services__item home-services-development flex-center">
+        <p class="home-services__label">
+          <a class="home-services__link" href={servicesPage}>{t.developmentLabel}</a>
+        </p>
+        <p class="home-services__text home-services__text--wide">{t.developmentText}</p>
+      </li>
+      <li class="home-services__item home-services-seo flex-center">
+        <p class="home-services__label">
+          <a class="home-services__link" href={servicesPage}>SEO</a>
+        </p>
+        <p class="home-services__text">{t.seoText}</p>
+      </li>
+      <li class="home-services__item home-services-automation flex-center">
+        <p class="home-services__label">
+          <a class="home-services__link" href={servicesPage}>{t.automationLabel}</a>
+        </p>
+        <p class="home-services__text home-services__text--wide">{t.automationText}</p>
       </li>
       <li class="home-services-img flex-center" aria-hidden="true">
+        {/* The drawing is 440 units wide and high, with the circle's centre at
+            220, 220. viewBox adds 16 units on every side, which is the room
+            the ends of the line with the arrow need: they reach 36 units
+            past the circle. For a longer line, make that room larger by the
+            same amount on every side, so the centre stays in the middle. */}
         <svg
           aria-hidden="true"
           class="home-services__circle"
-          viewBox="0 0 440 440"
+          viewBox="-16 -16 472 472"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
@@ -71,8 +113,10 @@ const t = {
             stroke-dasharray="4 4"
             stroke="url(#rustic-metal)"
           />
-          <line y1="220.002" x2="440" y2="220.002" stroke-width="2" stroke="#75685b" />
-          <line x1="220" y1="440" x2="220" stroke-width="2" stroke="#75685b" />
+          {/* The line with the arrow: upright, through the centre, from one edge of the drawing to the other */}
+          <line x1="220" y1="456" x2="220" y2="-16" stroke-width="2" stroke="#75685b" />
+          {/* The arrow: a small triangle whose tip is the top end of the line above */}
+          <polygon class="home-services__arrow" points="220,-16 212,0 228,0"></polygon>
           <line
             x1="71.2929"
             y1="368.278"
@@ -96,6 +140,11 @@ const t = {
     </ul>
   </div>
 </section>
+
+<script>
+  // The circle turns so that its arrow points at the mouse: see the file for how
+  import "../../scripts/servicesCircle.js";
+</script>
 
 <!-- This component's own styles. They apply only to this component's elements; a selector in :global(...) also
      reaches elements written elsewhere. How styles are organised: src/styles/README.md -->
@@ -121,6 +170,13 @@ const t = {
       ". . automation automation . .";
   }
 
+  /* A service: its label, in the middle of its place around the circle, and
+     its short text, which is placed from this element (see
+     .home-services__text below) */
+  .home-services__item {
+    position: relative;
+  }
+
   .home-services-design {
     grid-area: design;
     min-width: 72px;
@@ -137,6 +193,77 @@ const t = {
     letter-spacing: 4%;
     color: var(--sub-heading-colour);
     text-transform: uppercase;
+  }
+
+  /* Each label is a link to the services page. It keeps the label's colour
+     and has no underline (links inside a paragraph are underlined:
+     src/styles/03-base.css). Hovered, it turns white like the site's other
+     links. */
+  .home-services__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* The short text below a service's label. It is always in the page, for
+     screen readers and search engines, and cannot be seen until its service
+     is pointed at: see "When the text shows" below.
+     - It takes no room of its own ("position: absolute"), so nothing moves
+       when it shows. "top" is where it starts: half way down the service's
+       place, where the middle of the label is, then half the label's height
+       (its text size and its line height, as set above), then a small gap.
+     - It is centred under the label, with its lines of about the same length
+       ("text-wrap: balance"). The services beside the circle have a narrow
+       place, so their text is wider than it by --text-overhang on each side:
+       nothing on a narrow screen, where the place reaches the side of the
+       screen, and up to 40px, which stops short of the circle.
+     - "pointer-events: none": the mouse passes through it, so it cannot be
+       in the way of a link, and is not shown by the mouse being on the text
+       itself. */
+  .home-services__text {
+    --text-overhang: clamp(0px, 50vw - 360px, 40px);
+
+    position: absolute;
+    top: calc(50% + var(--title-2) * var(--leading-title) / 2 + var(--space-1));
+    left: calc(var(--text-overhang) * -1);
+    right: calc(var(--text-overhang) * -1);
+    margin: 0;
+    font-size: var(--text-m);
+    text-align: center;
+    text-wrap: balance;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  /* The text of the services above and below the circle: there is room
+     beside them, so it is as wide as it needs to be to stay on one line, up
+     to most of the screen's width. One line is all there is room for between
+     "Development" and the arrow when it points up, and between "Automation"
+     and the end of the section. */
+  .home-services__text--wide {
+    left: 50%;
+    right: auto;
+    width: max-content;
+    max-width: min(90vw, 40rem);
+    translate: -50% 0;
+  }
+
+  /* When the text shows, from 801px up. On a narrower screen the circle is
+     small and the room around it too: the text under "Development" would
+     reach the arrow. Those are mostly touch screens, which have no mouse to
+     point with. */
+  @media (min-width: 801px) {
+    /* While the mouse is on the service's label... */
+    .home-services__label:hover + .home-services__text {
+      opacity: 1;
+    }
+
+    /* ...and while the label's link has the keyboard focus. A rule of its
+       own: a browser that does not know ":has" would drop the one above
+       with it. */
+    .home-services__label:has(:focus-visible) + .home-services__text {
+      opacity: 1;
+    }
   }
 
   .home-services-development {
@@ -162,32 +289,15 @@ const t = {
     max-width: 600px;
     display: block;
 
-    animation: gentle-rotate 20s infinite ease-in-out;
+    /* The circle turns about its centre. How far is set by
+       src/scripts/servicesCircle.js ("rotate", on the element itself), so
+       that the arrow points at the mouse. Without the script, or without a
+       mouse, it stays as it is drawn, with the arrow pointing up. */
     transform-origin: center;
   }
 
-  @keyframes gentle-rotate {
-    0%,
-    40% {
-      transform: rotate(0deg);
-    }
-
-    50%,
-    90% {
-      transform: rotate(180deg);
-    }
-
-    100% {
-      transform: rotate(360deg);
-    }
-  }
-
-  /* Reduced motion: the circle does not turn. This must come after the rule
-     that starts the animation, which is why it is here and not with the
-     other reduced-motion rules in src/styles/09-reduced-motion.css. */
-  @media (prefers-reduced-motion: reduce) {
-    .home-services__circle {
-      animation: none;
-    }
+  /* The arrow, in the colour of the line it is on */
+  .home-services__arrow {
+    fill: var(--metal-light);
   }
 </style>

@@ -4,10 +4,13 @@
 :root {
   /* Colour Palette */
   --white: #f7f8fa;
+  --cream: #f1eee2;
   --news-paper-gray: #e5e7df;
   --dark: #182625;
   --dark-translucent: rgb(24, 38, 37, 0.9);
   --navy: #11293f;
+  --navy-dark: #0c1e2f;
+  --brown-dark: #1f1516; /* almost black, a warm one: for text on the cream */
   --secondary-sand: #e0cca1;
   --light-gold: #e6c79a;
   --gold: #d9b282;
@@ -21,13 +24,16 @@
   --metal-light: #75685b;
 
   /* element colours */
-  --page-background: var(--navy);
+  --page-background: var(--navy-dark);
 
   /* Button colours */
 
   /* Font colours */
+  /* Every heading is the same bright gold: page titles (h1) take the first,
+     all the other headings and heading-like labels the second. A heading on
+     a light background sets its own dark colour where it is styled. */
   --title-colour: var(--bright-gold);
-  --sub-heading-colour: var(--gold);
+  --sub-heading-colour: var(--bright-gold);
   --txt-body: var(--body-colour);
 
   --font-colour-dark: var(--dark);
@@ -46,7 +52,7 @@
     "MgDisplay-Standin-Roboto", sans-serif;
   --sub-heading: var(--display);
 
-  --corner-rad: 5px;
+  --corner-rad: 4px;
   --corner-rad-lg: 20px; /* the rounded frame around screenshots */
 
   /* Micro spacing (typography & UI) */
@@ -83,6 +89,8 @@
   /* Responsive font design system */ /** Headings */
   /* clamp(var(--fs-6), 7vw, 14rem) */
   --title-hero-xl: clamp(4rem, 10vw, 11rem);
+  /* One step down from the size above: about four fifths of it at every screen width */
+  --title-hero-lg: clamp(3.5rem, 8vw, 8.75rem);
   --title-1: clamp(2.75rem, 2.167rem + 2.917vw, 4.5rem);
   --title-2: clamp(2.5rem, 2.25rem + 1.25vw, 3.25rem);
   --title-3: clamp(2rem, 1.75rem + 1.25vw, 2.75rem);

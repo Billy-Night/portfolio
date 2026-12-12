@@ -2,9 +2,10 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { business, person, service, website } from "../data/schema";
 import Header from "../components/Header.astro";
-import HomeHero from "../components/home/HomeHero.astro";
+import HomeHeroV2 from "../components/home/HomeHeroV2.astro";
+import HomeIntro from "../components/home/HomeIntro.astro";
 import HomeServices from "../components/home/HomeServices.astro";
-import HomeProjects from "../components/home/HomeProjects.astro";
+import HomeFeaturedProjects from "../components/home/HomeFeaturedProjects.astro";
 import HomeProcess from "../components/home/HomeProcess.astro";
 import HomeReviews from "../components/home/HomeReviews.astro";
 import HomeContact from "../components/home/HomeContact.astro";
@@ -33,10 +34,13 @@ const jsonLd = [website("en"), business("en"), person("en"), service("en")];
 >
   <Header lang="en" route="home" />
   <main id="main-content">
-    <HomeHero lang="en" />
-    <HomeServices lang="en" />
+    <HomeHeroV2 lang="en" />
+    {/* A shared pin reveals services, then featured projects: see HomeIntro.astro */}
+    <HomeIntro lang="en">
+      <HomeServices lang="en" />
+      <HomeFeaturedProjects slot="featured" lang="en" />
+    </HomeIntro>
     <div class="gradient"></div>
-    <HomeProjects lang="en" />
     <HomeProcess lang="en" />
     <div class="gradient"></div>
     <HomeReviews lang="en" />

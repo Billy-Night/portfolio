@@ -1,0 +1,722 @@
+---
+// The homepage hero, second version: a section as tall as the screen, with the
+// contour map of the Gouf de Capbreton as its background. In its centre are a
+// large line that is typed out and changes ("Websites that win customers", then two
+// others: see "The typed line" in the styles below), the page title under it,
+// as a small line, and a button to the contact page under the title. In its
+// bottom right corner, on the land, a line says who the site is by: it is
+// typed out when the page opens (see "The typewriter" in the styles below).
+// When the page is scrolled down, the typed line, the title and the button
+// float up and off the top of the screen, ahead of the rest of the hero: see
+// "The float" in the styles below.
+//
+// The typed line is not the page's title (its <h1>): the title is the small
+// line, whose words never change and say what the page is about, which is
+// what a search engine reads a title for.
+// Shared by the English and French pages. Text that differs is in the table below.
+//
+// The map is src/assets/art/gouf-de-capbreton-lines.svg, written into the page
+// as code so that its lines can be styled and animated. It holds, in order:
+// - two groups of depth contours, .minor (the fine ones) and .major (the
+//   heavier ones). Each contour is a path of its own, so that each can be
+//   drawn and moved by itself;
+// - one path, .land: the coast and the land behind it;
+// - a group, .capbreton: the label of Capbreton.
+// The file has no styles of its own: they are all in the block below. A
+// <style> inside the file would apply to every drawing on the page.
+//
+// The label is the end of the file, from <g class="capbreton">. It is part of
+// the drawing, so it stays by Capbreton at every screen size.
+// - transform="translate(1768 600)" is Capbreton itself: across and down, in
+//   the drawing's units. The label's two lines of text are placed from that
+//   point. The hero shows about 50 units of land to the right of it (see
+//   mapRight below).
+// - For each line of text, x is its centre (0 is straight below Capbreton)
+//   and y the line its letters stand on: 143 and 171 units below Capbreton.
+//   Much higher than that, and on a small phone the start of the label
+//   reaches the sea, where its dark text cannot be read.
+// - Their font, sizes and colour are in the styles below. The label does not
+//   shrink with the map below a size that can be read: see .capbreton__label
+//   there.
+//
+// The first version stays in HomeHero.astro (built on Hero.astro, which the
+// About page also uses): its words, portrait and buttons are there to copy
+// from. To put it back, change <HomeHeroV2> to <HomeHero> in
+// src/pages/index.astro and src/pages/fr/index.astro.
+import GoufMap from "../../assets/art/gouf-de-capbreton-lines.svg";
+import { routes, type Lang } from "../../i18n/routes";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const t = {
+  en: {
+    // The typed line: every line starts with the same words, which are typed
+    // once and stay, and has its own ending. They are shown in this order,
+    // round and round. Add, remove or reword endings freely: nothing else
+    // needs to change.
+    headlineStart: "Websites that",
+    headlineEndings: ["win customers", "rank on Google", "save you time"],
+    title: "Web designer in Capbreton: custom-built websites for local businesses",
+    byline: "By Billy Nightingale - Web Designer",
+  },
+  fr: {
+    headlineStart: "Des sites web qui",
+    headlineEndings: ["attirent des clients", "sortent sur Google", "font gagner du temps"],
+    // \u00a0 is a space that a line never ends at: it keeps the colon with the word before it
+    title: "Web designer à Capbreton\u00a0: sites web sur mesure pour les entreprises locales",
+    byline: "Par Billy Nightingale - Web Designer",
+  },
+}[lang];
+
+// The typed line's lines in full, and three numbers of characters: in the
+// first line, in the longest line, and in the longest part of a line (its
+// start or its ending: on a phone the two are one above the other). The
+// styles work out from them how large the text can be (see .hero__headline
+// below).
+const headlines = t.headlineEndings.map((ending) => `${t.headlineStart} ${ending}`);
+const longestHeadline = Math.max(...headlines.map((line) => line.length));
+const longestPart = Math.max(
+  t.headlineStart.length,
+  ...t.headlineEndings.map((ending) => ending.length),
+);
+
+// How much land the map shows. The drawing is 1920 wide and 1080 high, in its
+// own units, and the hero's bottom right corner is placed on the point given
+// here. The coast runs at about 1765 across (the right side) and 930 down
+// (the lowest part of the bottom), so what lies beyond those is land:
+// - a smaller number shows less land: 1765 and 930 leave almost none;
+// - 1920 and 1080 show all of it.
+// The styles below need the same two numbers, to work out how large the map is
+// on screen: if these change, change them in --map-zoom-out too, and the 52 in
+// the label's rule (it is mapRight less 1768, where Capbreton is).
+const mapRight = 1820;
+const mapBottom = 990;
+---
+
+<section class="hero" id="intro">
+  {/* Decoration: hidden from screen readers, with its title.
+      viewBox is the part of the drawing to show, up to the point set above.
+      preserveAspectRatio holds that part by its bottom right corner, where the land is: see .hero__map below. */}
+  <GoufMap
+    class="hero__map"
+    viewBox={`0 0 ${mapRight} ${mapBottom}`}
+    preserveAspectRatio="xMaxYMax slice"
+    aria-hidden="true"
+  />
+  {/* The typed line and the title: one group, so that they are placed and moved together */}
+  <div class="hero__heading">
+    {/* The typed line. It is written twice:
+        - once for screen readers, all the lines at once, as plain sentences
+          that never change ("visually-hidden": not shown on screen);
+        - once for the screen, hidden from screen readers (aria-hidden), which
+          would otherwise read every character as it is typed. The page holds
+          the first line, in two parts with nothing between them: its start,
+          with the space that follows it, and its ending.
+          src/scripts/heroHeadline.js types it and the others. data-phrases
+          is the lines, and data-keep how many characters at the start are
+          never deleted (the start and its space). data-first, data-start
+          and data-ending are the first line again, whole and in its two
+          parts, for the styles: see .hero__headline-box below. */}
+    <p
+      class="hero__headline"
+      style={`--first:${headlines[0].length};--longest:${longestHeadline};--longest-part:${longestPart}`}
+    >
+      <span class="visually-hidden">{headlines.join(". ")}.</span>
+      <span
+        class="hero__headline-box"
+        aria-hidden="true"
+        data-first={headlines[0]}
+        data-start={t.headlineStart}
+        data-ending={t.headlineEndings[0]}
+        ><span
+          class="hero__headline-typed"
+          data-phrases={JSON.stringify(headlines)}
+          data-keep={t.headlineStart.length + 1}
+          ><span class="hero__headline-start">{`${t.headlineStart} `}</span
+          ><span class="hero__headline-ending">{t.headlineEndings[0]}</span></span
+        ></span
+      >
+    </p>
+    {/* The title, word by word, so that a word with a hyphen ("custom-built")
+        can be kept whole: left to itself the browser may end a line at the
+        hyphen. The text is the same as written in the table above. */}
+    <h1 class="hero__title">
+      {t.title.split(" ").map((word, i) => (
+        <>
+          {i > 0 && " "}
+          {word.includes("-") ? <span class="hero__title-word">{word}</span> : word}
+        </>
+      ))}
+    </h1>
+  </div>
+  {/* The button's look is the site's secondary button (src/styles/05-buttons.css).
+      Its word is the same in English and French. */}
+  <a class="btn__second btn__second--light hero__button" href={routes.contact[lang]}>Contact</a>
+  {/* --chars is how many characters the line has: the typewriter in the styles
+      types one at a time, and needs to know how many there are. */}
+  <p class="hero__byline" style={`--chars:${t.byline.length}`}>
+    <span class="hero__byline-text">{t.byline}</span>
+  </p>
+</section>
+
+<script>
+  // The typed line: typed out when the page opens, then changed, round and
+  // round. See the file for how.
+  import "../../scripts/heroHeadline.js";
+  // The opening animation: the title is uncovered from its bottom edge up,
+  // the contour lines are drawn out from Capbreton and its label fades in.
+  // See the file for how.
+  import "../../scripts/heroIntro.js";
+  // The contour lines follow the mouse and spring back: see the file for how
+  import "../../scripts/heroMap.js";
+</script>
+
+<!-- This component's own styles. They apply only to this component's elements.
+     How styles are organised: src/styles/README.md -->
+<style>
+  /* Full height: the hero fills the first screen, from the very top. It starts
+     behind the header, whose bar is see-through, so the map shows around the
+     logo and the menu button. It grows if its content needs more.
+     Its content is centred across, in three rows, of the part below the
+     header: the typed line and the title are the middle row, and the rows
+     above and below it share the space that is left equally ("1fr" each), so
+     the two are in the centre down the hero. The button is at the top of the
+     row below it. */
+  .hero {
+    /* The height of the header's bar (src/components/Header.astro) */
+    --header-height: 79px;
+    position: relative;
+    /* Keeps the map, which is placed behind the content, in front of the page's background */
+    isolation: isolate;
+    /* Pulls the hero up behind the header, which comes before it on the page */
+    margin-top: calc(-1 * var(--header-height));
+    /* The first line is for browsers that do not know "svh": the screen's
+       height while a phone's address bar is showing, so the hero does not
+       change size when the bar slides away */
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: var(--padding-hor-section) var(--page-gutter);
+    /* The extra space at the top keeps the content clear of the header */
+    padding-top: calc(var(--header-height) + var(--padding-hor-section));
+    display: grid;
+    grid-template-rows: 1fr auto 1fr;
+    place-items: center;
+  }
+
+  /* The typed line, the title and the button sit a little above the centre:
+     they are moved up by 15% of the screen's height, which is the hero's
+     height. A browser that does not know "svh" leaves them where the rows
+     put them. */
+  .hero__heading,
+  .hero__button {
+    transform: translateY(-15svh);
+  }
+
+  /* The typed line and the title, one above the other, centred (on a phone
+     they are against the left side: see "Phones" below) */
+  .hero__heading {
+    grid-row: 2;
+    display: grid;
+    justify-items: center;
+    row-gap: var(--space-3);
+    text-align: center;
+  }
+
+  /* The typed line. It has the look of the site's h1 (src/styles/03-base.css)
+     at the large hero size, and stays on one line.
+     Its size. Every line starts at the same place, the left side of the
+     first line, which is centred on the screen (see .hero__headline-box
+     below), so a longer line reaches further to the right. On a narrow
+     screen the hero size would push the longest line off the screen, so
+     there the size is worked out from the screen's width: the longest line
+     has, from the middle of the screen to the right side less the page's
+     gutter, to fit what it has more than half the first line. --first and
+     --longest are how many characters those two lines have, written in the
+     page, and 0.36 is the width of one character of this font with its
+     spacing, in text sizes: a little more than the widest line measured
+     needs (0.34). */
+  .hero__headline {
+    margin: 0;
+    font-family: var(--display);
+    font-size: min(
+      var(--title-hero-lg),
+      (50vw - var(--page-gutter)) / ((var(--longest) - var(--first) / 2) * 0.36)
+    );
+    line-height: var(--leading-title);
+    letter-spacing: 6%;
+    color: var(--title-colour);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* The place of the typed line: a box as wide and as high as the first
+     line, which is what the page places. The box is given that size by the
+     first line itself, written by the styles from data-first and not shown
+     ("visibility: hidden" keeps its room). */
+  .hero__headline-box {
+    position: relative;
+    display: inline-block;
+  }
+
+  .hero__headline-box::before {
+    content: attr(data-first);
+    visibility: hidden;
+  }
+
+  /* What is typed: laid over the box from its left side, so its start never
+     moves, whatever follows it. A longer line simply runs out of the box on
+     the right. */
+  .hero__headline-typed {
+    position: absolute;
+    inset: 0 auto 0 0;
+  }
+
+  /* The two parts of what is typed. "white-space: pre" keeps the space after
+     the start while nothing follows it yet. */
+  .hero__headline-start,
+  .hero__headline-ending {
+    white-space: pre;
+  }
+
+  /* The cursor: a thin bar after the last character, as tall as a capital
+     letter. It is there only while the script runs, which puts it on the
+     part that is being typed and says what it does (data-cursor): it is
+     steady while a line is typed or deleted, and blinks while the line
+     waits. */
+  .hero__headline-start[data-cursor]::after,
+  .hero__headline-ending[data-cursor]::after {
+    content: "";
+    display: inline-block;
+    width: 0.04em;
+    height: 0.72em;
+    margin-left: 0.08em;
+    background-color: currentColor;
+  }
+
+  .hero__headline-start[data-cursor="blink"]::after,
+  .hero__headline-ending[data-cursor="blink"]::after {
+    animation: hero-byline-blink 0.8s steps(1) infinite;
+  }
+
+  /* The title (the page's h1), as a small line under the typed line: its
+     font and colour are the site's own for an h1 (src/styles/03-base.css),
+     at a small heading's size. */
+  .hero__title {
+    margin: 0;
+    font-size: var(--title-5);
+    text-wrap: balance;
+  }
+
+  /* A word of the title with a hyphen in it: never cut in two at the hyphen */
+  .hero__title-word {
+    white-space: nowrap;
+  }
+
+  /* The button to the contact page, under the title: at the top of the row
+     below it, with a space between the two. */
+  .hero__button {
+    grid-row: 3;
+    align-self: start;
+    margin-top: var(--gap-lg);
+  }
+
+  /* Phones: the typed line, the title and the button are against the left
+     side, near the top of the hero, with their text aligned to the left.
+     - The rows: the typed line with the title, then the button, each as high
+       as it is, and the space that is left below them. They are no longer
+       moved up, as the rows already put them near the top; the margin is
+       the space between the header and the typed line.
+     - The typed line is on two lines, its start above its ending, so that it
+       can stay large: the ending is a block of its own. The box that keeps
+       its place is given the same two lines ("\A" is a line break, which
+       "white-space: pre" keeps).
+     - Its size is worked out from the screen's width less the page's
+       gutters, which the longest of those parts has to fit in
+       (--longest-part is how many characters it has, written in the page). */
+  @media (max-width: 600px) {
+    .hero {
+      grid-template-rows: auto auto 1fr;
+      justify-items: start;
+    }
+
+    .hero__heading,
+    .hero__button {
+      transform: none;
+    }
+
+    .hero__heading {
+      justify-items: start;
+      margin-top: var(--space-6);
+      text-align: left;
+    }
+
+    .hero__headline {
+      font-size: min(
+        var(--title-hero-lg),
+        (100vw - 2 * var(--page-gutter)) / (var(--longest-part) * 0.36)
+      );
+    }
+
+    .hero__headline-box::before {
+      content: attr(data-start) "\A" attr(data-ending);
+      white-space: pre;
+    }
+
+    .hero__headline-ending {
+      display: block;
+    }
+  }
+
+  /* Who the site is by: one line in the hero's bottom right corner, on the
+     land, in the dark brown made for text on it. It is in the site's
+     typewriter font, in which every character has the same width: the
+     typewriter below depends on that.
+     It stays on one line. On a phone the site's text size is too large for
+     the line to fit across the screen, so there the size follows the screen's
+     width: 4vw, which is smaller than the text size on screens narrower than
+     400px.
+     It is placed from the hero's own corner, and is not part of the rows
+     that hold the title and the button. It is close to the bottom edge
+     because the land along the bottom is a thin strip: about 33px high on
+     the smallest phone, where the line and the space below it take 27px. */
+  .hero__byline {
+    position: absolute;
+    right: var(--page-gutter);
+    bottom: var(--space-3);
+    margin: 0;
+    font-family: var(--mono);
+    font-size: min(var(--text-base), 4vw);
+    line-height: var(--leading-title);
+    color: var(--brown-dark);
+    white-space: nowrap;
+  }
+
+  /* The text is a block of its own inside the line, as wide as its characters */
+  .hero__byline-text {
+    display: block;
+  }
+
+  /* The typewriter's cursor: a thin bar as tall as the line, at its left end.
+     It shows only while the typewriter runs (below). */
+  .hero__byline::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 2px;
+    background-color: currentColor;
+    opacity: 0;
+  }
+
+  /* The typewriter. When the page opens the line is typed out, one character
+     at a time from the left, behind a cursor. The cursor then blinks three
+     times and goes. It needs no script.
+     - --type-start is how long after the page opens the typing starts: long
+       enough for the title to have been revealed first.
+     - --type-speed is the time each character takes, and --type-duration the
+       time for the whole line (--chars, how many characters it has, is
+       written in the page).
+     How it works. The text is in its place from the start, and what shows of
+     it is cut off on the right ("clip-path", as for the title). "steps" makes
+     that cut move in jumps and not smoothly: as many jumps as there are
+     characters, and so one character's width at a time, as every character
+     is as wide as the next. The cursor moves in the same jumps: "1ch" is the
+     width of one character.
+     The cursor has three animations: it moves with the typing and shows
+     for as long, then it blinks. When the last has ended it is hidden again,
+     as its own rule above leaves it.
+     Only for visitors who have not asked for reduced motion: everyone else
+     sees the whole line at once, with no cursor. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__byline {
+      --type-start: 1.2s;
+      --type-speed: 0.07s;
+      --type-duration: calc(var(--chars) * var(--type-speed));
+    }
+
+    /* "backwards" keeps the text cut off while it waits for its start */
+    .hero__byline-text {
+      animation: hero-byline-type var(--type-duration) steps(var(--chars)) var(--type-start)
+        backwards;
+    }
+
+    /* "forwards" leaves the cursor at the end of the line once it has moved
+       there. The "3" is how many times it blinks, and 0.8s how long one blink
+       takes. */
+    .hero__byline::after {
+      animation:
+        hero-byline-cursor var(--type-duration) steps(var(--chars)) var(--type-start) forwards,
+        hero-byline-cursor-show var(--type-duration) var(--type-start),
+        hero-byline-blink 0.8s steps(1) calc(var(--type-start) + var(--type-duration)) 3;
+    }
+  }
+
+  /* The background: the depth contours of the Gouf de Capbreton. The map
+     covers the hero at every screen size and keeps its own proportions.
+     It is held by its bottom right corner, so the land, which runs along the
+     bottom and up the right side, stays on screen: a narrow screen cuts the
+     drawing off on the left, a wide one at the top. That is the
+     preserveAspectRatio="xMaxYMax slice" on the <GoufMap> above ("xMax" and
+     "YMax" hold the right and the bottom, "slice" covers and crops).
+     How much land shows is set at the top of this file (mapRight, mapBottom). */
+  .hero__map {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    /* The contour lines take this colour. The land has its own, below. */
+    color: var(--white);
+    /* The pointer passes through, so the drawing's title never shows as a tooltip */
+    pointer-events: none;
+    /* How much the label of Capbreton is enlarged, so that it does not get
+       too small when the map does (see .capbreton__label below). Not at all
+       here: the rule that follows works it out. */
+    --label-scale: 1;
+  }
+
+  /* --map-zoom-out is how many of the drawing's units share one pixel of the
+     screen: 1 when the map is shown at its own size, 2 at half that size. The
+     map covers the hero, so its 1820 units (mapRight, at the top of this
+     file) fill the screen's width, or its 990 (mapBottom) fill the screen's
+     height, whichever shows it larger. CSS cannot divide a length by a
+     length, so each division is written tan(atan2(a, b)), which gives the
+     same number as a / b.
+     --label-scale then makes up for it: the label is enlarged by as much as
+     the map is reduced, and not at all while the map is at its own size or
+     larger.
+     @supports: a browser from before 2023 does not know these functions. It
+     keeps the 1 above, and the label simply follows the map. */
+  @supports (scale: tan(atan2(1px, 1px))) {
+    .hero__map {
+      --map-zoom-out: min(tan(atan2(1820px, 100vw)), tan(atan2(990px, 100svh)));
+      --label-scale: max(1, var(--map-zoom-out));
+    }
+  }
+
+  /* The lines. They are written in the file, not here, so each selector needs
+     :global(...) to reach them (see src/styles/README.md). */
+  .hero__map :global(path) {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* The fine contours: the more numerous lines. This rule and the next are
+     on the group that holds them: the thickness passes down to each line, and
+     the group is made see-through as a whole. */
+  .hero__map :global(.minor) {
+    stroke-width: 1;
+    opacity: 0.08;
+  }
+
+  /* The heavier contours, which run close together */
+  .hero__map :global(.major) {
+    stroke-width: 1.6;
+    opacity: 0.1;
+  }
+
+  /* The land: the coast line and the shape it closes, both in the same colour */
+  .hero__map :global(.land) {
+    fill: var(--cream);
+    stroke: var(--cream);
+    stroke-width: 2;
+  }
+
+  /* The label of Capbreton, on the land below the place itself, where the
+     head of the canyon meets the coast. Its text and its place are in the
+     map's file (see the top of this file).
+     It keeps a size that can be read. On a large screen it grows with the
+     map. On a smaller one, where the map is shown below its own size, it
+     stops shrinking: it is enlarged by as much as the map is reduced
+     (--label-scale, set on the map above), so one of its units is never less
+     than one pixel of the screen. The sizes below are therefore the smallest
+     the text is ever shown at, in pixels. It is enlarged from Capbreton, so
+     it also moves further below it, where more land shows.
+     Once enlarged it can be too wide for the land shown to the right of
+     Capbreton, so it is also moved left, just far enough to stay on the
+     screen. The screen ends 52 units of the map to the right of Capbreton,
+     which is 52 / --label-scale of the label's own units, and the label
+     needs 53.8 of them: half the width of its longer line (45.8) and a
+     margin (8). When there is room, min() leaves it centred below Capbreton. */
+  .hero__map :global(.capbreton__label) {
+    fill: var(--brown-dark);
+    font-family: var(--display);
+    transform: scale(var(--label-scale)) translateX(min(0px, 52px / var(--label-scale) - 53.8px));
+  }
+
+  /* Never under 15px on screen (see above). Larger, and the 45.8 above must
+     grow with it: this line of text is 6.1 times its font size wide. */
+  .hero__map :global(.capbreton__coordinates) {
+    font-size: 15px;
+  }
+
+  .hero__map :global(.capbreton__name) {
+    font-size: 26px;
+    letter-spacing: 0.04em;
+  }
+
+  /* The opening animation. When the page opens, src/scripts/heroIntro.js
+     uncovers the title from its bottom edge up, draws the contour lines out
+     from Capbreton and fades in its label. Until that script is ready, the
+     title, the contours and the label are kept hidden here, from the very
+     first moment, so they are never seen and then hidden again.
+     Each cover is an animation that holds its element hidden for as long as
+     it runs, and it ends by itself after four seconds: if the script never
+     arrives, everything shows anyway. The script removes them sooner. Four
+     seconds is longer than the three the browser waits for the title's font
+     (src/styles/02-fonts.css).
+     The typed line is kept hidden in the same way, until
+     src/scripts/heroHeadline.js starts typing it.
+     Only where the animation plays: with scripts switched on, and for
+     visitors who have not asked for reduced motion. Everyone else sees the
+     typed line's first line, the title, the contours and the label at once.
+     So does a browser from before 2024, which does not know "scripting". */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .hero__headline-typed {
+      animation: hero-headline-wait 4s;
+    }
+
+    .hero__title {
+      animation: hero-title-wait 4s;
+    }
+
+    .hero__map :global(.minor),
+    .hero__map :global(.major),
+    .hero__map :global(.capbreton__label) {
+      animation: hero-map-wait 4s;
+    }
+  }
+
+  /* The float. When the page is scrolled down, the typed line with the title,
+     and the button, rise faster than the page, so they float up and off the
+     top of the screen ahead of the rest of the hero. They move together: the
+     space between them stays the same. It needs no script: the browser ties the animation
+     "hero-float" (at the end of this block) to how far the page has been
+     scrolled, in place of time.
+     - animation-timeline: scroll(root block) is that tie: the animation's
+       progress is the page's scroll, down the page.
+     - animation-range is the part of the scroll it plays over: from the top
+       of the page to one screen's height further down, which is the hero's
+       height. So it starts with the first pixel scrolled, and ends when the
+       hero has left the screen.
+     - "linear" keeps their speed even, and "both" holds the last position
+       once the hero is past.
+     - --hero-float is how far they have been moved, on top of the scroll
+       itself, by the end. A larger number is a faster float. At 50svh they
+       have risen by half a screen's height more than the page when the page
+       has been scrolled by one screen, so they move at one and a half times
+       the page's speed.
+     The movement is written with "translate", which is added to the
+     "transform" that places the title and the button: neither replaces the
+     other.
+     Only for visitors who have not asked for reduced motion, and only in a
+     browser that knows these properties (all the current ones do, since
+     2026). Elsewhere the title and the button simply scroll with the page. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      .hero__heading,
+      .hero__button {
+        --hero-float: 50svh;
+        animation: hero-float linear both;
+        /* These two come after "animation", which would reset them */
+        animation-timeline: scroll(root block);
+        animation-range: 0px 100svh;
+      }
+    }
+  }
+
+  /* A very short screen, such as a phone held sideways. There is not enough
+     land below Capbreton for the label at a size that can be read, so it is
+     left out. The strip of land along the bottom is thinner too, about 24px,
+     so the byline sits closer to the bottom edge, in a line box no taller
+     than its letters. */
+  @media (max-height: 400px) {
+    .hero__byline {
+      bottom: var(--space-1);
+      line-height: 1;
+    }
+
+    .hero__map :global(.capbreton__label) {
+      display: none;
+    }
+  }
+
+  /* The title covered: the visible part's top edge is moved all the way down
+     to the bottom, so nothing of it shows. The script looks for this name,
+     and for the next one. */
+  @keyframes hero-title-wait {
+    from,
+    to {
+      clip-path: inset(100% 0% 0% 0%);
+    }
+  }
+
+  /* The typed line hidden. The script looks for this name too. */
+  @keyframes hero-headline-wait {
+    from,
+    to {
+      visibility: hidden;
+    }
+  }
+
+  /* A part of the map hidden: a group of contours, or the label */
+  @keyframes hero-map-wait {
+    from,
+    to {
+      visibility: hidden;
+    }
+  }
+
+  /* The typewriter: the text from nothing showing to all of it. The second
+     number is how much is cut off on the right. */
+  @keyframes hero-byline-type {
+    from {
+      clip-path: inset(0% 100% 0% 0%);
+    }
+    to {
+      clip-path: inset(0% 0% 0% 0%);
+    }
+  }
+
+  /* The cursor from the start of the line to its end */
+  @keyframes hero-byline-cursor {
+    from {
+      translate: 0;
+    }
+    to {
+      translate: calc(var(--chars) * 1ch);
+    }
+  }
+
+  /* The cursor showing, for as long as this runs */
+  @keyframes hero-byline-cursor-show {
+    from,
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* One blink: the cursor shows for the first half and is hidden for the second */
+  @keyframes hero-byline-blink {
+    0% {
+      opacity: 1;
+    }
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* The float: where the title and the button have got to when the hero has
+     left the screen. Each starts from where it is, so only the end is given. */
+  @keyframes hero-float {
+    to {
+      translate: 0 calc(-1 * var(--hero-float));
+    }
+  }
+</style>

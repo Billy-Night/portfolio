@@ -1,0 +1,455 @@
+---
+// A GSAP-driven fan of projects. Native scrolling and links remain available
+// without JavaScript; Draggable adds dragging, momentum, and continuous looping.
+import { Image } from "astro:assets";
+import { clientProjects, webApps } from "../../data/projects";
+import { projectPaths, routes, type Lang } from "../../i18n/routes";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = {
+  en: {
+    heading: "Featured projects",
+    explore: "Click and drag to explore",
+    touch: "Swipe to explore",
+    previous: "Previous project",
+    next: "Next project",
+    choose: "Choose a project",
+    view: "View the project",
+    visit: "Visit the website",
+    discuss: "Let’s talk about it",
+    slide: "of",
+    carousel: "carousel",
+    slideRole: "slide",
+    clientResults: [
+      "Every booking in the right place.",
+      "A faster website. A new online shop.",
+      "A new practice, ready for online bookings.",
+      "From first website to online shop.",
+    ],
+    appResults: [
+      "A place to keep every surf trip.",
+      "The weather, with your next session in mind.",
+      "Business cards made for a digital world.",
+    ],
+  },
+  fr: {
+    heading: "Projets à la une",
+    explore: "Cliquez et faites glisser pour explorer",
+    touch: "Faites glisser pour explorer",
+    previous: "Projet précédent",
+    next: "Projet suivant",
+    choose: "Choisir un projet",
+    view: "Voir le projet",
+    visit: "Voir le site",
+    discuss: "Parlons-en",
+    slide: "sur",
+    carousel: "carrousel",
+    slideRole: "diapositive",
+    clientResults: [
+      "Chaque réservation au bon endroit.",
+      "Un site plus rapide. Une nouvelle boutique en ligne.",
+      "Un nouveau cabinet, prêt pour la réservation en ligne.",
+      "Un premier site et une boutique en ligne.",
+    ],
+    appResults: [
+      "Un carnet pour garder chaque session de surf.",
+      "La météo pensée pour votre prochaine session.",
+      "La carte de visite à l’heure du numérique.",
+    ],
+  },
+}[lang];
+
+const clients = clientProjects.map((project, index) => ({
+  name: project.name[lang].split(" - ")[0],
+  result: t.clientResults[index],
+  photo: project.photo,
+  alt: project.photoAlt[lang],
+  href: project.page ? projectPaths(project.page.slug)[lang] : project.liveUrl!,
+  link: project.page ? t.view : t.visit,
+}));
+const apps = webApps.map((app, index) => {
+  return {
+    name: app.name[lang],
+    result: t.appResults[index],
+    photo: app.photo,
+    alt: app.photoAlt[lang],
+    href: app.page ? projectPaths(app.page.slug)[lang] : (app.liveUrl ?? routes.contact[lang]),
+    link: app.page ? t.view : app.liveUrl ? t.visit : t.discuss,
+  };
+});
+
+// Monkey Mood starts in the centre, with two projects on either side.
+const projects = [apps[1], clients[3], clients[0], clients[1], clients[2], apps[0], apps[2]];
+const initial = 2;
+---
+
+<section
+  class="home-featured-projects"
+  id="featured-projects"
+  aria-labelledby="featured-projects-heading"
+  aria-roledescription={t.carousel}
+  data-featured-gallery
+  data-initial={initial}
+>
+  <header class="featured-projects__header">
+    <h2 id="featured-projects-heading">{t.heading}</h2>
+    <p class="featured-projects__hint">
+      <span class="featured-projects__hint-mouse">{t.explore}</span>
+      <span class="featured-projects__hint-touch">{t.touch}</span>
+    </p>
+  </header>
+
+  <div class="featured-projects__controls" data-gallery-controls hidden>
+    <button
+      type="button"
+      class="featured-projects__arrow"
+      data-gallery-previous
+      aria-label={t.previous}
+    >
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M19 12H5m6-6-6 6 6 6" />
+      </svg>
+    </button>
+    <nav class="featured-projects__markers" aria-label={t.choose}>
+      {projects.map((project, index) => <button
+        type="button"
+        class="featured-projects__marker"
+        data-gallery-marker={index}
+        aria-label={project.name}
+        aria-current={index === initial ? "true" : undefined}
+      >
+        <span></span>
+      </button>)}
+    </nav>
+    <button type="button" class="featured-projects__arrow" data-gallery-next aria-label={t.next}>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M5 12h14m-6-6 6 6-6 6" />
+      </svg>
+    </button>
+  </div>
+
+  <div class="featured-projects__track" data-gallery-track role="group" aria-label={t.heading}>
+    {projects.map((project, index) => <div
+      class="featured-projects__slide"
+      data-gallery-slide
+      data-index={index}
+      role="group"
+      aria-roledescription={t.slideRole}
+      aria-label={`${index + 1} ${t.slide} ${projects.length}: ${project.name}`}
+    >
+      <a class="featured-projects__card" href={project.href} draggable="false" data-gallery-card>
+        <Image
+          src={project.photo}
+          alt={project.alt}
+          widths={[360, 600, 900, 1200]}
+          sizes="(max-width: 800px) 57.6vw, (max-width: 960px) 231px, (max-width: 1933px) 24vw, 464px"
+          quality={80}
+          loading="lazy"
+          draggable="false"
+        />
+        <span class="visually-hidden">{project.name}</span>
+      </a>
+    </div>)}
+  </div>
+
+  <div class="featured-projects__details">
+    {projects.map((project, index) => <div data-gallery-detail hidden={index !== initial}>
+      <h3>{project.name}</h3>
+      <p>{project.result}</p>
+      <a class="featured-projects__link" href={project.href}>
+        {project.link}<span class="visually-hidden">: {project.name}</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>)}
+  </div>
+  <p
+    class="visually-hidden"
+    data-gallery-status
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+  ></p>
+</section>
+
+<script>
+  import "../../scripts/featuredProjects.js";
+</script>
+
+<style>
+  .home-featured-projects {
+    --project-slot: clamp(18rem, 30vw, 36.25rem);
+    --project-width: calc(var(--project-slot) * 0.8);
+    --project-step: calc(var(--project-slot) * 0.82);
+    --project-gap: clamp(1rem, 2vw, 2rem);
+    position: relative;
+    min-inline-size: 0;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding-block: clamp(5rem, 9svh, 7rem) 6rem;
+    isolation: isolate;
+    overflow-anchor: none;
+    background-color: var(--cream);
+    color: var(--brown-dark);
+    color-scheme: light;
+  }
+
+  .featured-projects__header {
+    position: relative;
+    z-index: 1;
+    padding-inline: var(--page-gutter);
+    text-align: center;
+  }
+
+  .featured-projects__header h2 {
+    color: inherit;
+    font: 400 0.875rem / 1.4 var(--mono);
+    letter-spacing: 0.12em;
+  }
+
+  .featured-projects__hint {
+    margin-block: var(--gap-md) 0;
+    font-size: var(--text-l);
+    font-weight: 600;
+  }
+
+  .featured-projects__hint-touch {
+    display: none;
+  }
+
+  /* A native scrolling row before the GSAP enhancement is ready. */
+  .featured-projects__track {
+    position: relative;
+    display: flex;
+    gap: var(--project-gap);
+    padding-inline: max(0px, (100% - var(--project-step)) / 2);
+    padding-block-start: var(--gap-lg);
+    block-size: clamp(25rem, 76svh, 50rem);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y pinch-zoom;
+    cursor: grab;
+  }
+
+  .featured-projects__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .featured-projects__track[data-dragging] {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+  }
+
+  .featured-projects__track[data-gallery-enhanced] {
+    overflow: clip;
+    scroll-snap-type: none;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .featured-projects__track[data-gallery-enhanced] .featured-projects__slide {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-start: var(--gap-lg);
+    inline-size: var(--project-step);
+  }
+
+  .featured-projects__slide {
+    position: relative;
+    flex: 0 0 var(--project-step);
+    display: flex;
+    justify-content: center;
+    align-items: start;
+    min-inline-size: 0;
+    scroll-snap-align: center;
+  }
+
+  .featured-projects__card {
+    display: block;
+    inline-size: var(--project-width);
+    flex-shrink: 0;
+    aspect-ratio: 1.45;
+    border-radius: 48% 48% 10% 10% / 12% 12% 10% 10%;
+    transform-origin: center;
+    cursor: inherit;
+    -webkit-user-drag: none;
+  }
+
+  .featured-projects__card :global(img) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    filter: drop-shadow(0 0.75rem 1rem rgb(12 30 47 / 0.22));
+    pointer-events: none;
+  }
+
+  .featured-projects__details {
+    position: relative;
+    z-index: 1;
+    inline-size: min(100%, 46rem);
+    min-block-size: 12rem;
+    margin-inline: auto;
+    margin-block-start: clamp(-16rem, -24svh, -10rem);
+    padding-inline: var(--page-gutter);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .featured-projects__details h3 {
+    color: inherit;
+    font: 600 var(--text-l) / 1.4 var(--sans);
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  .featured-projects__details p {
+    min-block-size: 2.7em;
+    margin-block: var(--space-2) var(--gap-md);
+    font-size: clamp(1.25rem, 1rem + 0.8vw, 2rem);
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .featured-projects__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-5);
+    min-block-size: 3.25rem;
+    padding: var(--space-3) var(--space-5);
+    border: 1px solid currentColor;
+    border-radius: var(--corner-rad);
+    color: var(--brown-dark);
+    font-weight: 600;
+    pointer-events: auto;
+  }
+
+  .featured-projects__link:hover {
+    background-color: var(--navy-dark);
+    border-color: var(--navy-dark);
+    color: var(--cream);
+  }
+
+  .featured-projects__controls {
+    position: absolute;
+    z-index: 2;
+    inset-inline: 0;
+    inset-block-end: var(--space-6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gap-sm);
+  }
+
+  .featured-projects__controls[hidden],
+  .featured-projects__details [hidden] {
+    display: none;
+  }
+
+  .featured-projects__arrow {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: var(--space-2);
+    border: 1px solid currentColor;
+    border-radius: var(--corner-rad);
+    background: transparent;
+    color: var(--brown-dark);
+    cursor: pointer;
+  }
+
+  .featured-projects__arrow svg {
+    inline-size: 1.25rem;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+
+  .featured-projects__arrow:hover {
+    background-color: var(--navy-dark);
+    color: var(--cream);
+  }
+
+  .featured-projects__markers {
+    display: flex;
+  }
+
+  .featured-projects__marker {
+    display: grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--brown-dark);
+    cursor: pointer;
+  }
+
+  .featured-projects__marker span {
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .featured-projects__marker[aria-current="true"] span {
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    background: currentColor;
+  }
+
+  .featured-projects__marker:hover span {
+    background: currentColor;
+  }
+
+  .home-featured-projects :is(a, button):focus-visible {
+    outline: 2px solid var(--navy-dark);
+    outline-offset: 5px;
+  }
+
+  @media (hover: none) {
+    .featured-projects__hint-mouse {
+      display: none;
+    }
+    .featured-projects__hint-touch {
+      display: inline;
+    }
+  }
+
+  @media (max-width: 800px) {
+    .home-featured-projects {
+      --project-slot: 72vw;
+      padding-block-start: var(--space-10);
+    }
+
+    .featured-projects__track {
+      block-size: clamp(20rem, 48svh, 30rem);
+    }
+
+    .featured-projects__details {
+      inline-size: min(100%, 34rem);
+      margin-block-start: -5rem;
+    }
+
+    .featured-projects__details p {
+      min-block-size: 4.05em;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .featured-projects__link,
+    .featured-projects__arrow {
+      transition:
+        background-color 160ms ease,
+        color 160ms ease;
+    }
+  }
+</style>

@@ -7,15 +7,17 @@
 import { Image } from "astro:assets";
 import BulletList from "../BulletList.astro";
 import { routes, type Lang } from "../../i18n/routes";
-import type { ClientProject, ProjectPage } from "../../data/projects";
+import type { ProjectWithPage, ProjectPage } from "../../data/projects";
 
 interface Props {
-  project: ClientProject;
+  project: ProjectWithPage;
   page: ProjectPage;
   lang: Lang;
 }
 
 const { project, page, lang } = Astro.props;
+const isApp = "summary" in project;
+const repositories = isApp ? project.repositories : undefined;
 
 const t = {
   en: {
@@ -24,16 +26,23 @@ const t = {
     projects: "Projects",
     factsHeading: "Project details",
     client: "Client",
+    app: "Application",
+    context: "Context",
     sector: "Sector",
     location: "Location",
     year: "Year",
     services: "Services",
+    work: "Work covered",
     technologies: "Technologies",
     liveSite: "Visit the website",
+    liveApp: "Try the application",
     clientHeading: "The client",
+    appHeading: "The project",
     problemHeading: "The problem",
+    challengeHeading: "The challenge",
     solutionHeading: "What I did",
     resultHeading: "The result",
+    nextStepsHeading: "Planned improvements",
   },
   fr: {
     breadcrumbLabel: "Fil d’Ariane",
@@ -41,16 +50,23 @@ const t = {
     projects: "Projets",
     factsHeading: "Fiche projet",
     client: "Client",
+    app: "Application",
+    context: "Contexte",
     sector: "Secteur",
     location: "Lieu",
     year: "Année",
     services: "Prestations",
+    work: "Travail réalisé",
     technologies: "Technologies",
     liveSite: "Voir le site",
+    liveApp: "Essayer l’application",
     clientHeading: "Le client",
+    appHeading: "Le projet",
     problemHeading: "Le problème",
+    challengeHeading: "Le défi",
     solutionHeading: "Ce que j’ai fait",
     resultHeading: "Le résultat",
+    nextStepsHeading: "Améliorations prévues",
   },
 }[lang];
 
@@ -61,11 +77,13 @@ const home = routes.home[lang];
   <nav class="project-page__breadcrumb" aria-label={t.breadcrumbLabel}>
     <ol>
       <li><a href={home}>{t.home}</a></li>
-      <li><a href={`${home}#projects`}>{t.projects}</a></li>
+      <li><a href={routes.projects[lang]}>{t.projects}</a></li>
       <li aria-current="page">{project.name[lang]}</li>
     </ol>
   </nav>
-  <p class="project-page__meta">{page.sector[lang]} · {page.town} · {page.year}</p>
+  <p class="project-page__meta">
+    {[page.context?.[lang], page.sector[lang], page.town, page.year].filter(Boolean).join(" · ")}
+  </p>
   <h1>{page.title[lang]}</h1>
   <Image
     src={project.photo}
@@ -82,15 +100,23 @@ const home = routes.home[lang];
     <aside class="project-page__facts project__glass-back" aria-labelledby="project-facts-heading">
       <h2 id="project-facts-heading">{t.factsHeading}</h2>
       <dl>
-        <dt>{t.client}</dt>
+        <dt>{isApp ? t.app : t.client}</dt>
         <dd>{project.name[lang]}</dd>
+        {page.context && <Fragment>
+          <dt>{t.context}</dt>
+          <dd>{page.context[lang]}</dd>
+        </Fragment>}
         <dt>{t.sector}</dt>
         <dd>{page.sector[lang]}</dd>
-        <dt>{t.location}</dt>
-        <dd>{page.town}</dd>
-        <dt>{t.year}</dt>
-        <dd>{page.year}</dd>
-        <dt>{t.services}</dt>
+        {page.town && <Fragment>
+          <dt>{t.location}</dt>
+          <dd>{page.town}</dd>
+        </Fragment>}
+        {page.year && <Fragment>
+          <dt>{t.year}</dt>
+          <dd>{page.year}</dd>
+        </Fragment>}
+        <dt>{isApp ? t.work : t.services}</dt>
         <dd>
           <BulletList items={page.services[lang]} />
         </dd>
@@ -101,19 +127,29 @@ const home = routes.home[lang];
           </ul>
         </dd>
       </dl>
-      {project.liveUrl && <a
-        class="project-page__live"
-        href={project.liveUrl}
-        target="_blank"
-        rel="noopener"
-      >
-        {t.liveSite} <span aria-hidden="true">→</span>
-      </a>}
+      <div class="project-page__links">
+        {project.liveUrl && <a
+          class="project-page__live"
+          href={project.liveUrl}
+          target="_blank"
+          rel="noopener"
+        >
+          {isApp ? t.liveApp : t.liveSite} <span aria-hidden="true">↗</span>
+        </a>}
+        {repositories?.map((repository) => <a
+          class="project-page__live"
+          href={repository.href}
+          target="_blank"
+          rel="noopener"
+        >
+          {repository.label[lang]} <span aria-hidden="true">↗</span>
+        </a>)}
+      </div>
     </aside>
     <div class="project-page__text">
-      <h2>{t.clientHeading}</h2>
+      <h2>{isApp ? t.appHeading : t.clientHeading}</h2>
       {page.client[lang].map((paragraph) => <p>{paragraph}</p>)}
-      <h2>{t.problemHeading}</h2>
+      <h2>{isApp ? t.challengeHeading : t.problemHeading}</h2>
       {page.problem[lang].map((paragraph) => <p>{paragraph}</p>)}
       <h2>{t.solutionHeading}</h2>
       {page.solution[lang].map((paragraph) => <p>{paragraph}</p>)}
@@ -126,6 +162,10 @@ const home = routes.home[lang];
           <span class="project-page__figure-label">{figure.label[lang]}</span>
         </li>)}
       </ul>}
+      {page.nextSteps && <Fragment>
+        <h2>{t.nextStepsHeading}</h2>
+        <BulletList items={page.nextSteps[lang]} />
+      </Fragment>}
     </div>
   </div>
 </section>
@@ -223,8 +263,20 @@ const home = routes.home[lang];
   }
 
   .project-page__live {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: 2.75rem;
+    overflow-wrap: anywhere;
     font-family: var(--mono);
     text-transform: uppercase;
+  }
+
+  .project-page__links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
   }
 
   .project-page__live:hover {

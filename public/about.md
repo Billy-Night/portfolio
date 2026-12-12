@@ -73,7 +73,7 @@ He focuses on creating websites suited to a client's audience and location, incl
 Related pages:
 
 - [Website Design and Development in Landes](https://www.billynightingale.com/website-development-landes)
-- [Selected Projects](https://www.billynightingale.com/#projects)
+- [All Projects](https://www.billynightingale.com/projects)
 
 ## Personal Interests
 

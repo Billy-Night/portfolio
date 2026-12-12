@@ -44,6 +44,10 @@ export function initHeaderMotion({
   if (isMenuOpen()) iconMorph.progress(1);
 
   const setIcon = (open) => {
+    // A press usually comes while the hover effect (iconHover, further down) is
+    // still redrawing the lines. It is finished at once, so the morph always
+    // starts from two whole lines.
+    if (iconHover.isActive()) iconHover.progress(1);
     // With reduced motion the icon changes at once, without the morph
     if (reducedMotion.matches) iconMorph.pause(open ? iconMorph.duration() : 0);
     else if (open) iconMorph.play();
@@ -65,23 +69,44 @@ export function initHeaderMotion({
     .to(birdBody, { morphSVG: LOGO_N, duration: 0.5 }, 0)
     .to(birdEye, { opacity: 0, duration: 0.15 }, 0);
 
-  const showN = () => !reducedMotion.matches && logoMorph.play();
-  const showBird = () => logoMorph.reverse();
+  // The mouse and the keyboard are followed separately: the N shows while either
+  // is on the logo, and the bird comes back only once both have left.
+  let logoHovered = false;
+  let logoFocused = false;
+  const updateLogo = () => {
+    if ((logoHovered || logoFocused) && !reducedMotion.matches) logoMorph.play();
+    else logoMorph.reverse();
+  };
+  const setLogoHovered = (hovered) => {
+    logoHovered = hovered;
+    updateLogo();
+  };
+  const setLogoFocused = (focused) => {
+    logoFocused = focused;
+    updateLogo();
+  };
   // Only a mouse hovers. On a touch screen a tap also counts as "entering" the
   // logo, and nothing ever "leaves" it, so the N would start on the way to the
   // home page and stay.
   const isMouse = (e) => e.pointerType === "mouse";
-  logoLink.addEventListener("pointerenter", (e) => isMouse(e) && showN());
-  logoLink.addEventListener("pointerleave", (e) => isMouse(e) && showBird());
-  logoLink.addEventListener("focus", () => logoLink.matches(":focus-visible") && showN());
-  logoLink.addEventListener("blur", showBird);
+  logoLink.addEventListener("pointerenter", (e) => isMouse(e) && setLogoHovered(true));
+  logoLink.addEventListener("pointerleave", (e) => isMouse(e) && setLogoHovered(false));
+  // Only focus from the keyboard counts: a click also focuses the logo
+  logoLink.addEventListener("focus", () => setLogoFocused(logoLink.matches(":focus-visible")));
+  logoLink.addEventListener("blur", () => setLogoFocused(false));
   // The pointer may already be on the logo: reaching for the header is what loads
   // this file. Not on a touch screen, where the logo counts as hovered after a tap.
-  if (window.matchMedia("(hover: hover)").matches && logoLink.matches(":hover")) showN();
+  if (window.matchMedia("(hover: hover)").matches && logoLink.matches(":hover")) {
+    setLogoHovered(true);
+  }
   // The back button brings a page back exactly as it was left. The logo is put
   // back to the bird on leaving, or a page left with the pointer on the logo
   // would come back showing the N with no pointer on it.
-  window.addEventListener("pagehide", () => logoMorph.pause(0));
+  window.addEventListener("pagehide", () => {
+    logoHovered = false;
+    logoFocused = false;
+    logoMorph.pause(0);
+  });
 
   // Hovering the button empties each line and fills it again. The top line
   // travels forwards (left to right) and the bottom one backwards, and the bottom

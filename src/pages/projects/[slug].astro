@@ -1,13 +1,14 @@
 ---
-// One page per client project that has a `page` part in src/data/projects.ts:
+// One page per client project or web app with a `page` in src/data/projects.ts:
 // /projects/monkey-mood and so on. The French pages are in fr/projets/.
 import ProjectPage from "../../components/project/ProjectPage.astro";
-import { clientProjects } from "../../data/projects";
+import { projectPages } from "../../data/projects";
 
 export function getStaticPaths() {
-  return clientProjects
-    .filter((project) => project.page)
-    .map((project) => ({ params: { slug: project.page!.slug }, props: { project } }));
+  return projectPages.map((project) => ({
+    params: { slug: project.page.slug },
+    props: { project },
+  }));
 }
 
 const { project } = Astro.props;

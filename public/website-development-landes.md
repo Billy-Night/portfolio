@@ -97,6 +97,6 @@ For website design, web development, SEO or digital projects in Landes, contact 
 ## Related Pages
 
 - [Web Design, Development & SEO Services](https://www.billynightingale.com/services)
-- [Projects](https://www.billynightingale.com/#projects)
+- [Projects](https://www.billynightingale.com/projects)
 - [About Billy Nightingale](https://www.billynightingale.com/about)
 - [LinkedIn](https://www.linkedin.com/in/billynightingale/)

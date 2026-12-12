@@ -16,7 +16,7 @@
 // served come from company-info.ts.
 import { SITE, projectPaths, routes, type Lang } from "../i18n/routes";
 import { company } from "./company-info";
-import type { ClientProject } from "./projects";
+import type { ProjectWithPage } from "./projects";
 
 export const PERSON_ID = `${SITE}/#person`;
 export const BUSINESS_ID = `${SITE}/#business`;
@@ -210,12 +210,13 @@ const projectText = {
 
 /**
  * A project page (src/components/project/ProjectPage.astro): the page, its
- * breadcrumb, and the website that was built, with the business as its creator.
+ * breadcrumb, and the work itself. Client work names the business as creator;
+ * training apps name Billy as their creator.
  * The client's review is shown on the page but not marked up here: search
  * engines do not show stars for reviews a business publishes about itself.
  */
-export function projectSchema(project: ClientProject, lang: Lang) {
-  const page = project.page!;
+export function projectSchema(project: ProjectWithPage, lang: Lang) {
+  const page = project.page;
   const home = SITE + routes.home[lang];
   const pageUrl = SITE + projectPaths(page.slug)[lang];
   const image = {
@@ -248,7 +249,7 @@ export function projectSchema(project: ClientProject, lang: Lang) {
           "@type": "ListItem",
           position: 2,
           name: projectText[lang].projects,
-          item: `${home}#projects`,
+          item: SITE + routes.projects[lang],
         },
         { "@type": "ListItem", position: 3, name: project.name[lang], item: pageUrl },
       ],
@@ -260,10 +261,10 @@ export function projectSchema(project: ClientProject, lang: Lang) {
       name: project.name[lang],
       description: page.description[lang],
       genre: page.sector[lang],
-      dateCreated: String(page.year),
+      ...(page.year ? { dateCreated: String(page.year) } : {}),
       inLanguage: LANGUAGE_TAG[lang],
       image,
-      creator: businessRef(lang),
+      creator: "summary" in project ? { "@id": PERSON_ID } : businessRef(lang),
       mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
       ...(project.liveUrl ? { sameAs: project.liveUrl } : {}),
     },

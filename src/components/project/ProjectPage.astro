@@ -1,7 +1,7 @@
 ---
 // A whole project page, in one language. Used by src/pages/projects/[slug].astro
 // and src/pages/fr/projets/[slug].astro, which make one page for every client
-// project in src/data/projects.ts that has a `page` part.
+// project or web app in src/data/projects.ts that has a `page` part.
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../Header.astro";
 import Footer from "../Footer.astro";
@@ -9,21 +9,21 @@ import ServicesContactCta from "../services/ServicesContactCta.astro";
 import ProjectDetail from "./ProjectDetail.astro";
 import ProjectReview from "./ProjectReview.astro";
 import { projectPaths, type Lang } from "../../i18n/routes";
-import { clientProjects, type ClientProject } from "../../data/projects";
+import { projectPages, type ProjectWithPage } from "../../data/projects";
 import { reviews } from "../../data/reviews";
 import { projectSchema } from "../../data/schema";
 
 interface Props {
-  project: ClientProject;
+  project: ProjectWithPage;
   lang: Lang;
 }
 
 const { project, lang } = Astro.props;
-const page = project.page!;
+const page = project.page;
 const paths = projectPaths(page.slug);
 
 const review = reviews.find((entry) => entry.project === page.slug);
-const otherProjects = clientProjects.filter((other) => other.page && other !== project);
+const otherProjects = projectPages.filter((other) => other.page.slug !== page.slug);
 
 const t = {
   en: { moreHeading: "More projects" },
@@ -53,9 +53,9 @@ const t = {
         <h2 id="project-more-heading">{t.moreHeading}</h2>
         <ul>
           {otherProjects.map((other) => <li>
-            <a href={projectPaths(other.page!.slug)[lang]}>
+            <a href={projectPaths(other.page.slug)[lang]}>
               <span class="project-more__sector"
-                >{other.page!.sector[lang]} · {other.page!.town}</span
+                >{[other.page.sector[lang], other.page.town].filter(Boolean).join(" · ")}</span
               >
               <span class="project-more__name h3-style">{other.name[lang]}</span>
             </a>

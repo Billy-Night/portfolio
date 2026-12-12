@@ -4,7 +4,7 @@
 // The list is not written by hand. It comes from the same two places as the
 // pages themselves:
 //   - `routes` in src/i18n/routes.ts, without the pages named in `noindexRoutes`
-//   - the client projects in src/data/projects.ts that have a `page` part
+//   - `projectPages` in src/data/projects.ts (client projects and web apps)
 // so a new page is in the sitemap as soon as it exists.
 //
 // robots.txt points at /sitemap.xml, and so does Google Search Console.
@@ -17,7 +17,7 @@ import {
   type Paths,
   type RouteKey,
 } from "../i18n/routes";
-import { clientProjects } from "../data/projects";
+import { projectPages } from "../data/projects";
 
 /**
  * The date each page last changed in a way worth telling search engines about
@@ -25,8 +25,10 @@ import { clientProjects } from "../data/projects";
  * a date when you rewrite a page. A page with no date here is listed without one.
  */
 const lastChanged: Record<string, string> = {
-  "/": "2026-07-06",
-  "/fr/": "2026-07-06",
+  "/": "2026-12-12",
+  "/fr/": "2026-12-12",
+  "/projects": "2026-12-12",
+  "/fr/projets": "2026-12-12",
   "/about": "2026-07-06",
   "/fr/a-propos": "2026-07-06",
   "/contact": "2026-07-06",
@@ -41,15 +43,17 @@ const lastChanged: Record<string, string> = {
   "/fr/projets/pacific-coast-cafe": "2026-11-24",
   "/projects/sophro-by-eve": "2026-11-24",
   "/fr/projets/sophro-by-eve": "2026-11-24",
+  "/projects/world-surf-journal": "2026-12-12",
+  "/fr/projets/world-surf-journal": "2026-12-12",
+  "/projects/weather-wise": "2026-12-12",
+  "/fr/projets/weather-wise": "2026-12-12",
 };
 
 const pages: Paths[] = [
   ...(Object.keys(routes) as RouteKey[])
     .filter((key) => !noindexRoutes.includes(key))
     .map((key) => routes[key]),
-  ...clientProjects
-    .filter((project) => project.page)
-    .map((project) => projectPaths(project.page!.slug)),
+  ...projectPages.map((project) => projectPaths(project.page.slug)),
 ];
 
 // English first, then French, for each page

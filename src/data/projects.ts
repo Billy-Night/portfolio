@@ -1,24 +1,25 @@
-// The projects on the homepage: client websites first, then web applications.
+// The projects in the standard listing: client websites first, then web applications.
 // Each entry holds one project in both languages. The page shows the projects
 // in this order, alternating the side the screenshot sits on.
 //
 // To add a client project, put its screenshot in src/assets/images/, import it
-// below and copy an entry. Its homepage card shows the three short `card`
+// below and copy an entry. Its listing card shows the three short `card`
 // sentences. Give it a `page` part and it also gets its own page in each
 // language, and the card links to that page; without one, the card links to
-// `liveUrl`.
+// `liveUrl`. Web apps can also have a `page`, plus demo and repository links.
+// `projectPages` below is the shared list for routes, related projects and SEO.
 //
 // Used by src/components/home/ (HomeProjects, ClientProjectCard, WebAppCard)
 // and by the project pages (src/pages/projects/ and src/components/project/).
 import type { ImageMetadata } from "astro";
 import type { Lang } from "../i18n/routes";
-import monkeyMoodPhoto from "../assets/images/client_sites/billy_nightingale_client_monkey_mood_creation_de_site_web.webp";
-import pacificCoastPhoto from "../assets/images/client_sites/Billy_nightingale_client_pacific_coast_cafe_hossegor.webp";
-import eveMariePhoto from "../assets/images/client_sites/client_eve-marie_website.webp";
-import turbulentePhoto from "../assets/images/client_sites/client_turbulente_website.webp";
-import surfJournalPhoto from "../assets/images/personal_projects/app_world_surf_journal.webp";
-import weatherWisePhoto from "../assets/images/personal_projects/app_weather_wise.webp";
-import trowitPhoto from "../assets/images/personal_projects/app_trowit.webp";
+import monkeyMoodPhoto from "../assets/images/client_sites/billy_nightingale_client_monkey_mood_creation_de_site_web.png";
+import pacificCoastPhoto from "../assets/images/client_sites/Billy_nightingale_client_pacific_coast_cafe_hossegor_trans.png";
+import eveMariePhoto from "../assets/images/client_sites/client_eve-marie_website.png";
+import turbulentePhoto from "../assets/images/client_sites/turbulente_creation_de_site_web.png";
+import surfJournalPhoto from "../assets/images/personal_projects/world_surf_journal-fullstack-application.png";
+import weatherWisePhoto from "../assets/images/personal_projects/weather_wise_frontend_application.png";
+import trowitPhoto from "../assets/images/personal_projects/app_trowit_full_size.png";
 
 type Text = Record<Lang, string>;
 
@@ -26,7 +27,7 @@ export interface ClientProject {
   /** Small heading above the name */
   category: Text;
   name: Text;
-  /** The homepage card: one short sentence each. Keep the town in `client`. */
+  /** The listing card: one short sentence each. Keep the town in `client`. */
   card: {
     client: Text;
     problem: Text;
@@ -45,7 +46,8 @@ export interface ClientProject {
 /**
  * What a project's own page adds to the entry above. The page also shows the
  * project's name, technologies, screenshot and link to the live site, and the
- * client's review if one in reviews.ts names this `slug`.
+ * client's review if one in reviews.ts names this `slug`. App pages use
+ * `client` for their project background, displayed as "The project".
  * Each of `client`, `problem`, `solution` and `result` is a list of paragraphs.
  */
 export interface ProjectPage {
@@ -56,8 +58,11 @@ export interface ProjectPage {
   /** The summary shown in search results, about 150 characters */
   description: Text;
   sector: Text;
-  town: string;
-  year: number;
+  /** Training or other project context, when relevant. */
+  context?: Text;
+  /** Leave out facts that are not established for a project. */
+  town?: string;
+  year?: number;
   /** What the work covered, shown in the facts box */
   services: Record<Lang, string[]>;
   client: Record<Lang, string[]>;
@@ -66,6 +71,8 @@ export interface ProjectPage {
   /** A bullet list shown after `solution` */
   tasks?: Record<Lang, string[]>;
   result: Record<Lang, string[]>;
+  /** Planned improvements, kept separate from completed work. */
+  nextSteps?: Record<Lang, string[]>;
   /** Headline numbers shown under the result. Only real, checkable figures. */
   figures?: { value: Text; label: Text }[];
 }
@@ -90,7 +97,13 @@ export interface WebApp {
   technologies: string[];
   photo: ImageMetadata;
   photoAlt: Text;
+  liveUrl?: string;
+  repositories?: { label: Text; href: string }[];
+  page?: ProjectPage;
 }
+
+export type PortfolioProject = ClientProject | WebApp;
+export type ProjectWithPage = PortfolioProject & { page: ProjectPage };
 
 export const clientProjects: ClientProject[] = [
   {
@@ -451,59 +464,252 @@ export const webApps: WebApp[] = [
     category: { en: "Full-Stack", fr: "Full-Stack" },
     name: { en: "World Surf Journal", fr: "World Surf Journal" },
     summary: {
-      en: [
-        "The World Surf Journal is a web application that allows the user to register an account and save their surf trips with various details. It's a CRUD application and the user can create, replace, update and delete their surf trips. It's a fullstack application and consists of a frontend, backend and database. Take a look at the deployed ",
-        { text: "web app", href: "https://worldsurfjournal.netlify.app" },
-        ". Click here to see the frontend ",
-        { text: "GitHub repository", href: "https://github.com/Billy-Night/world_surf_journal" },
-        " and the backend ",
-        {
-          text: "GitHub repository",
-          href: "https://github.com/Billy-Night/world_surf_journal_backend",
-        },
-        ".",
-      ],
-      fr: [
-        "Le World Surf Journal est une application web qui permet à l'utilisateur de créer un compte et d'enregistrer ses voyages de surf avec divers détails. C'est une application CRUD, et l'utilisateur peut créer, remplacer, mettre à jour et supprimer ses voyages de surf. Il s'agit d'une application fullstack composée d'un frontend, d'un backend et d'une base de données. Découvrez la ",
-        { text: "web app déployée", href: "https://worldsurfjournal.netlify.app" },
-        ". Le dépôt du frontend est disponible sur ",
-        { text: "GitHub", href: "https://github.com/Billy-Night/world_surf_journal" },
-        " et celui du backend sur ",
-        { text: "GitHub", href: "https://github.com/Billy-Night/world_surf_journal_backend" },
-        ".",
-      ],
+      en: "A surf trip journal with accounts, trip ratings and a dashboard to manage saved trips. A full-stack training project built in three days at Wild Code School.",
+      fr: "Un carnet de voyages de surf avec des comptes utilisateurs, des notes et un tableau de bord pour gérer les voyages enregistrés. Un projet de formation fullstack développé en trois jours à la Wild Code School.",
     },
+    liveUrl: "https://worldsurfjournal.netlify.app",
+    repositories: [
+      {
+        label: { en: "Frontend source code", fr: "Code source du frontend" },
+        href: "https://github.com/Billy-Night/world_surf_journal",
+      },
+      {
+        label: { en: "Backend source code", fr: "Code source du backend" },
+        href: "https://github.com/Billy-Night/world_surf_journal_backend",
+      },
+    ],
     technologies: ["HTML", "CSS", "JavaScript", "React", "Node.js", "Express", "MySQL"],
     photo: surfJournalPhoto,
     photoAlt: {
       en: "The World Surf Journal, a full-stack application created by Billy",
-      fr: "Capture d'écran de World Surf Journal, une application fullstack, créé par Billy Nightingale",
+      fr: "Capture d’écran de World Surf Journal, une application fullstack créée par Billy Nightingale",
+    },
+    page: {
+      slug: "world-surf-journal",
+      title: {
+        en: "World Surf Journal: a full-stack surf trip application",
+        fr: "World Surf Journal : une application fullstack de voyages de surf",
+      },
+      description: {
+        en: "A surf trip journal built in three days at Wild Code School, with React, Node.js, Express and MySQL. Accounts, trip ratings and a dashboard.",
+        fr: "Un carnet de surf développé en trois jours à la Wild Code School avec React, Node.js, Express et MySQL : comptes, notes et tableau de bord.",
+      },
+      sector: { en: "Surfing", fr: "Surf" },
+      context: {
+        en: "Wild Code School training project",
+        fr: "Projet de formation à la Wild Code School",
+      },
+      services: {
+        en: [
+          "React frontend",
+          "Node.js and Express backend",
+          "MySQL database",
+          "Account and trip management",
+        ],
+        fr: [
+          "Frontend React",
+          "Backend Node.js et Express",
+          "Base de données MySQL",
+          "Gestion des comptes et des voyages",
+        ],
+      },
+      client: {
+        en: [
+          "World Surf Journal is a personal surf trip journal. It gives surfers a place to save their trips with details and ratings, and return to them through their own account.",
+          "I built the application in three days for the final checkpoint of my web development course at Wild Code School. The work covered the frontend, backend and database.",
+        ],
+        fr: [
+          "World Surf Journal est un carnet personnel de voyages de surf. Il permet aux surfeurs d’enregistrer leurs voyages avec des détails et des notes, puis de les retrouver dans leur compte.",
+          "J’ai développé l’application en trois jours pour l’évaluation finale de ma formation en développement web à la Wild Code School. Le travail couvrait le frontend, le backend et la base de données.",
+        ],
+      },
+      problem: {
+        en: [
+          "The challenge was to deliver a complete application within three days: account registration and sign-in, persistent trip records and a dashboard for managing them. Creating, reading, updating and deleting trips all needed to work across the interface, server and database.",
+        ],
+        fr: [
+          "Le défi était de livrer une application complète en trois jours : inscription et connexion, enregistrement durable des voyages et tableau de bord pour les gérer. La création, la consultation, la modification et la suppression des voyages devaient fonctionner entre l’interface, le serveur et la base de données.",
+        ],
+      },
+      solution: {
+        en: [
+          "The React frontend provides the account screens and trip dashboard. A separate Node.js and Express backend connects the application to a MySQL database, where the records are stored.",
+          "The dashboard keeps the trip list together, with expandable details for each entry. Users can add a trip, view its information, edit it or delete it from their account.",
+        ],
+        fr: [
+          "Le frontend React présente les écrans du compte et le tableau de bord des voyages. Un backend séparé, développé avec Node.js et Express, relie l’application à une base de données MySQL qui conserve les enregistrements.",
+          "Le tableau de bord rassemble les voyages dans une liste, avec une fiche dépliable pour chaque entrée. Les utilisateurs peuvent ajouter un voyage, consulter ses informations, le modifier ou le supprimer depuis leur compte.",
+        ],
+      },
+      tasks: {
+        en: [
+          "Account registration, sign-in and logout",
+          "Trip details and ratings",
+          "Dashboard with expandable trip entries",
+          "Creating, reading, updating and deleting trips",
+        ],
+        fr: [
+          "Inscription, connexion et déconnexion",
+          "Détails et notes des voyages",
+          "Tableau de bord avec des fiches dépliables",
+          "Création, consultation, modification et suppression des voyages",
+        ],
+      },
+      result: {
+        en: [
+          "The project was completed and submitted within the three-day deadline, meeting the course requirements. It brought the React interface, Express backend and MySQL database together in a working surf trip journal.",
+          "It demonstrates the complete path from a user action in the browser to a saved database record, alongside account management and an interface for maintaining those records.",
+        ],
+        fr: [
+          "Le projet a été terminé et rendu dans le délai de trois jours, en répondant aux exigences de la formation. Il réunit l’interface React, le backend Express et la base MySQL dans un carnet de voyages de surf fonctionnel.",
+          "Il illustre le parcours complet entre une action dans le navigateur et un enregistrement en base de données, avec la gestion des comptes et une interface pour gérer ces données.",
+        ],
+      },
+      nextSteps: {
+        en: [
+          "Add photo uploads to trips",
+          "Display saved trips on an interactive map",
+          "Allow users to share trips on social media",
+        ],
+        fr: [
+          "Ajouter des photos aux voyages",
+          "Afficher les voyages enregistrés sur une carte interactive",
+          "Permettre le partage des voyages sur les réseaux sociaux",
+        ],
+      },
+      figures: [
+        {
+          value: { en: "3 days", fr: "3 jours" },
+          label: {
+            en: "Time allowed for the final checkpoint",
+            fr: "Délai de l’évaluation finale",
+          },
+        },
+      ],
     },
   },
   {
     category: { en: "Frontend Project", fr: "Projet frontend" },
     name: { en: "Weather Wise", fr: "Weather Wise" },
     summary: {
-      en: [
-        "Weather Wise is a weather & sport application, that will provide the user with a rating on how good the conditions are for that day in their selected sport, which is calculated using an algorithm, which depends on certain weather condition in their current selected location. The application uses API's to get current weather and location information. Click to see a demo of the ",
-        { text: "Web App", href: "https://weatherwise.netlify.app/" },
-        ", click here to see the ",
-        { text: "GitHub repository", href: "https://github.com/Billy-Night/weather_wise_app" },
-        ".",
-      ],
-      fr: [
-        "Weather Wise est une application météo et sport qui fournit à l'utilisateur une évaluation de la qualité des conditions météo pour sa pratique sportive choisie, calculée à l'aide d'un algorithme basé sur certaines conditions météorologiques et de sa localisation actuelle. L'application utilise des API pour obtenir les informations météo et de localisation actuelles. Live: ",
-        { text: "web app", href: "https://weatherwise.netlify.app/" },
-        ", Le dépôt GitHub du frontend est disponible ici: ",
-        { text: "dépôt GitHub", href: "https://github.com/Billy-Night/weather_wise_app" },
-        ".",
-      ],
+      en: "A React application that turns current weather data into a score out of 10 for a chosen sport and city. Its rating logic combines weighted weather factors with sports research.",
+      fr: "Une application React qui traduit la météo actuelle en une note sur 10 pour le sport et la ville de son choix. Son système de notation combine des facteurs météo pondérés et des recherches sur les sports.",
     },
-    technologies: ["HTML", "CSS", "JavaScript", "React", "OpenWeather API"],
+    liveUrl: "https://weatherwise.netlify.app/",
+    repositories: [
+      {
+        label: { en: "Source code on GitHub", fr: "Code source sur GitHub" },
+        href: "https://github.com/Billy-Night/weather_wise_app",
+      },
+    ],
+    technologies: [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "React",
+      "React Context",
+      "React Router",
+      "Emotion",
+      "Material UI icons",
+      "OpenWeather APIs",
+    ],
     photo: weatherWisePhoto,
     photoAlt: {
       en: "Screenshot of Weather Wise a React web application created by Billy",
-      fr: "Capture d'écran de Weather Wise, une application frontend, créé par Billy Nightingale",
+      fr: "Capture d’écran de Weather Wise, une application frontend créée par Billy Nightingale",
+    },
+    page: {
+      slug: "weather-wise",
+      title: {
+        en: "Weather Wise: weather ratings for outdoor sports",
+        fr: "Weather Wise : une note météo pour les sports de plein air",
+      },
+      description: {
+        en: "A React training project that rates weather conditions for outdoor sports using researched scoring logic and OpenWeather APIs for a selected city.",
+        fr: "Un projet de formation React qui évalue la météo pour les sports de plein air, avec un calcul documenté et les API OpenWeather pour la ville choisie.",
+      },
+      sector: { en: "Weather and sport", fr: "Météo et sport" },
+      context: {
+        en: "Wild Code School training project",
+        fr: "Projet de formation à la Wild Code School",
+      },
+      services: {
+        en: [
+          "React frontend",
+          "OpenWeather API integration",
+          "Sport rating logic",
+          "Shared state and navigation",
+        ],
+        fr: [
+          "Frontend React",
+          "Intégration des API OpenWeather",
+          "Calcul des notes par sport",
+          "État partagé et navigation",
+        ],
+      },
+      client: {
+        en: [
+          "Weather Wise helps people understand how the current weather could affect their chosen sport. Users select a sport and a city, then see the weather and a rating of the conditions.",
+          "The application was developed while learning React during my web development training at Wild Code School. It combines an interface for exploring weather data with a documented, sport-specific scoring system.",
+        ],
+        fr: [
+          "Weather Wise aide à comprendre comment la météo actuelle peut influencer la pratique d’un sport. Les utilisateurs choisissent un sport et une ville, puis consultent la météo et une note des conditions.",
+          "L’application a été développée pendant mon apprentissage de React, dans le cadre de ma formation en développement web à la Wild Code School. Elle associe une interface de consultation météo à un système de notation documenté, adapté à chaque sport.",
+        ],
+      },
+      problem: {
+        en: [
+          "A weather forecast provides measurements, but those measurements do not affect every sport in the same way. The aim was to turn the relevant conditions into an easy-to-understand rating for a selected activity and location.",
+          "That required both a consistent flow of location and weather data, and a scoring method that could be explained and extended to additional sports.",
+        ],
+        fr: [
+          "Les données météo n’ont pas la même importance pour tous les sports. L’objectif était de traduire les conditions pertinentes en une note facile à comprendre pour une activité et un lieu choisis.",
+          "Il fallait à la fois relier les données de localisation et de météo, et définir une méthode de calcul explicable et extensible à d’autres sports.",
+        ],
+      },
+      solution: {
+        en: [
+          "The application first uses OpenWeather’s geocoding API to find the coordinates of the chosen city. Those coordinates are then used to request current weather and air pollution data.",
+          "The rating logic uses weighted weather factors to produce a score out of 10. Sports research, calculation spreadsheets and written explanations document the approach for each sport.",
+          "React Context shares state between screens, while React Router handles navigation. The interface uses Emotion for styling and Material UI icons, with a circular indicator for the current rating.",
+        ],
+        fr: [
+          "L’application utilise d’abord l’API de géocodage d’OpenWeather pour trouver les coordonnées de la ville choisie. Ces coordonnées servent ensuite à demander les données de météo actuelle et de pollution de l’air.",
+          "Le calcul pondère les facteurs météo pour produire une note sur 10. Des recherches sur les sports, des feuilles de calcul et des explications écrites documentent la méthode pour chaque sport.",
+          "React Context partage l’état entre les écrans, tandis que React Router gère la navigation. L’interface utilise Emotion pour les styles et les icônes Material UI, avec un indicateur circulaire pour la note actuelle.",
+        ],
+      },
+      tasks: {
+        en: [
+          "Sport and city selection",
+          "Geocoding, current weather and air pollution API calls",
+          "Weighted ratings out of 10",
+          "Documented calculations and sports research",
+        ],
+        fr: [
+          "Choix du sport et de la ville",
+          "Appels aux API de géocodage, de météo et de pollution de l’air",
+          "Notes pondérées sur 10",
+          "Calculs documentés et recherches sur les sports",
+        ],
+      },
+      result: {
+        en: [
+          "The result is a React application that brings location lookup, current conditions and sport-specific ratings into one flow, deployed on Netlify.",
+          "The project demonstrates API integration, shared state and the translation of researched criteria into application logic. Its documented calculations provide a basis for refining the ratings and adding sports.",
+        ],
+        fr: [
+          "Le résultat est une application React qui réunit la recherche d’un lieu, les conditions actuelles et les notes par sport dans un même parcours, déployée sur Netlify.",
+          "Le projet illustre l’intégration d’API, le partage de l’état et la traduction de critères documentés en logique applicative. Les calculs documentés constituent une base pour affiner les notes et ajouter des sports.",
+        ],
+      },
+      nextSteps: {
+        en: ["Add more sports", "Refine the ratings and recommendations for each sport"],
+        fr: [
+          "Ajouter de nouveaux sports",
+          "Affiner les notes et les recommandations pour chaque sport",
+        ],
+      },
     },
   },
   {
@@ -521,3 +727,8 @@ export const webApps: WebApp[] = [
     },
   },
 ];
+
+/** Projects with their own pages, in the same order everywhere they are used. */
+export const projectPages: ProjectWithPage[] = [...clientProjects, ...webApps].filter(
+  (project): project is ProjectWithPage => project.page !== undefined,
+);

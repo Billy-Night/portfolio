@@ -14,17 +14,17 @@ I'm Billy Nightingale, a web designer helping local businesses in Capbreton and 
 I work as a technical partner from design through launch and SEO, and I'm available for new projects locally or remotely.
 
 - [Contact Billy Nightingale](https://www.billynightingale.com/contact)
-- [View client projects](https://www.billynightingale.com/#projects)
+- [View all projects](https://www.billynightingale.com/projects)
 - [About Billy Nightingale](https://www.billynightingale.com/about)
 
-## How I Grow Your Business
+## What I Offer
 
 I offer services to help businesses succeed online:
 
-- **Web design:** Website design and visual presentation for businesses.
-- **Web development:** Website and digital system development.
-- **SEO:** Search engine optimisation and online visibility.
-- **Automation:** Automation as part of the studio's digital services.
+- **Design:** A clear, distinctive look for your brand.
+- **Development:** Fast, custom-built websites and web apps.
+- **SEO:** Be found on Google and in AI answers.
+- **Automation:** Less admin: routine tasks that run themselves.
 
 For detailed offerings and website packages, see [Web Design, Development & SEO Services](https://www.billynightingale.com/services). For work focused on the local market, see [Website Design & Development in Landes](https://www.billynightingale.com/website-development-landes).
 
@@ -108,10 +108,11 @@ I created Turbulente's first e-commerce website to sell its range of kombucha pr
 
 **Category:** Full-stack web application
 
-World Surf Journal lets users register an account and save details about their surf trips. It is a CRUD application with a frontend, backend and database, supporting the creation, retrieval, updating and deletion of trips.
+A surf trip journal with accounts, trip ratings and a dashboard to manage saved trips. A full-stack training project built in three days at Wild Code School.
 
 **Technologies:** HTML, CSS, JavaScript, React, Node.js, Express, MySQL.
 
+- [View the World Surf Journal project](https://www.billynightingale.com/projects/world-surf-journal)
 - [Live World Surf Journal application](https://worldsurfjournal.netlify.app)
 - [Frontend source code](https://github.com/Billy-Night/world_surf_journal)
 - [Backend source code](https://github.com/Billy-Night/world_surf_journal_backend)
@@ -120,10 +121,11 @@ World Surf Journal lets users register an account and save details about their s
 
 **Category:** Frontend application
 
-Weather Wise uses weather and location APIs to rate daily conditions for a user's selected sport and location. The rating is calculated using an algorithm based on relevant weather conditions.
+A React application that turns current weather data into a score out of 10 for a chosen sport and city. Its rating logic combines weighted weather factors with sports research.
 
-**Technologies:** HTML, CSS, JavaScript, React, OpenWeather API.
+**Technologies:** HTML, CSS, JavaScript, React, React Context, React Router, Emotion, Material UI icons, OpenWeather APIs.
 
+- [View the Weather Wise project](https://www.billynightingale.com/projects/weather-wise)
 - [Live Weather Wise application](https://weatherwise.netlify.app/)
 - [Source code](https://github.com/Billy-Night/weather_wise_app)
 

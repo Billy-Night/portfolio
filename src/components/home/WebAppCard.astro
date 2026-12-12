@@ -1,8 +1,8 @@
 ---
-// One web application on the homepage. The text comes from `webApps` in
+// One web application in the standard listing. The text comes from `webApps` in
 // src/data/projects.ts.
 import ProjectCard from "./ProjectCard.astro";
-import type { Lang } from "../../i18n/routes";
+import { projectPaths, type Lang } from "../../i18n/routes";
 import type { WebApp } from "../../data/projects";
 
 interface Props {
@@ -19,6 +19,7 @@ const headingReverse = !reverse && "project-card__heading--align-right";
 
 const summary = app.summary[lang];
 const summaryPieces = typeof summary === "string" ? [summary] : summary;
+const pageLink = { en: "View the project", fr: "Voir le projet" }[lang];
 ---
 
 <ProjectCard
@@ -37,6 +38,13 @@ const summaryPieces = typeof summary === "string" ? [summary] : summary;
       ),
     )}
   </p>
+  {app.page && <a
+    class="btn__second btn__second--light project-card__link"
+    href={projectPaths(app.page.slug)[lang]}
+  >
+    {pageLink}<span class="visually-hidden">: {app.name[lang]}</span>
+    <span aria-hidden="true">→</span>
+  </a>}
   <Fragment slot="below">
     <h4 class:list={["project-card__tech-heading", headingReverse]}>Technologies</h4>
     <ul class="project-tech-list">
@@ -48,6 +56,12 @@ const summaryPieces = typeof summary === "string" ? [summary] : summary;
 <!-- This component's own styles. They apply only to this component's elements; a selector in :global(...) also
      reaches elements written elsewhere. How styles are organised: src/styles/README.md -->
 <style>
+  .project-card__link {
+    display: inline-block;
+    max-width: none;
+    margin-top: var(--space-4);
+  }
+
   .project-card__tech-heading {
     font-size: var(--title-6);
     margin-bottom: var(--space-2);
