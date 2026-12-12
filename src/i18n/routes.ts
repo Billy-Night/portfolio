@@ -9,6 +9,7 @@ export const SITE = "https://www.billynightingale.com";
 
 export const routes = {
   home: { en: "/", fr: "/fr/" },
+  projects: { en: "/projects", fr: "/fr/projets" },
   about: { en: "/about", fr: "/fr/a-propos" },
   contact: { en: "/contact", fr: "/fr/contact" },
   services: { en: "/services", fr: "/fr/services" },

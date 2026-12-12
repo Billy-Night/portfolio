@@ -60,7 +60,7 @@ Les objectifs proposés dans le formulaire sont :
 - [Services de création de sites web, développement et SEO](https://www.billynightingale.com/fr/services)
 - [À propos de Billy Nightingale](https://www.billynightingale.com/fr/a-propos)
 - [Création de sites web dans les Landes](https://www.billynightingale.com/fr/creation-site-web-landes)
-- [Accueil et projets réalisés](https://www.billynightingale.com/fr/#projects)
+- [Tous les projets réalisés](https://www.billynightingale.com/fr/projets)
 - [LinkedIn](https://www.linkedin.com/in/billynightingale/)
 - [GitHub](https://github.com/Billy-Night)
 - [Instagram](https://www.instagram.com/billy.nightingale.studio/)

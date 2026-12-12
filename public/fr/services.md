@@ -127,7 +127,7 @@ Pour une création de site internet, une amélioration de site existant, une pre
 - [Accueil](https://www.billynightingale.com/fr/)
 - [À propos de Billy Nightingale](https://www.billynightingale.com/fr/a-propos)
 - [Création de sites web dans les Landes](https://www.billynightingale.com/fr/creation-site-web-landes)
-- [Projets réalisés](https://www.billynightingale.com/fr/#projects)
+- [Projets réalisés](https://www.billynightingale.com/fr/projets)
 - [Version anglaise des services](https://www.billynightingale.com/services)
 - [LinkedIn](https://www.linkedin.com/in/billynightingale/)
 - [GitHub](https://github.com/Billy-Night)

@@ -69,7 +69,7 @@ Chaque entreprise est différente. Certaines cherchent à augmenter leurs réser
 
 Mon rôle consiste à comprendre ces enjeux afin de construire une solution adaptée. Je propose également un accompagnement continu pour maintenir les sites performants, sécurisés et capables de soutenir la croissance.
 
-[Découvrir mes services](https://www.billynightingale.com/fr/services) | [Consulter mes projets](https://www.billynightingale.com/fr/#projects)
+[Découvrir mes services](https://www.billynightingale.com/fr/services) | [Consulter mes projets](https://www.billynightingale.com/fr/projets)
 
 ## Studio web à Capbreton, dans les Landes
 
@@ -114,5 +114,5 @@ Vous souhaitez créer un site internet, améliorer les performances ou le réfé
 - **Téléphone :** [+33 7 66 09 58 64](tel:+33766095864)
 - **Localisation :** Capbreton, Landes, 40130, France
 - **Services :** [Création de sites web, développement et SEO](https://www.billynightingale.com/fr/services)
-- **Projets :** [Portfolio](https://www.billynightingale.com/fr/#projects)
+- **Projets :** [Portfolio](https://www.billynightingale.com/fr/projets)
 - **À propos :** [Présentation de Billy Nightingale](https://www.billynightingale.com/fr/a-propos)

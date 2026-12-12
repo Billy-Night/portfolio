@@ -60,7 +60,7 @@ The form requests your **name**, **email address**, **reason for contacting** an
 - [Web Design, Development & SEO Services](https://www.billynightingale.com/services)
 - [About Billy Nightingale](https://www.billynightingale.com/about)
 - [Website Design & Development in Landes](https://www.billynightingale.com/website-development-landes)
-- [Homepage and portfolio projects](https://www.billynightingale.com/#projects)
+- [All portfolio projects](https://www.billynightingale.com/projects)
 - [LinkedIn](https://www.linkedin.com/in/billynightingale/)
 - [GitHub](https://github.com/Billy-Night)
 - [Instagram](https://www.instagram.com/billy.nightingale.studio/)

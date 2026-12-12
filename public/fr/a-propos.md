@@ -12,7 +12,7 @@ Je suis Billy Nightingale, web designer et développeur basé à Capbreton, dans
 
 Grâce à ma formation en ingénierie mécanique et à mon approche axée sur la résolution de problèmes, j'associe développement technique et design réfléchi pour créer des sites web fonctionnels et visuellement engageants. Mes projets vont des sites WordPress pour les entreprises locales aux applications web sur mesure et aux outils numériques qui facilitent les opérations et renforcent la présence en ligne.
 
-[Découvrir mes projets](https://www.billynightingale.com/fr/#projects)
+[Découvrir mes projets](https://www.billynightingale.com/fr/projets)
 
 ## Mon parcours
 
@@ -104,7 +104,7 @@ Je travaille principalement avec des entreprises locales, notamment des restaura
 
 Je porte une attention particulière à la qualité des sites et à leur optimisation pour le **référencement local (SEO local)**.
 
-- [Mes projets](https://www.billynightingale.com/fr/#projects)
+- [Mes projets](https://www.billynightingale.com/fr/projets)
 - [Création de sites web dans les Landes](https://www.billynightingale.com/fr/creation-site-web-landes)
 
 ## Centres d'intérêt

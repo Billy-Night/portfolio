@@ -72,17 +72,13 @@ const clients = clientProjects.map((project, index) => ({
   link: project.page ? t.view : t.visit,
 }));
 const apps = webApps.map((app, index) => {
-  const summary = app.summary[lang];
-  const liveLink = Array.isArray(summary)
-    ? summary.find((piece) => typeof piece !== "string")
-    : undefined;
   return {
     name: app.name[lang],
     result: t.appResults[index],
     photo: app.photo,
     alt: app.photoAlt[lang],
-    href: typeof liveLink === "object" ? liveLink.href : routes.contact[lang],
-    link: liveLink ? t.visit : t.discuss,
+    href: app.page ? projectPaths(app.page.slug)[lang] : (app.liveUrl ?? routes.contact[lang]),
+    link: app.page ? t.view : app.liveUrl ? t.visit : t.discuss,
   };
 });
 
@@ -280,9 +276,7 @@ const initial = 2;
     flex-shrink: 0;
     aspect-ratio: 1.45;
     border-radius: 48% 48% 10% 10% / 12% 12% 10% 10%;
-    background-color: var(--navy-dark);
     transform-origin: center;
-    overflow: clip;
     cursor: inherit;
     -webkit-user-drag: none;
   }
@@ -292,6 +286,7 @@ const initial = 2;
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
+    filter: drop-shadow(0 0.75rem 1rem rgb(12 30 47 / 0.22));
     pointer-events: none;
   }
 
@@ -365,7 +360,7 @@ const initial = 2;
     block-size: 2.75rem;
     padding: var(--space-2);
     border: 1px solid currentColor;
-    border-radius: 50%;
+    border-radius: var(--corner-rad);
     background: transparent;
     color: var(--brown-dark);
     cursor: pointer;

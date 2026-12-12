@@ -105,17 +105,26 @@ Cliquez ici pour voir le [site web](https://www.turbulente.fr/)
 
 **Catégorie :** Full-Stack
 
-Le World Surf Journal est une application web qui permet à l'utilisateur de créer un compte et d'enregistrer ses voyages de surf avec divers détails. C'est une application CRUD, et l'utilisateur peut créer, remplacer, mettre à jour et supprimer ses voyages de surf. Il s'agit d'une application fullstack composée d'un frontend, d'un backend et d'une base de données. Découvrez la [web app déployée](https://worldsurfjournal.netlify.app). Le dépôt du frontend est disponible dans un [dépôt GitHub](https://github.com/Billy-Night/world_surf_journal) et celui du backend sur [GitHub](https://github.com/Billy-Night/world_surf_journal_backend).
+Un carnet de voyages de surf avec des comptes utilisateurs, des notes et un tableau de bord pour gérer les voyages enregistrés. Un projet de formation fullstack développé en trois jours à la Wild Code School.
 
 **Technologies :** HTML, CSS, JavaScript, React, Node.js, Express, MySQL.
+
+- [Voir le projet World Surf Journal](https://www.billynightingale.com/fr/projets/world-surf-journal)
+- [Application World Surf Journal](https://worldsurfjournal.netlify.app)
+- [Code source du frontend](https://github.com/Billy-Night/world_surf_journal)
+- [Code source du backend](https://github.com/Billy-Night/world_surf_journal_backend)
 
 ### Weather Wise
 
 **Catégorie :** Projet frontend
 
-Weather Wise est une application météo et sport qui fournit à l'utilisateur une évaluation de la qualité des conditions météo pour sa pratique sportive choisie, calculée à l'aide d'un algorithme basé sur certaines conditions météorologiques et de sa localisation actuelle. L'application utilise des API pour obtenir les informations météo et de localisation actuelles. Démonstration : [application web](https://weatherwise.netlify.app/). Le code est disponible dans le [dépôt GitHub](https://github.com/Billy-Night/weather_wise_app).
+Une application React qui traduit la météo actuelle en une note sur 10 pour le sport et la ville de son choix. Son système de notation combine des facteurs météo pondérés et des recherches sur les sports.
 
-**Technologies :** HTML, CSS, JavaScript, React, OpenWeather API.
+**Technologies :** HTML, CSS, JavaScript, React, React Context, React Router, Emotion, Material UI icons, OpenWeather APIs.
+
+- [Voir le projet Weather Wise](https://www.billynightingale.com/fr/projets/weather-wise)
+- [Application Weather Wise](https://weatherwise.netlify.app/)
+- [Code source sur GitHub](https://github.com/Billy-Night/weather_wise_app)
 
 ### TROWIT
 
@@ -231,7 +240,7 @@ Pour discuter d’un projet de site internet, d’une refonte, de référencemen
 - [Services](https://www.billynightingale.com/fr/services)
 - [Création de sites web dans les Landes](https://www.billynightingale.com/fr/creation-site-web-landes)
 - [À propos](https://www.billynightingale.com/fr/a-propos)
-- [Projets](https://www.billynightingale.com/fr/#projects)
+- [Projets](https://www.billynightingale.com/fr/projets)
 - [LinkedIn](https://www.linkedin.com/in/billynightingale/)
 - [GitHub](https://github.com/Billy-Night)
 - [Instagram](https://www.instagram.com/billy.nightingale.studio/)
