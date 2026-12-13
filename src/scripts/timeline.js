@@ -53,6 +53,12 @@ function initTimelines() {
 
     const originalViewBox = svg.getAttribute("viewBox");
     const originalPath = path.getAttribute("d");
+    const isProcess = root.hasAttribute("data-timeline-connectors");
+    const connections = [...svg.querySelectorAll(".timeline__connection")].map((group) => ({
+      headingLine: group.querySelector(".timeline__connector--heading"),
+      detailsLine: group.querySelector(".timeline__connector--details"),
+      marker: group.querySelector(".timeline__connection-dot"),
+    }));
     const media = gsap.matchMedia();
     timelines.set(root, media);
 
@@ -70,7 +76,7 @@ function initTimelines() {
         gsap.set(dot, { attr: { cx: 0, cy: 0 } });
 
         const steps = [...root.querySelectorAll(".timeline__step")]
-          .map((step) => {
+          .map((step, index) => {
             const content = step.querySelector(".timeline__step-heading");
             if (!content) return null;
 
@@ -78,18 +84,65 @@ function initTimelines() {
             // words. The HTML remains fully readable if JavaScript is absent.
             const children = [...content.querySelectorAll("h3, .timeline__points > li, span")];
             const targets = children.length ? children : [content];
+            const heading = content.querySelector("h3");
+            const bullets = [...content.querySelectorAll(".timeline__points > li")];
+            const titlePanel = content.querySelector(".timeline__step-title");
+            const detailsPanel = content.querySelector(".timeline__step-details");
+            const connection = connections[index];
+            if (connection) {
+              gsap.set(connection.marker, {
+                opacity: reduced ? 1 : 0,
+                attr: { r: reduced ? 5 : 0 },
+              });
+              gsap.set([connection.headingLine, connection.detailsLine], {
+                strokeDashoffset: reduced ? 0 : 1,
+              });
+            }
             let reveal = null;
             if (!reduced) {
               gsap.set(targets, { opacity: 0, y: mobile ? 12 : 20 });
-              reveal = gsap.timeline({ paused: true }).to(targets, {
-                opacity: 1,
-                y: 0,
-                duration: 0.45,
-                stagger: mobile ? 0.08 : 0.1,
-                ease: "power2.out",
-              });
+              reveal = gsap.timeline({ paused: true });
+              if (connection && heading && bullets.length) {
+                // Both paths use a normalized length of 1. Keep fractional
+                // offsets so each connector draws smoothly between panels.
+                const draw = { strokeDashoffset: 0, autoRound: false, ease: "power2.inOut" };
+                reveal
+                  .to(connection.marker, {
+                    opacity: 1,
+                    attr: { r: 5 },
+                    duration: 0.18,
+                    ease: "power2.out",
+                  })
+                  .to(connection.headingLine, { ...draw, duration: mobile ? 0.2 : 0.26 }, "<0.06")
+                  .addLabel("heading")
+                  .to(heading, { opacity: 1, y: 0, duration: 0.32, ease: "power2.out" })
+                  .to(connection.detailsLine, { ...draw, duration: mobile ? 0.22 : 0.28 })
+                  .addLabel("bullets")
+                  .to(bullets, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.38,
+                    stagger: 0.08,
+                    ease: "power2.out",
+                  });
+              } else
+                reveal.to(targets, {
+                  opacity: 1,
+                  y: 0,
+                  duration: 0.45,
+                  stagger: mobile ? 0.08 : 0.1,
+                  ease: "power2.out",
+                });
             }
-            return { step, reveal, triggerY: 0, active: false };
+            return {
+              step,
+              reveal,
+              connection,
+              titlePanel,
+              detailsPanel,
+              triggerY: 0,
+              active: false,
+            };
           })
           .filter(Boolean);
 
@@ -106,21 +159,49 @@ function initTimelines() {
           width = rect.width;
           const boxes = steps.map((item) => {
             const stepRect = item.step.getBoundingClientRect();
-            item.triggerY = stepRect.top - rect.top + stepRect.height / 2;
+            // Measure the static panels, not the text moving inside them.
+            const titleRect = item.titlePanel?.getBoundingClientRect();
+            const detailsRect = item.detailsPanel?.getBoundingClientRect();
+            // Stacked mobile rows connect at the heading, before the bullets.
+            const triggerRect = isProcess && mobile && titleRect ? titleRect : stepRect;
+            item.triggerY = triggerRect.top - rect.top + triggerRect.height / 2;
             return {
               left: stepRect.left - rect.left,
               right: stepRect.right - rect.left,
               top: stepRect.top - rect.top,
               bottom: stepRect.bottom - rect.top,
+              titleLeft: titleRect ? titleRect.left - rect.left : stepRect.left - rect.left,
+              titleRight: titleRect ? titleRect.right - rect.left : stepRect.right - rect.left,
+              titleCentre: titleRect ? titleRect.left - rect.left + titleRect.width / 2 : 0,
+              titleBottom: titleRect ? titleRect.bottom - rect.top : 0,
+              detailsLeft: detailsRect ? detailsRect.left - rect.left : stepRect.right - rect.left,
+              detailsTop: detailsRect ? detailsRect.top - rect.top : 0,
             };
           });
 
           // One SVG unit is one CSS pixel, so curves, stroke and dot keep
           // their proportions on wide screens, phones and tall French cards.
           svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-          path.setAttribute("d", createRoute(width, height, boxes, mobile));
+          path.setAttribute(
+            "d",
+            isProcess ? `M 8 8 V ${height - 8}` : createRoute(width, height, boxes, mobile),
+          );
           pathLength = path.getTotalLength();
           path.style.strokeDasharray = String(pathLength);
+          boxes.forEach((box, index) => {
+            const connection = steps[index].connection;
+            if (!connection) return;
+            const y = steps[index].triggerY;
+            connection.marker.setAttribute("cx", "8");
+            connection.marker.setAttribute("cy", y);
+            connection.headingLine.setAttribute("d", `M 8 ${y} H ${box.titleLeft}`);
+            connection.detailsLine.setAttribute(
+              "d",
+              mobile
+                ? `M ${box.titleCentre} ${box.titleBottom} V ${box.detailsTop}`
+                : `M ${box.titleRight} ${y} H ${box.detailsLeft}`,
+            );
+          });
         }
 
         function render(settle = false) {
@@ -194,6 +275,12 @@ function initTimelines() {
           document.fonts.removeEventListener("loadingdone", queueRefresh);
           svg.setAttribute("viewBox", originalViewBox);
           path.setAttribute("d", originalPath);
+          connections.forEach(({ headingLine, detailsLine, marker }) => {
+            headingLine.setAttribute("d", "M0 0");
+            detailsLine.setAttribute("d", "M0 0");
+            marker.setAttribute("cx", "0");
+            marker.setAttribute("cy", "0");
+          });
         };
       },
       root,
