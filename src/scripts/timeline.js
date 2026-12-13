@@ -1,114 +1,209 @@
-// Scroll-drawn timeline: draw the line as the section scrolls and reveal each step as the dot passes it.
-// Used by src/components/home/HomeProcess.astro and src/components/about/AboutJourney.astro.
-//
-// The step headings are visible in the HTML and hidden here, so they still show
-// if this script does not run.
+// One scroll-driven progress value keeps the line and dot together. Each step
+// has a reusable reveal timeline, played/reversed when the dot passes its centre.
+// Shared by the homepage process and the About journey, in both languages.
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-const circle = document.querySelector(".timeline__dot");
-const timelineSection = document.querySelector(".timeline__body");
-const path = document.querySelector(".timeline__line");
+gsap.registerPlugin(ScrollTrigger);
 
-/** The height of the line's drawing, in its own units (the svg's viewBox in Timeline.astro) */
-const LINE_HEIGHT = path?.ownerSVGElement?.viewBox.baseVal.height || 2137;
+const timelines = new Map();
 
-if (timelineSection && path && circle) {
-  const pathLength = path.getTotalLength();
-  path.style.strokeDasharray = pathLength;
+// Work in CSS pixels: the route bends between the actual card edges instead
+// of stretching one drawing to fit every screen and language.
+function createRoute(width, height, boxes, mobile) {
+  const clearance = gsap.utils.clamp(10, 20, width * 0.015);
+  const left = mobile ? 8 : Math.max(8, Math.min(...boxes.map((box) => box.left)) - clearance);
+  const right = Math.min(width - 8, Math.max(...boxes.map((box) => box.right)) + clearance);
+  let x = width / 2;
+  let y = 8;
+  let route = `M ${x} ${y}`;
 
-  const stepData = [...document.querySelectorAll(".timeline__step")]
-    .map((step) => ({
-      step,
-      heading: step.querySelector(".timeline__step-heading"),
-      triggerY: 0,
-      isActive: false,
-    }))
-    .filter((item) => item.heading);
-
-  /** Put the dot at the end of the drawn part of the line. Returns its height on the line, in the line's own units. */
-  const moveDot = (drawLength) => {
-    const point = path.getPointAtLength(drawLength);
-    circle.setAttribute("cx", point.x);
-    circle.setAttribute("cy", point.y);
-    return point.y;
+  // Vertical tangents make every bend meet the straight card-side runs
+  // smoothly, even when translated text changes the height of a card.
+  const bendTo = (nextX, nextY) => {
+    const middle = (y + nextY) / 2;
+    route += ` C ${x} ${middle} ${nextX} ${middle} ${nextX} ${nextY}`;
+    x = nextX;
+    y = nextY;
   };
 
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    // Reduced motion: nothing follows the scrolling. The whole line is drawn,
-    // the dot rests at its end and every heading shows from the start.
-    path.style.strokeDashoffset = 0;
-    moveDot(pathLength);
-  } else {
-    path.style.strokeDashoffset = pathLength;
-    stepData.forEach((item) => item.heading.classList.add("timeline__step-heading--hidden"));
+  boxes.forEach((box, index) => {
+    const side = mobile || index % 2 === 0 ? left : right;
+    if (mobile && index > 0) {
+      // A small wave stays in the reserved mobile gutter, clear of the text.
+      bendTo(left + Math.min(12, width * 0.035), (y + box.top) / 2);
+    }
+    bendTo(side, box.top);
+    route += ` L ${side} ${box.bottom}`;
+    y = box.bottom;
+  });
+  bendTo(width / 2, height - 8);
+  return route;
+}
 
-    // Where on the timeline, from its top, the dot must be for each step to show
-    const calculateStepPositions = () => {
-      const timelineRect = timelineSection.getBoundingClientRect();
-      stepData.forEach((item) => {
-        const stepRect = item.step.getBoundingClientRect();
-        item.triggerY = stepRect.top - timelineRect.top + stepRect.height / 2;
-      });
-    };
+function initTimelines() {
+  for (const root of document.querySelectorAll(".timeline")) {
+    if (timelines.has(root)) continue;
 
-    const updateTimelinePath = () => {
-      const rect = timelineSection.getBoundingClientRect();
+    const body = root.querySelector(".timeline__body");
+    const svg = root.querySelector(".timeline__svg");
+    const path = root.querySelector(".timeline__line");
+    const dot = root.querySelector(".timeline__dot");
+    if (!body || !svg || !path || !dot) continue;
 
-      // The line starts when the timeline's top is at 90% of the window's
-      // height, and ends a little before its bottom leaves the top.
-      const offsetStart = window.innerHeight * 0.9;
-      const sectionEnd = -rect.height * 0.8;
+    const originalViewBox = svg.getAttribute("viewBox");
+    const originalPath = path.getAttribute("d");
+    const media = gsap.matchMedia();
+    timelines.set(root, media);
 
-      const progress = (offsetStart - rect.top) / (offsetStart - sectionEnd);
-      const clampedProgress = Math.max(0, Math.min(1, progress));
-      // Control the speed in which the line is drawn
-      const easedProgress = Math.pow(clampedProgress, 1.1);
+    media.add(
+      {
+        desktop: "(min-width: 561px)",
+        mobile: "(max-width: 560px)",
+        reduced: "(prefers-reduced-motion: reduce)",
+      },
+      (context) => {
+        const { mobile, reduced } = context.conditions;
 
-      path.style.strokeDashoffset = pathLength * (1 - easedProgress);
-      const dotY = moveDot(pathLength * easedProgress);
+        // Track the initial styles and dot attributes for matchMedia cleanup.
+        gsap.set(path, { strokeDasharray: 0, strokeDashoffset: 0 });
+        gsap.set(dot, { attr: { cx: 0, cy: 0 } });
 
-      // The dot's distance from the top of the timeline, in pixels. The line
-      // is stretched to the timeline's full height, so its own units convert
-      // by a simple ratio: the page does not have to be measured again after
-      // the dot has moved.
-      const dotCenterY = dotY * (rect.height / LINE_HEIGHT);
+        const steps = [...root.querySelectorAll(".timeline__step")]
+          .map((step) => {
+            const content = step.querySelector(".timeline__step-heading");
+            if (!content) return null;
 
-      // Show each step once the dot has passed its trigger point, and hide it again if the dot goes back up
-      stepData.forEach((item) => {
-        const shouldBeActive = dotCenterY >= item.triggerY;
-        if (shouldBeActive === item.isActive) return;
-        item.isActive = shouldBeActive;
+            // Home: a heading followed by three points. About: individual
+            // words. The HTML remains fully readable if JavaScript is absent.
+            const children = [...content.querySelectorAll("h3, .timeline__points > li, span")];
+            const targets = children.length ? children : [content];
+            let reveal = null;
+            if (!reduced) {
+              gsap.set(targets, { opacity: 0, y: mobile ? 12 : 20 });
+              reveal = gsap.timeline({ paused: true }).to(targets, {
+                opacity: 1,
+                y: 0,
+                duration: 0.45,
+                stagger: mobile ? 0.08 : 0.1,
+                ease: "power2.out",
+              });
+            }
+            return { step, reveal, triggerY: 0, active: false };
+          })
+          .filter(Boolean);
 
-        item.heading.classList.toggle("timeline__step-heading--hidden", !shouldBeActive);
-        item.heading.classList.toggle("timeline__step-heading--reveal", shouldBeActive);
-      });
-    };
+        const state = { progress: reduced ? 1 : 0 };
+        const setOffset = gsap.quickSetter(path, "strokeDashoffset");
+        let pathLength = 0;
+        let height = 0;
+        let width = 0;
+        let initializing = true;
 
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        updateTimelinePath();
-        ticking = false;
-      });
-    };
+        function measure() {
+          const rect = body.getBoundingClientRect();
+          height = rect.height;
+          width = rect.width;
+          const boxes = steps.map((item) => {
+            const stepRect = item.step.getBoundingClientRect();
+            item.triggerY = stepRect.top - rect.top + stepRect.height / 2;
+            return {
+              left: stepRect.left - rect.left,
+              right: stepRect.right - rect.left,
+              top: stepRect.top - rect.top,
+              bottom: stepRect.bottom - rect.top,
+            };
+          });
 
-    // Scrolling is only followed while the timeline is on screen
-    new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        window.addEventListener("scroll", onScroll, { passive: true });
-      } else {
-        window.removeEventListener("scroll", onScroll);
-      }
-      updateTimelinePath();
-    }).observe(timelineSection);
+          // One SVG unit is one CSS pixel, so curves, stroke and dot keep
+          // their proportions on wide screens, phones and tall French cards.
+          svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+          path.setAttribute("d", createRoute(width, height, boxes, mobile));
+          pathLength = path.getTotalLength();
+          path.style.strokeDasharray = String(pathLength);
+        }
 
-    // Whenever the timeline changes size (the window is resized, or a font
-    // arrives and the text wraps differently), the trigger points move.
-    // This also runs once at the start.
-    new ResizeObserver(() => {
-      calculateStepPositions();
-      updateTimelinePath();
-    }).observe(timelineSection);
+        function render(settle = false) {
+          const length = pathLength * state.progress;
+          const point = path.getPointAtLength(length);
+          setOffset(pathLength - length);
+          dot.setAttribute("cx", point.x);
+          dot.setAttribute("cy", point.y);
+
+          // Layout is cached at refresh, so scrolling needs no layout reads.
+          if (reduced) return;
+          steps.forEach((item) => {
+            const active = point.y >= item.triggerY;
+            if (initializing || settle) item.reveal.progress(active ? 1 : 0).pause();
+            else if (active !== item.active) {
+              if (active) item.reveal.play();
+              else item.reveal.reverse();
+            }
+            item.active = active;
+          });
+        }
+
+        measure();
+        if (!reduced) {
+          gsap.to(state, {
+            progress: 1,
+            duration: 1,
+            // Preserve the existing line pacing and scroll boundaries.
+            ease: (progress) => Math.pow(progress, 1.1),
+            onUpdate: render,
+            scrollTrigger: {
+              trigger: body,
+              start: "top 90%",
+              end: "80% top",
+              scrub: true,
+              onRefresh: () => {
+                measure();
+                // A new route can cross a different step at the same scroll
+                // position. Settle its text immediately instead of replaying.
+                render(true);
+              },
+            },
+          });
+        }
+        render();
+        initializing = false;
+
+        // Font loading and text wrapping can move the steps without a window
+        // resize. Debounce refreshes; transforms do not resize the body.
+        const refresh = gsap
+          .delayedCall(0.15, () => {
+            if (reduced) {
+              measure();
+              render();
+            } else ScrollTrigger.refresh();
+          })
+          .pause();
+        const queueRefresh = () => refresh.restart(true);
+        const resize = new ResizeObserver(([entry]) => {
+          if (
+            Math.abs(entry.contentRect.height - height) > 0.5 ||
+            Math.abs(entry.contentRect.width - width) > 0.5
+          )
+            queueRefresh();
+        });
+        resize.observe(body);
+        document.fonts.addEventListener("loadingdone", queueRefresh);
+
+        return () => {
+          resize.disconnect();
+          document.fonts.removeEventListener("loadingdone", queueRefresh);
+          svg.setAttribute("viewBox", originalViewBox);
+          path.setAttribute("d", originalPath);
+        };
+      },
+      root,
+    );
   }
 }
+
+initTimelines();
+document.addEventListener("astro:page-load", initTimelines);
+document.addEventListener("astro:before-swap", () => {
+  timelines.forEach((media) => media.revert());
+  timelines.clear();
+});

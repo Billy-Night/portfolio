@@ -51,7 +51,10 @@ const probe = `(async () => {
   scrollTo({ top: top + 600, behavior: 'instant' }); await sleep(700); const e = snap()
   r.timeline_line_draws_on_scroll = c.line !== e.line
   r.timeline_dot_moves_on_scroll = c.dot !== e.dot
-  r.timeline_steps_revealed = document.querySelectorAll('.timeline__step-heading.timeline__step-heading--reveal').length
+  r.timeline_steps_revealed = [...document.querySelectorAll('.timeline__step-heading')].filter((step) => {
+    const children = [...step.querySelectorAll('h3, .timeline__points > li, span')]
+    return (children.length ? children : [step]).every((child) => Number(getComputedStyle(child).opacity) > 0.99)
+  }).length
   r.header_small_after_scroll = q('.header').classList.contains('small-nav')
   if (stage) { stage.scrollIntoView({ block: 'center', behavior: 'instant' }); await sleep(300); const first = snap().review; await sleep(5600); r.review_auto_advances = snap().review !== first } else r.review_auto_advances = 'n/a'
   r.title_measure_label = q('.hero__measure-label')?.textContent
