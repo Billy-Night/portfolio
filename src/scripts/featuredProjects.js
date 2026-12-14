@@ -37,7 +37,6 @@ for (const gallery of document.querySelectorAll("[data-featured-gallery]")) {
       let wheelTimer = 0;
       let lastDrag = -Infinity;
       let marked = -1;
-      let draggable;
 
       // The native row remains the no-JavaScript fallback. In the enhanced
       // gallery only transforms move; CSS scroll snap has no competing say.
@@ -129,7 +128,7 @@ for (const gallery of document.querySelectorAll("[data-featured-gallery]")) {
 
       stride = measure();
       gsap.set(proxy, { x: -selected * stride });
-      [draggable] = Draggable.create(proxy, {
+      const [draggable] = Draggable.create(proxy, {
         type: "x",
         trigger: track,
         cursor: "grab",

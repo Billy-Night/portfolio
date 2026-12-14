@@ -69,5 +69,7 @@ try {
   await sleep(500);
   try {
     rmSync(profile, { recursive: true, force: true });
-  } catch {}
+  } catch {
+    // Profile cleanup is best effort after stopping Chrome.
+  }
 }
