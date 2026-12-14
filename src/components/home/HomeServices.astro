@@ -1,13 +1,12 @@
 ---
 // The homepage's services section: a title, a line of text, and the four
-// services around a circle. Each service is a link to the services page,
-// with a short text below it that shows while the mouse is on the service
-// (or the keyboard focus), on screens wider than a tablet: see
-// .home-services__text in the styles below.
+// services around a circle. Hover, focus or tap a service to show its short
+// description. One button below the circle links to the services page.
 // The circle has one solid line through its centre, with an arrow on its top
 // end, and two dashed ones. It turns so that the arrow points at the mouse:
 // src/scripts/servicesCircle.js.
 // Shared by the English and French pages. Text that differs is in the table below.
+import Button from "../Button.astro";
 import { routes, type Lang } from "../../i18n/routes";
 
 interface Props {
@@ -15,7 +14,6 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-// Each of the four services links to the services page
 const servicesPage = routes.services[lang];
 
 const t = {
@@ -24,6 +22,7 @@ const t = {
     intro: "The services I offer to help your business succeed online.",
     developmentLabel: "Development",
     automationLabel: "Automation",
+    servicesButton: "View services",
     // The short text below each service
     designText: "A clear, distinctive look for your brand.",
     developmentText: "Fast, custom-built websites and web apps.",
@@ -35,6 +34,7 @@ const t = {
     intro: "Les services que je propose pour aider votre entreprise à réussir en ligne.",
     developmentLabel: "Développement",
     automationLabel: "Automatisation",
+    servicesButton: "Voir les services",
     designText: "Une image claire et distinctive pour votre marque.",
     developmentText: "Des sites et applications web rapides, sur mesure.",
     seoText: "Soyez trouvé sur Google et dans les réponses des IA.",
@@ -52,31 +52,58 @@ const t = {
   </div>
   <div class="flex-center">
     <ul class="layout-6x6-grid home-services-grid">
-      {/* Each service: its label, then its short text, which must come
-          straight after the label for the styles to show it */}
+      {/* Native buttons support touch and keyboard without navigating away. */}
       <li class="home-services__item home-services-design flex-center">
-        <p class="home-services__label">
-          <a class="home-services__link" href={servicesPage}>Design</a>
-        </p>
-        <p class="home-services__text">{t.designText}</p>
+        <button
+          class="home-services__label"
+          type="button"
+          aria-expanded="false"
+          aria-controls="home-service-design"
+          aria-describedby="home-service-design"
+        >
+          Design
+        </button>
+        <p id="home-service-design" class="home-services__text">{t.designText}</p>
       </li>
       <li class="home-services__item home-services-development flex-center">
-        <p class="home-services__label">
-          <a class="home-services__link" href={servicesPage}>{t.developmentLabel}</a>
+        <button
+          class="home-services__label"
+          type="button"
+          aria-expanded="false"
+          aria-controls="home-service-development"
+          aria-describedby="home-service-development"
+        >
+          {t.developmentLabel}
+        </button>
+        <p id="home-service-development" class="home-services__text home-services__text--wide">
+          {t.developmentText}
         </p>
-        <p class="home-services__text home-services__text--wide">{t.developmentText}</p>
       </li>
       <li class="home-services__item home-services-seo flex-center">
-        <p class="home-services__label">
-          <a class="home-services__link" href={servicesPage}>SEO</a>
-        </p>
-        <p class="home-services__text">{t.seoText}</p>
+        <button
+          class="home-services__label"
+          type="button"
+          aria-expanded="false"
+          aria-controls="home-service-seo"
+          aria-describedby="home-service-seo"
+        >
+          SEO
+        </button>
+        <p id="home-service-seo" class="home-services__text">{t.seoText}</p>
       </li>
       <li class="home-services__item home-services-automation flex-center">
-        <p class="home-services__label">
-          <a class="home-services__link" href={servicesPage}>{t.automationLabel}</a>
+        <button
+          class="home-services__label"
+          type="button"
+          aria-expanded="false"
+          aria-controls="home-service-automation"
+          aria-describedby="home-service-automation"
+        >
+          {t.automationLabel}
+        </button>
+        <p id="home-service-automation" class="home-services__text home-services__text--wide">
+          {t.automationText}
         </p>
-        <p class="home-services__text home-services__text--wide">{t.automationText}</p>
       </li>
       <li class="home-services-img flex-center" aria-hidden="true">
         {/* The drawing is 440 units wide and high, with the circle's centre at
@@ -139,10 +166,13 @@ const t = {
       </li>
     </ul>
   </div>
+  <Button variant="primary" class="home-services__cta" href={servicesPage}>
+    {t.servicesButton}
+  </Button>
 </section>
 
 <script>
-  // The circle turns so that its arrow points at the mouse: see the file for how
+  // Service descriptions and the circle's mouse, touch and keyboard interactions.
   import "../../scripts/servicesCircle.js";
 </script>
 
@@ -157,6 +187,7 @@ const t = {
   }
 
   .home-services-grid {
+    position: relative;
     list-style: none;
     padding: 0;
     width: min(100%, 860px);
@@ -182,10 +213,19 @@ const t = {
     min-width: 72px;
   }
 
-  /* The four words around the circle are labels, not section headings, so they
-     are paragraphs styled like an <h2>. */
+  .home-services__cta {
+    margin-top: var(--space-8);
+  }
+
+  /* Reset the native button appearance while keeping the original labels. */
   .home-services__label {
     margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    min-height: 44px;
+    min-width: 44px;
     font-weight: 400;
     font-size: var(--title-2);
     line-height: var(--leading-title);
@@ -195,18 +235,18 @@ const t = {
     text-transform: uppercase;
   }
 
-  /* Each label is a link to the services page. It keeps the label's colour
-     and has no underline (links inside a paragraph are underlined:
-     src/styles/03-base.css). Hovered, it turns white like the site's other
-     links. */
-  .home-services__link {
-    color: inherit;
-    text-decoration: none;
+  .home-services__label[aria-expanded="true"] {
+    color: var(--white);
+  }
+
+  .home-services__label:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 4px;
   }
 
   /* The short text below a service's label. It is always in the page, for
-     screen readers and search engines, and cannot be seen until its service
-     is pointed at: see "When the text shows" below.
+     search engines, and is associated with its button via aria-describedby.
+     It becomes visible when its service is hovered, focused or tapped.
      - It takes no room of its own ("position: absolute"), so nothing moves
        when it shows. "top" is where it starts: half way down the service's
        place, where the middle of the label is, then half the label's height
@@ -231,8 +271,11 @@ const t = {
     text-align: center;
     text-wrap: balance;
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.2s ease;
+    transition:
+      opacity 0.2s ease,
+      visibility 0.2s;
   }
 
   /* The text of the services above and below the circle: there is room
@@ -248,21 +291,33 @@ const t = {
     translate: -50% 0;
   }
 
-  /* When the text shows, from 801px up. On a narrower screen the circle is
-     small and the room around it too: the text under "Development" would
-     reach the arrow. Those are mostly touch screens, which have no mouse to
-     point with. */
-  @media (min-width: 801px) {
-    /* While the mouse is on the service's label... */
-    .home-services__label:hover + .home-services__text {
-      opacity: 1;
+  .home-services__label[aria-expanded="true"] + .home-services__text {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* Reserve a shared description area below the diagram on small screens.
+     Changing the selection never shifts the circle or the navigation button. */
+  @media (max-width: 800px) {
+    .home-services-grid {
+      margin-bottom: 4.5rem;
     }
 
-    /* ...and while the label's link has the keyboard focus. A rule of its
-       own: a browser that does not know ":has" would drop the one above
-       with it. */
-    .home-services__label:has(:focus-visible) + .home-services__text {
-      opacity: 1;
+    .home-services__item {
+      position: static;
+    }
+
+    .home-services__text {
+      top: calc(100% + var(--space-5));
+      left: 50%;
+      right: auto;
+      width: 100%;
+      max-width: 32rem;
+      translate: -50% 0;
+    }
+
+    .home-services__cta {
+      margin-top: var(--space-5);
     }
   }
 
@@ -291,8 +346,7 @@ const t = {
 
     /* The circle turns about its centre. How far is set by
        src/scripts/servicesCircle.js ("rotate", on the element itself), so
-       that the arrow points at the mouse. Without the script, or without a
-       mouse, it stays as it is drawn, with the arrow pointing up. */
+       that the arrow points at the mouse or the selected service. */
     transform-origin: center;
   }
 

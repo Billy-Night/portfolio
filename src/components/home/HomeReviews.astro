@@ -4,6 +4,7 @@
 // by its height, so it needs to be half as wide again as the frame: 270px,
 // and 540px for sharp screens.
 import { Image } from "astro:assets";
+import ArrowButton from "../ArrowButton.astro";
 import type { Lang } from "../../i18n/routes";
 import { reviews } from "../../data/reviews";
 
@@ -132,13 +133,9 @@ const t = {
     </div>
     {/* Shown by reviews.js, which makes them work */}
     <div class="reviews__controls" hidden>
-      <button type="button" class="reviews__step" data-reviews-step="-1" aria-label={t.previous}>
-        <span aria-hidden="true">←</span>
-      </button>
+      <ArrowButton tone="light" direction="left" data-reviews-step="-1" label={t.previous} />
       <span class="reviews__count" aria-hidden="true">1 / {reviews.length}</span>
-      <button type="button" class="reviews__step" data-reviews-step="1" aria-label={t.next}>
-        <span aria-hidden="true">→</span>
-      </button>
+      <ArrowButton tone="light" data-reviews-step="1" label={t.next} />
     </div>
     {/* Read out by screen readers when the visitor changes review with the buttons */}
     <p class="reviews__status visually-hidden" role="status" data-template={t.position}></p>
@@ -305,24 +302,6 @@ const t = {
   /* display: flex above would otherwise show the controls before reviews.js is ready */
   .reviews__controls[hidden] {
     display: none;
-  }
-
-  .reviews__step {
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    border: var(--glass-border);
-    border-radius: 50%;
-    background-color: var(--glass-bg-light);
-    color: var(--body-colour);
-    font-family: var(--mono);
-    font-size: var(--text-m);
-    cursor: pointer;
-  }
-
-  .reviews__step:hover {
-    border-color: var(--bright-gold);
-    color: var(--bright-gold);
   }
 
   .reviews__count {

@@ -8,6 +8,7 @@
 // Settings (analytics IDs, live addresses): ./config.ts
 // Behaviour: ./consent.js
 // How it all works, and how to use it on another site: ./README.md
+import Button from "../Button.astro";
 import { routes, type Lang } from "../../i18n/routes";
 
 interface Props {
@@ -40,10 +41,10 @@ const t = {
 <aside class="cookie-banner dark__glass-back" aria-label={t.label}>
   <p>{t.text}{" "}<a href={routes.privacy[lang]}>{t.policy}</a></p>
   <div class="cta-container">
-    <button type="button" class="btn__primary btn__prim--light" id="cookie-accept">
+    <Button type="button" variant="primary" id="cookie-accept">
       {t.accept}
-    </button>
-    <button type="button" class="btn__second btn__second--light" id="cookie-deny">{t.deny}</button>
+    </Button>
+    <Button type="button" variant="secondary" id="cookie-deny">{t.deny}</Button>
   </div>
 </aside>
 

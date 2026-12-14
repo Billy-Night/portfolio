@@ -1,23 +1,7 @@
-/* Buttons and button rows.
+/* Shared Button.astro (Primary / Secondary), ArrowButton.astro and button rows.
    Each button class sets its text size: a <button> does not take the page's
    size as a link does, and browsers disagree on its default (Safari 11px,
    Chrome 13px). */
-
-.btn {
-  cursor: pointer;
-  background-color: var(--gold);
-  color: var(--dark);
-  padding: 0.5rem;
-  border-radius: var(--corner-rad);
-  font-family: var(--mono);
-  font-size: var(--text-base);
-  text-decoration: none;
-}
-
-.btn:hover {
-  color: var(--dark);
-  background-color: var(--white);
-}
 
 .btn__primary {
   cursor: pointer;
@@ -43,14 +27,10 @@
   border: solid 2px var(--dark);
 }
 
-.btn__prim--dark:hover {
+.btn__primary:hover {
   background-color: transparent;
-  color: var(--dark);
-}
-
-.btn__prim--light:hover {
-  background-color: var(--white);
-  color: black;
+  border-color: var(--white);
+  color: var(--white);
 }
 
 .btn__second {
@@ -86,21 +66,48 @@
   background-color: var(--dark-translucent);
 }
 
-.btn__third {
-  display: flex;
-  gap: var(--gap-sm);
-  cursor: pointer;
+.btn__arrow {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
   padding: var(--space-2);
-  font-family: var(--mono);
-  text-transform: uppercase;
-  text-decoration: none;
-  min-width: 120px;
-  text-align: center;
-  color: var(--txt-body);
+  border: 1px solid currentColor;
+  border-radius: var(--corner-rad);
+  background: transparent;
+  cursor: pointer;
 }
 
-.btn__third:hover {
-  transform: translateX(5px);
+.btn__arrow--dark {
+  color: var(--brown-dark);
+}
+
+.btn__arrow--light {
+  color: var(--white);
+}
+
+.btn__arrow svg {
+  inline-size: 1.25rem;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.btn__arrow:hover {
+  background-color: var(--navy-dark);
+  color: var(--cream);
+}
+
+.btn__arrow:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn__arrow {
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
+  }
 }
 
 .btn__link {

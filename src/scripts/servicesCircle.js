@@ -1,8 +1,7 @@
 // The circle of the homepage's services section
 // (src/components/home/HomeServices.astro): it turns so that the arrow on its
-// upright line points at the mouse, wherever the mouse is on the screen.
-// It is only for a mouse, and not for visitors with reduced motion: for
-// everyone else the circle stays still, with its arrow pointing up.
+// upright line points at the mouse, or at a tapped/keyboard-focused service.
+// Reduced motion keeps service selection, but turns the circle immediately.
 //
 // How it works. Each time the mouse moves, the direction from the circle's
 // centre to the mouse is worked out, as an angle: 0 is straight up, 90 to the
@@ -23,10 +22,16 @@ const AT_REST = 0.05;
 const mouseWithMotion = window.matchMedia(
   "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
 );
+const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const circle = document.querySelector(".home-services__circle");
 
 if (circle instanceof SVGSVGElement) {
+  const buttons = circle.closest(".home-services-grid")?.querySelectorAll("button") ?? [];
+  let selectedService = /** @type {HTMLButtonElement | null} */ (null);
+  // A selected service stays the target while scrolling or resizing on mobile.
+  let targetService = /** @type {HTMLButtonElement | null} */ (null);
   // The angle the circle is at, and the one it is turning to. They are not
   // kept between 0 and 360: after a full turn to the right the angle is 360,
   // not 0 again, so the circle never has to unwind.
@@ -41,14 +46,16 @@ if (circle instanceof SVGSVGElement) {
   // Whether any of the circle is on the screen
   let visible = false;
 
-  const drawFrame = (/** @type {number} */ time) => {
-    frame = 0;
+  const updateGoal = () => {
     // The circle's centre is read on every frame, not once: it moves when the
     // page is scrolled. Its parent is measured because the circle's own box
     // grows and shrinks as it turns.
     const box = (circle.parentElement ?? circle).getBoundingClientRect();
-    const fromCentreX = mouseX - (box.left + box.width / 2);
-    const fromCentreY = mouseY - (box.top + box.height / 2);
+    const targetBox = targetService?.getBoundingClientRect();
+    const targetX = targetBox ? targetBox.left + targetBox.width / 2 : mouseX;
+    const targetY = targetBox ? targetBox.top + targetBox.height / 2 : mouseY;
+    const fromCentreX = targetX - (box.left + box.width / 2);
+    const fromCentreY = targetY - (box.top + box.height / 2);
 
     if (Math.hypot(fromCentreX, fromCentreY) >= MIN_DISTANCE) {
       // The direction of the mouse: 0 straight up, 90 to the right
@@ -58,6 +65,11 @@ if (circle instanceof SVGSVGElement) {
       const turn = ((((direction - angle) % 360) + 540) % 360) - 180;
       goal = angle + turn;
     }
+  };
+
+  const drawFrame = (/** @type {number} */ time) => {
+    frame = 0;
+    updateGoal();
 
     // The time since the last frame, in seconds. A long gap (the first frame,
     // or a tab that was in the background) counts as one ordinary frame.
@@ -75,6 +87,51 @@ if (circle instanceof SVGSVGElement) {
     circle.style.rotate = `${angle.toFixed(2)}deg`;
   };
 
+  const pointAtService = (/** @type {HTMLButtonElement} */ button) => {
+    targetService = button;
+    if (reducedMotion.matches) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      updateGoal();
+      angle = goal;
+      circle.style.rotate = `${angle.toFixed(2)}deg`;
+    } else if (!frame) {
+      lastTime = performance.now();
+      frame = requestAnimationFrame(drawFrame);
+    }
+  };
+
+  const selectService = (/** @type {HTMLButtonElement | null} */ button) => {
+    selectedService = button;
+    buttons.forEach((service) => {
+      service.setAttribute("aria-expanded", String(service === button));
+    });
+  };
+
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      selectService(button);
+      pointAtService(button);
+    });
+    button.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse" && canHover.matches) selectService(button);
+    });
+    button.addEventListener("pointerleave", (event) => {
+      if (event.pointerType !== "mouse" || !canHover.matches) return;
+      if (selectedService === button && !button.matches(":focus-visible")) selectService(null);
+    });
+    button.addEventListener("focus", () => {
+      if (!button.matches(":focus-visible")) return;
+      selectService(button);
+      pointAtService(button);
+    });
+    button.addEventListener("blur", () => {
+      if (selectedService === button && canHover.matches && !button.matches(":hover")) {
+        selectService(null);
+      }
+    });
+  });
+
   // Only while the circle is on the screen
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
@@ -85,6 +142,7 @@ if (circle instanceof SVGSVGElement) {
     (event) => {
       // A touch or a pen on a computer that also has a mouse does not turn it
       if (event.pointerType !== "mouse" || !visible || !mouseWithMotion.matches) return;
+      targetService = null;
       mouseX = event.clientX;
       mouseY = event.clientY;
       if (!frame) frame = requestAnimationFrame(drawFrame);
@@ -92,13 +150,21 @@ if (circle instanceof SVGSVGElement) {
     { passive: true },
   );
 
-  // Reduced motion turned on, or the mouse taken away, while the page is
-  // open: the circle goes back to how it is drawn, with its arrow pointing up
-  mouseWithMotion.addEventListener("change", () => {
-    if (mouseWithMotion.matches) return;
+  // Keep the selected service as the target when preferences or input change.
+  const syncPreferences = () => {
     cancelAnimationFrame(frame);
     frame = 0;
+    if (selectedService) {
+      pointAtService(selectedService);
+      return;
+    }
     angle = goal = 0;
     circle.style.rotate = "";
+  };
+  canHover.addEventListener("change", syncPreferences);
+  reducedMotion.addEventListener("change", syncPreferences);
+
+  window.addEventListener("resize", () => {
+    if (targetService) pointAtService(targetService);
   });
 }

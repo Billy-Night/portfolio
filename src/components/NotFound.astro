@@ -1,5 +1,6 @@
 ---
 // Shared body of the 404 pages (src/pages/404.astro and src/pages/fr/404.astro).
+import Button from "./Button.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "./Header.astro";
 import Footer from "./Footer.astro";
@@ -40,8 +41,8 @@ const t = {
         <h1>{t.heading}</h1>
         <p>{t.text}</p>
         <div class="cta-container">
-          <a class="btn__primary btn__prim--light" href={routes.home[lang]}>{t.home}</a>
-          <a class="btn__second btn__second--light" href={routes.contact[lang]}>{t.contact}</a>
+          <Button variant="primary" href={routes.home[lang]}>{t.home}</Button>
+          <Button variant="secondary" href={routes.contact[lang]}>{t.contact}</Button>
         </div>
       </div>
     </section>

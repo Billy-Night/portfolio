@@ -2,6 +2,7 @@
 // Shared by the English and French pages. Text that differs is in the table below.
 // The portrait's `sizes` repeats its width in the styles below,
 // clamp(260px, 45vw, 650px). Change one, change the other.
+import Button from "../Button.astro";
 import { Image } from "astro:assets";
 import imgBillyNightingaleWebDesignerV2 from "../../assets/images/portraits/billy_nightingale_web_designer_v2.webp";
 import { routes, type Lang, type RouteKey } from "../../i18n/routes";
@@ -36,7 +37,7 @@ const t = {
       </h1>
       <div class="landes-cta-container">
         <div class="cta-container">
-          <a class="btn__primary btn__prim--light" href={r("contact")}>{t.ctaButton}</a>
+          <Button variant="primary" href={r("contact")}>{t.ctaButton}</Button>
         </div>
       </div>
     </div>

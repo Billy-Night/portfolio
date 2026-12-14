@@ -1,6 +1,7 @@
 ---
 // One web application in the standard listing. The text comes from `webApps` in
 // src/data/projects.ts.
+import Button from "../Button.astro";
 import ProjectCard from "./ProjectCard.astro";
 import { projectPaths, type Lang } from "../../i18n/routes";
 import type { WebApp } from "../../data/projects";
@@ -38,13 +39,14 @@ const pageLink = { en: "View the project", fr: "Voir le projet" }[lang];
       ),
     )}
   </p>
-  {app.page && <a
-    class="btn__second btn__second--light project-card__link"
+  {app.page && <Button
+    variant="secondary"
+    class="project-card__link"
     href={projectPaths(app.page.slug)[lang]}
   >
-    {pageLink}<span class="visually-hidden">: {app.name[lang]}</span>
+    {pageLink}<span class="visually-hidden">: {app.name[lang]}</span>{" "}
     <span aria-hidden="true">→</span>
-  </a>}
+  </Button>}
   <Fragment slot="below">
     <h4 class:list={["project-card__tech-heading", headingReverse]}>Technologies</h4>
     <ul class="project-tech-list">

@@ -1,0 +1,28 @@
+---
+// Shared Primary and Secondary buttons. A destination renders a native link;
+// without href this renders an action button (type="button" by default).
+// Styles live in src/styles/05-buttons.css.
+import type { HTMLAttributes } from "astro/types";
+
+type Props = (
+  | (HTMLAttributes<"a"> & { href: string; type?: never })
+  | (HTMLAttributes<"button"> & { href?: never })
+) & {
+  variant?: "primary" | "secondary";
+  /** Existing light/dark colour treatments; choose for the surrounding panel. */
+  tone?: "light" | "dark";
+};
+
+const { variant = "primary", tone = "light", class: className, ...attributes } = Astro.props;
+const classes = [
+  variant === "primary" ? "btn__primary" : "btn__second",
+  variant === "primary" ? `btn__prim--${tone}` : `btn__second--${tone}`,
+  className,
+];
+---
+
+{typeof attributes.href === "string" ? (
+  <a {...attributes} class:list={classes}><slot /></a>
+) : (
+  <button {...attributes} type={attributes.type ?? "button"} class:list={classes}><slot /></button>
+)}

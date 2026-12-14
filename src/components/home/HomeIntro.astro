@@ -27,6 +27,7 @@
 // Both transitions share one pin so they run in sequence.
 // Shared by the English and French pages. Text that differs is in the table below.
 import { routes, type Lang } from "../../i18n/routes";
+import Button from "../Button.astro";
 import HomePortrait from "./HomePortrait.astro";
 
 interface Props {
@@ -85,11 +86,13 @@ const wordCount = titleWords.length + textWords.length;
           </p>
           {/* The site's secondary button for a light background (src/styles/05-buttons.css),
             in this section's dark brown: see .home-intro__button below */}
-          <a
-            class="btn__second btn__second--dark home-intro__button"
+          <Button
+            variant="secondary"
+            tone="dark"
+            class="home-intro__button"
             href={routes.services[lang]}
             style={`--i:${wordCount}`}
-            >{t.button}</a
+            >{t.button}</Button
           >
         </div>
       </div>
