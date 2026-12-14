@@ -39,7 +39,7 @@ const t = {
 }[lang];
 ---
 
-<section class="sections" id="reviews">
+<section class="sections reviews-section" id="reviews">
   <div class="reviews">
     <h2>{t.heading}</h2>
     <p>{t.intro}</p>
@@ -133,9 +133,9 @@ const t = {
     </div>
     {/* Shown by reviews.js, which makes them work */}
     <div class="reviews__controls" hidden>
-      <ArrowButton tone="light" direction="left" data-reviews-step="-1" label={t.previous} />
+      <ArrowButton tone="dark" direction="left" data-reviews-step="-1" label={t.previous} />
       <span class="reviews__count" aria-hidden="true">1 / {reviews.length}</span>
-      <ArrowButton tone="light" data-reviews-step="1" label={t.next} />
+      <ArrowButton tone="dark" data-reviews-step="1" label={t.next} />
     </div>
     {/* Read out by screen readers when the visitor changes review with the buttons */}
     <p class="reviews__status visually-hidden" role="status" data-template={t.position}></p>
@@ -163,7 +163,17 @@ const t = {
 <!-- This component's own styles. They apply only to this component's elements; a selector in :global(...) also
      reaches elements written elsewhere. How styles are organised: src/styles/README.md -->
 <style>
+  .reviews-section {
+    --sub-heading-colour: var(--brown-dark);
+    max-width: none;
+    background-color: var(--news-paper-gray);
+    color: var(--brown-dark);
+    color-scheme: light;
+  }
+
   .reviews {
+    max-width: calc(var(--sec-width) - 2 * var(--page-gutter));
+    margin-inline: auto;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -260,7 +270,7 @@ const t = {
     position: absolute;
     inset: 0;
     margin: auto;
-    fill: var(--body-colour);
+    fill: currentColor;
   }
 
   .reviews__play {
@@ -273,7 +283,7 @@ const t = {
 
   .reviews__play-ring {
     fill: none;
-    stroke: var(--bright-gold);
+    stroke: currentColor;
     stroke-width: 30;
     stroke-linecap: round;
     transform: rotate(-90deg);
