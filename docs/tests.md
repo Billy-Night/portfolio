@@ -16,6 +16,11 @@ The scripts in [package.json](../package.json) connect validation to every produ
 }
 ```
 
+Both lint commands run `astro sync` before ESLint to generate `.astro/types.d.ts`.
+These declarations supply the types for imported images and `import.meta.env`.
+Generating them first makes type-aware linting work in a clean checkout, including
+Netlify, before `astro check` or `astro build` has run.
+
 Each step must pass before the next starts:
 
 | Step             | Command                | What fails the step                                                                                                   | Configuration                                                               |
