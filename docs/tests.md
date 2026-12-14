@@ -1,26 +1,73 @@
 # Tests
 
 The automatic checks this site has, where each one runs, and how to prove it still works.
+For setup and dependency commands, see [development-environment.md](development-environment.md).
 
-## Type check in the build
+## Checks before the build
 
-**What it catches:** type errors in the `.astro` and `.ts` files, such as a wrong prop, a missing import or an undefined variable.
+The scripts in [package.json](../package.json) connect validation to every production build:
 
-**How it works:** the `build` script in [package.json](../package.json) is `astro check && astro build`. The check runs first, and the site is only built if it reports no errors. Warnings and hints do not stop the build.
+```json
+{
+  "typecheck": "astro check",
+  "check": "npm run format:check && npm run lint && npm run typecheck",
+  "build": "npm run check && astro build",
+  "validate": "npm run build"
+}
+```
+
+Each step must pass before the next starts:
+
+| Step             | Command                | What fails the step                                                                                                   | Configuration                                                               |
+| ---------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Formatting       | `npm run format:check` | Files that do not match Prettier's formatting, or a formatting error.                                                 | [`.prettierrc`](../.prettierrc) and [`.prettierignore`](../.prettierignore) |
+| Linting          | `npm run lint`         | ESLint errors or warnings; the script sets `--max-warnings 0`.                                                        | [`eslint.config.mjs`](../eslint.config.mjs)                                 |
+| Types            | `npm run typecheck`    | Astro or TypeScript errors, such as wrong props, missing imports, or undefined variables in `.astro` and `.ts` files. | [`tsconfig.json`](../tsconfig.json)                                         |
+| Production build | `astro build`          | An error generating the static website.                                                                               | [`astro.config.mjs`](../astro.config.mjs)                                   |
+
+Astro warnings and hints alone do not fail the type check. ESLint warnings fail linting.
+The formatting and lint checks do not automatically modify files. Use `npm run format` or
+`npm run lint:fix` to apply available fixes, then review the changes and rerun the checks.
+
+To run formatting, linting, and type checks without building:
+
+```bash
+npm run check
+```
+
+To run all checks and build the website:
+
+```bash
+npm run validate
+```
+
+`npm run build` performs the same work as `npm run validate`. There is no need to run
+`npm run check` separately before either command.
+
+## Where the build checks run
 
 **Where it runs:**
 
-| Where                      | Command                                                | What a type error does                                     |
+| Where                      | Command                                                | What a failed check does                                   |
 | -------------------------- | ------------------------------------------------------ | ---------------------------------------------------------- |
 | On your machine            | `npm run build`                                        | The build stops with exit code 1, before any page is built |
 | Netlify, on a pull request | `npm run build` (from [netlify.toml](../netlify.toml)) | The `deploy-preview` check on the pull request fails       |
 | Netlify, on `main`         | `npm run build`                                        | The deploy fails and the live site stays as it was         |
 
-The type check has no line of its own in the list of checks on a pull request. It is part of the `netlify/…/deploy-preview` check, and the error itself is in that check's build log.
+Formatting, linting, and type checks are part of the Netlify build, rather than separate
+pull request checks. A failure appears in the `netlify/…/deploy-preview` build log.
 
 GitHub shows the failed check but does not block the merge unless `main` has a branch protection rule that requires it.
 
-**To run the check alone, without building:** `npm run astro check`. Expect 0 errors, 0 warnings and 0 hints.
+**To run the type check alone:** `npm run typecheck`. Aim for 0 errors, 0 warnings, and 0 hints.
+
+Browser behaviour, layout, and image regression tools are run separately; see
+[`scripts/dev/README.md`](../scripts/dev/README.md). Dependency vulnerability and signature
+checks are also separate from the build; see
+[development-environment.md](development-environment.md#project-commands) and
+[security.md](security.md).
+
+## Historical verification of the type check
 
 **Proved on 2026-12-01 (pull request #52):** a file with a deliberate error was pushed to the branch.
 
@@ -33,4 +80,6 @@ export const deliberateTypeError: number = "not a number";
 - On Netlify, the deploy preview failed.
 - With the file removed, the build passed again and all 22 pages were built.
 
-**To prove it again:** on a branch, add that file, push, and open a pull request. The deploy preview should fail. Remove the file before merging.
+**To prove it again:** on a branch, add that file and run `npm run validate`. The type check
+should stop the build after formatting and linting pass. Push and open a pull request to
+verify the Netlify deploy preview also fails. Remove the file before merging.

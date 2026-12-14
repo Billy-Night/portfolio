@@ -51,7 +51,7 @@ Every page's sections are now components shared by the English and French pages,
 
 ### C. Images through Astro: done. CSS through Astro: done later
 
-- **Images: done, with one correction.** The 28 displayed photos are in [src/assets/images/](../src/assets/images/) and render through [Photo.astro](../src/components/Photo.astro).
+- **Images: done, with one correction.** The 28 displayed photos are in [src/assets/images/](../src/assets/images/) and rendered through `Photo.astro` at this stage of the migration. That component has since been removed; see the [current image guidance](../README.md#adding-a-photo) for how images are rendered now.
   - **Your files are not recompressed.** For 22 photos, the main version is the original file, byte for byte. They were already WebP at roughly quality 95, so recompressing them only saves bytes by lowering quality.
   - **Six files were much larger than they are ever displayed** and are resized at quality 90: the two 6000px client screenshots (to 1440px), the three review photos (to 360px) and the homepage portrait (1400px to 750px).
   - **Small screens get smaller versions** (half and three quarters of the main width, quality 90). Downscaling hides the re-encoding.

@@ -85,7 +85,7 @@ These commands reflect the current scripts in [`package.json`](../package.json):
 | `npm run lint:fix`         | Runs ESLint and applies available automatic fixes.                                               |
 | `npm run typecheck`        | Runs `astro check`.                                                                              |
 | `npm run check`            | Runs formatting, ESLint, and type checks in that order. Stops at the first failure.              |
-| `npm run build`            | Runs `astro check`, then `astro build` to generate `dist/`.                                      |
+| `npm run build`            | Runs `npm run check`, then `astro build` to generate `dist/`.                                    |
 | `npm run validate`         | Runs `npm run build`; it currently has the same checks as `build`.                               |
 | `npm run check:deps`       | Runs the dependency installation dry run described below.                                        |
 | `npm run check:security`   | Runs `npm audit` for known dependency vulnerabilities.                                           |
@@ -95,12 +95,21 @@ These commands reflect the current scripts in [`package.json`](../package.json):
 For all formatting, lint, type, and build checks before merging or deploying, run:
 
 ```bash
-npm run check
 npm run validate
 ```
 
-`build` and `validate` currently skip formatting and ESLint. Astro type errors stop the build;
-warnings and hints do not. Browser regression tools are run separately as described in
+`validate` calls `build`, which runs formatting, ESLint, and type checks before generating
+the site. Each step must succeed before the next starts. Formatting failures, ESLint errors
+or warnings, and Astro type errors stop the build. Astro warnings and hints alone do not
+fail the type check.
+
+During development, use `npm run check` to run the same checks without generating a build.
+There is no need to run it separately before `npm run validate`.
+
+Formatting is configured in [`.prettierrc`](../.prettierrc), with excluded paths in
+[`.prettierignore`](../.prettierignore). Lint rules and runtime mappings are configured in
+[`eslint.config.mjs`](../eslint.config.mjs). See [tests.md](tests.md) for the checks and failure
+conditions. Browser regression tools are run separately as described in
 [`scripts/dev/README.md`](../scripts/dev/README.md).
 
 ### Dependency installation dry run
@@ -139,14 +148,14 @@ over `NODE_VERSION` and the Node.js version selected in the Netlify UI, so a dup
 `NODE_VERSION` setting is unnecessary. See
 [Netlify's build software documentation](https://docs.netlify.com/build/configure-builds/available-software-at-build-time/).
 
-Build dependencies must include `devDependencies`: `@astrojs/check` and TypeScript are
-needed by the build. Ensure Netlify installation settings do not omit them. Netlify documents
+Build dependencies must include `devDependencies`: Prettier, ESLint, their plugins, `@astrojs/check`,
+and TypeScript are needed by the build. Ensure Netlify installation settings do not omit them. Netlify documents
 that setting `NODE_ENV=production` omits development dependencies during installation; see
 [dependency management](https://docs.netlify.com/build/configure-builds/manage-dependencies/).
 
-With the current scripts, Netlify runs Astro's type check and generates the website. It does
-not run formatting or ESLint. A failed build prevents that deployment from being published;
-the previous successful production deployment remains available.
+With the current scripts, Netlify checks formatting, runs ESLint and Astro's type check,
+then generates the website. A failed check or build prevents that deployment from being
+published; the previous successful production deployment remains available.
 
 Verify the selected Node.js version and executed commands in the Netlify deploy log.
 
