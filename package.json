@@ -4,12 +4,20 @@
   "description": "This is my personal web development portfolio, where my most relevant work can be found.",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build",
+    "build": "npm run check && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "check": "npm run format:check && astro check && astro build",
+    "typecheck": "astro check",
     "format": "prettier . --write",
-    "format:check": "prettier . --check"
+    "format:check": "prettier . --check",
+    "lint": "astro sync && eslint . --max-warnings 0",
+    "lint:fix": "astro sync && eslint . --fix",
+    "check": "npm run format:check && npm run lint && npm run typecheck",
+    "validate": "npm run build",
+    "check:deps": "npm ci --dry-run --ignore-scripts --strict-peer-deps --engine-strict",
+    "check:security": "npm audit",
+    "check:signatures": "npm audit signatures",
+    "check:outdated": "npm outdated"
   },
   "repository": {
     "type": "git",
@@ -28,12 +36,22 @@
   "private": true,
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@types/node": "^26.6.6",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.5",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "eslint-plugin-jsx-a11y-x": "^0.2.1",
+    "globals": "^17.15.0",
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0"
   },
   "allowScripts": {
     "fsevents@2.3.3": true
+  },
+  "engines": {
+    "node": ">=24.18.0 <25"
   }
 }

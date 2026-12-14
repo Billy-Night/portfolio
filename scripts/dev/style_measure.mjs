@@ -100,7 +100,7 @@ async function one(page, width) {
   if (process.env.TIMING) console.log(page, width, "load", t1 - t0, "eval", Date.now() - t1 - 1200);
   const value = res?.result?.result?.value ?? "TIMEOUT " + JSON.stringify(res ?? {}).slice(0, 200);
   writeFileSync(
-    join(outDir, `${page.replace(/[\/]/g, "_").replace(/\.html$/, "")}@${width}.txt`),
+    join(outDir, `${page.replace(/[/]/g, "_").replace(/\.html$/, "")}@${width}.txt`),
     value + "\n",
   );
   ws.close();
@@ -131,6 +131,8 @@ try {
   await sleep(500);
   try {
     rmSync(profile, { recursive: true, force: true });
-  } catch {}
+  } catch {
+    // Profile cleanup is best effort after stopping Chrome.
+  }
 }
 process.exit(0);

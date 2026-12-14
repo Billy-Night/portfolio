@@ -4,6 +4,7 @@
 // via src/i18n/routes.ts. The page body goes in the default slot.
 import CookieConsent from "../components/consent/CookieConsent.astro";
 import { assetUrl } from "../utils/assetVersion";
+import { serializeJsonLd } from "../utils/serializeJsonLd";
 import { SITE, pathsOf, type Lang, type PageRoute } from "../i18n/routes";
 
 interface Props {
@@ -106,7 +107,8 @@ const skipLabel = { en: "Skip to main content", fr: "Aller au contenu principal"
     <link rel="stylesheet" href={assetUrl("/css/style.css")} />
 
     {jsonLd.map((data) => (
-      <script type="application/ld+json" is:inline set:html={JSON.stringify(data)} />
+      // eslint-disable-next-line astro/no-set-html-directive -- serializeJsonLd escapes "<" to prevent script injection.
+      <script type="application/ld+json" is:inline set:html={serializeJsonLd(data)} />
     ))}
   </head>
   <body>
