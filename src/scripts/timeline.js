@@ -1,5 +1,5 @@
 // One scroll-driven progress value keeps the line and dot together. Each step
-// has a reusable reveal timeline, played/reversed when the dot passes its centre.
+// has a reusable reveal timeline, played/reversed when the dot reaches its connection.
 // Shared by the homepage process and the About journey, in both languages.
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -83,12 +83,15 @@ function initTimelines() {
             // Home: a heading followed by three points. About: individual
             // words. The HTML remains fully readable if JavaScript is absent.
             const children = [...content.querySelectorAll("h3, .timeline__points > li, span")];
-            const targets = children.length ? children : [content];
-            const heading = content.querySelector("h3");
-            const bullets = [...content.querySelectorAll(".timeline__points > li")];
             const titlePanel = content.querySelector(".timeline__step-title");
             const detailsPanel = content.querySelector(".timeline__step-details");
             const connection = connections[index];
+            const hasPanels = connection && titlePanel && detailsPanel;
+            const targets = hasPanels
+              ? [titlePanel, detailsPanel]
+              : children.length
+                ? children
+                : [content];
             if (connection) {
               gsap.set(connection.marker, {
                 opacity: reduced ? 1 : 0,
@@ -100,9 +103,11 @@ function initTimelines() {
             }
             let reveal = null;
             if (!reduced) {
-              gsap.set(targets, { opacity: 0, y: mobile ? 12 : 20 });
+              // Hide each complete process box so its background and text
+              // appear together. Keep the panels still for connector measurement.
+              gsap.set(targets, { opacity: 0, ...(hasPanels ? {} : { y: mobile ? 12 : 20 }) });
               reveal = gsap.timeline({ paused: true });
-              if (connection && heading && bullets.length) {
+              if (hasPanels) {
                 // Both paths use a normalized length of 1. Keep fractional
                 // offsets so each connector draws smoothly between panels.
                 const draw = { strokeDashoffset: 0, autoRound: false, ease: "power2.inOut" };
@@ -113,18 +118,20 @@ function initTimelines() {
                     duration: 0.18,
                     ease: "power2.out",
                   })
-                  .to(connection.headingLine, { ...draw, duration: mobile ? 0.2 : 0.26 }, "<0.06")
+                  .to(connection.headingLine, { ...draw, duration: 0.2 }, "<")
                   .addLabel("heading")
-                  .to(heading, { opacity: 1, y: 0, duration: 0.32, ease: "power2.out" })
-                  .to(connection.detailsLine, { ...draw, duration: mobile ? 0.22 : 0.28 })
-                  .addLabel("bullets")
-                  .to(bullets, {
-                    opacity: 1,
-                    y: 0,
-                    duration: 0.38,
-                    stagger: 0.08,
-                    ease: "power2.out",
-                  });
+                  .to(titlePanel, { opacity: 1, duration: 0.45, ease: "sine.inOut" })
+                  .to(connection.detailsLine, { ...draw, duration: 0.2 }, "heading")
+                  .addLabel("details", ">")
+                  .to(
+                    detailsPanel,
+                    {
+                      opacity: 1,
+                      duration: 0.45,
+                      ease: "sine.inOut",
+                    },
+                    "details",
+                  );
               } else
                 reveal.to(targets, {
                   opacity: 1,
@@ -229,13 +236,14 @@ function initTimelines() {
           gsap.to(state, {
             progress: 1,
             duration: 1,
-            // Preserve the existing line pacing and scroll boundaries.
-            ease: (progress) => Math.pow(progress, 1.1),
+            // The process rail follows a steady viewport position, so every
+            // row connects while it is in view, including the final one.
+            ease: isProcess ? "none" : (progress) => Math.pow(progress, 1.1),
             onUpdate: render,
             scrollTrigger: {
               trigger: body,
-              start: "top 90%",
-              end: "80% top",
+              start: isProcess ? "top 70%" : "top 90%",
+              end: isProcess ? "bottom 70%" : "80% top",
               scrub: true,
               onRefresh: () => {
                 measure();
