@@ -186,43 +186,28 @@ Un processus structuré conçu pour créer un site web rapide, performant et ali
 
 ### Combien coûte un site internet ?
 
-Chaque projet est différent, mais la plupart des sites internet commencent à partir d’environ 1 500 €. Le coût final dépend du nombre de pages, des fonctionnalités, des besoins en contenu et des intégrations telles que la réservation en ligne ou l’e-commerce.
-
-### Combien de temps faut-il pour créer un site internet ?
-
-La plupart des sites internet nécessitent entre 4 et 8 semaines entre la phase de découverte et la mise en ligne, selon la complexité du projet et la rapidité avec laquelle les contenus et retours sont fournis.
-
-### Travaillez-vous avec des entreprises en dehors de Capbreton et Hossegor ?
-
-Oui. Bien que je sois basé à Capbreton, je travaille avec des entreprises partout en France et à l’international.
-
-### Mon site apparaîtra-t-il sur Google ?
-
-Chaque site est conçu selon les bonnes pratiques SEO, notamment en matière de performance, d’accessibilité, de référencement technique et de structure du contenu. Le SEO est un travail de long terme, mais votre site sera construit sur des bases solides pour maximiser ses chances de visibilité.
+La plupart des projets de sites internet professionnels commencent à partir d’environ 1 500 €, avec des sites d’une page disponibles dès 700 €. Le prix final dépend du nombre de pages, du contenu et des fonctionnalités souhaitées, comme la réservation en ligne ou une boutique en ligne. Après avoir échangé sur votre projet, je vous proposerai un devis personnalisé.
 
 ### Pouvez-vous refondre un site internet existant ?
 
 Oui. Que votre site ait besoin d’un nouveau design, de meilleures performances, d’un SEO plus efficace ou de nouvelles fonctionnalités, je peux vous aider à le moderniser et à l’optimiser.
 
+### Combien de temps faut-il pour créer un site internet ?
+
+La plupart des projets prennent environ 4 à 8 semaines entre notre premier échange et la mise en ligne. Les sites plus simples peuvent être réalisés plus rapidement, tandis que les projets plus complexes peuvent demander davantage de temps. Le délai dépend également de la disponibilité de vos contenus et de la rapidité de vos retours.
+
+### Mon site apparaîtra-t-il sur Google ?
+
+Chaque site est conçu selon les bonnes pratiques SEO, notamment en matière de performance, d’accessibilité, de référencement technique et de structure du contenu. Le SEO est un travail de long terme, mais votre site sera construit sur des bases solides pour maximiser ses chances de visibilité.
+
 ### Proposez-vous un service de maintenance ?
 
 Oui. Des forfaits de maintenance sont disponibles et peuvent inclure les mises à jour, les sauvegardes, la surveillance de la sécurité, les contrôles de performance et l’assistance technique.
-
-### Pouvez-vous ajouter une réservation en ligne ou une boutique e-commerce ?
-
-Oui. Je peux intégrer des systèmes de réservation en ligne, des solutions e-commerce, des paiements sécurisés ainsi que des outils adaptés aux besoins de votre activité.
 
 ### Suis-je propriétaire de mon site internet ?
 
 Oui. Une fois le projet terminé et réglé, vous êtes propriétaire de votre site et de son contenu. Vous recevrez également les accès aux outils nécessaires pour le gérer.
 
-### De quoi avez-vous besoin pour commencer un projet ?
-
-Généralement, j’ai besoin d’un premier échange pour comprendre vos objectifs, votre activité, votre contenu existant et ce que vous souhaitez accomplir avec votre site internet.
-
-### Pouvez-vous améliorer le SEO d’un site existant ?
-
-Oui. Je peux réaliser un audit de votre site actuel, identifier les opportunités d’amélioration et mettre en place des optimisations pour augmenter votre visibilité et attirer un trafic plus qualifié.
 
 ## Contact
 

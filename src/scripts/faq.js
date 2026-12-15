@@ -1,39 +1,68 @@
-// Homepage FAQ: a click on a question opens its answer, and a second click closes it.
-// Each question opens and closes on its own, so nothing moves under the reader.
-// Used by src/components/home/HomeFaq.astro.
+// Homepage FAQ: one selected question on the left, its answer on the right.
+// Used by src/components/home/HomeFaq.astro in both languages.
 
-const faq = document.querySelector(".faq");
+document.querySelectorAll(".faq").forEach((faq) => {
+  const questions = faq.querySelector(".faq__questions");
+  const buttons = [...faq.querySelectorAll(".faq__button")];
+  const answers = [...faq.querySelectorAll(".faq__answer")];
 
-if (faq) {
-  function setOpen(button, answer, open) {
-    button.classList.toggle("is-active", open);
-    // Tells screen readers whether this question's answer is showing
-    button.setAttribute("aria-expanded", String(open));
-    if (open) {
-      answer.removeAttribute("hidden");
-    } else {
-      // Hidden, and still searched by the browser's "find in page"
-      answer.setAttribute("hidden", "until-found");
-    }
+  function select(button) {
+    buttons.forEach((item, index) => {
+      const selected = item === button;
+      item.setAttribute("aria-selected", String(selected));
+      item.tabIndex = selected ? 0 : -1;
+      if (selected) {
+        answers[index].removeAttribute("hidden");
+        answers[index].tabIndex = 0;
+      } else {
+        answers[index].setAttribute("hidden", "until-found");
+        answers[index].removeAttribute("tabindex");
+      }
+    });
   }
 
-  const buttonOf = (answer) => faq.querySelector(`[aria-controls="${answer.id}"]`);
-
-  faq.addEventListener("click", (event) => {
+  questions.addEventListener("click", (event) => {
     const button = event.target.closest(".faq__button");
-    if (!button) return;
-
-    const answer = document.getElementById(button.getAttribute("aria-controls"));
-    if (!answer) return;
-
-    setOpen(button, answer, button.getAttribute("aria-expanded") !== "true");
+    if (button) select(button);
   });
 
-  // "Find in page" opens a closed answer that holds the words searched for:
-  // its question must then say that it is open.
+  // Selection follows keyboard focus; Tab then reaches the visible answer.
+  questions.addEventListener("focusin", (event) => {
+    const button = event.target.closest(".faq__button");
+    if (button) select(button);
+  });
+
+  questions.addEventListener("keydown", (event) => {
+    const button = event.target.closest(".faq__button");
+    if (!button || event.altKey || event.ctrlKey || event.metaKey) return;
+
+    const index = buttons.indexOf(button);
+    let next;
+    switch (event.key) {
+      case "ArrowDown":
+        next = (index + 1) % buttons.length;
+        break;
+      case "ArrowUp":
+        next = (index - 1 + buttons.length) % buttons.length;
+        break;
+      case "Home":
+        next = 0;
+        break;
+      case "End":
+        next = buttons.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    select(buttons[next]);
+    buttons[next].focus();
+  });
+
+  // Keep the highlighted question in sync when find-in-page reveals an answer.
   faq.addEventListener("beforematch", (event) => {
     const answer = event.target.closest(".faq__answer");
-    const button = answer && buttonOf(answer);
-    if (button) setOpen(button, answer, true);
+    const index = answers.indexOf(answer);
+    if (index !== -1) select(buttons[index]);
   });
-}
+});
