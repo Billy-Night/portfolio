@@ -4,11 +4,15 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import ts from "typescript";
 
-const source = readFileSync(
-  new URL("../../src/scripts/reviews.js", import.meta.url),
+const typescriptSource = readFileSync(
+  new URL("../../src/scripts/reviews.ts", import.meta.url),
   "utf8",
 ).replace(/^import \{ gsap \} from "gsap";\n/m, "");
+const { outputText: source } = ts.transpileModule(typescriptSource, {
+  compilerOptions: { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext },
+});
 
 function carousel({ reducedMotion = false } = {}) {
   let now = 0;
@@ -16,6 +20,7 @@ function carousel({ reducedMotion = false } = {}) {
   let observer;
   const frames = new Map();
   const pendingToggles = new Set();
+  const microtasks = [];
 
   class Element {
     constructor(tag = "div", classes = []) {
@@ -70,6 +75,7 @@ function carousel({ reducedMotion = false } = {}) {
       const event = {
         target: this,
         prevented: false,
+        ...(type.startsWith("pointer") ? { pointerId: 1, isPrimary: true } : {}),
         preventDefault() {
           this.prevented = true;
         },
@@ -89,6 +95,8 @@ function carousel({ reducedMotion = false } = {}) {
       return false;
     }
     focus() {
+      if (document.activeElement === this) return;
+      document.activeElement?.dispatch("focusout", { relatedTarget: this });
       document.activeElement = this;
       this.dispatch("focusin");
     }
@@ -100,21 +108,17 @@ function carousel({ reducedMotion = false } = {}) {
       this.expanded = value;
       pendingToggles.add(this);
     }
-    getTotalLength() {
-      return 100;
-    }
   }
 
   const document = new Element("document");
   document.hidden = false;
   document.activeElement = null;
   const root = document.append(new Element("section", ["reviews"]));
+  const toggle = root.append(new Element("button", ["reviews__toggle"]));
+  toggle.dataset.labelPause = "Pause reviews";
+  toggle.dataset.labelPlay = "Resume reviews";
+  toggle.dataset.labelReduced = "Automatic rotation off";
   const stage = root.append(new Element("div", ["reviews__stage"]));
-  const toggle = stage.append(new Element("button", ["reviews__toggle"]));
-  toggle.dataset = { labelPause: "Pause the reviews", labelPlay: "Play the reviews" };
-  const playIcon = toggle.append(new Element("path", ["reviews__play"]));
-  const pauseIcon = toggle.append(new Element("g", ["reviews__pause"]));
-  const ring = toggle.append(new Element("circle", ["reviews__play-ring"]));
   const items = Array.from({ length: 3 }, () =>
     stage.append(new Element("div", ["reviews__item"])),
   );
@@ -128,6 +132,7 @@ function carousel({ reducedMotion = false } = {}) {
   const counter = root.append(new Element("span", ["reviews__count"]));
   const status = root.append(new Element("p", ["reviews__status"]));
   status.dataset.template = "Review {n} of {total}";
+  const outside = document.append(new Element("button"));
   const preference = new Element();
   preference.matches = reducedMotion;
   const timeline = {
@@ -154,6 +159,7 @@ function carousel({ reducedMotion = false } = {}) {
       return nextFrame;
     },
     cancelAnimationFrame: (id) => frames.delete(id),
+    queueMicrotask: (callback) => microtasks.push(callback),
     IntersectionObserver: class {
       constructor(callback) {
         observer = callback;
@@ -163,6 +169,7 @@ function carousel({ reducedMotion = false } = {}) {
   });
 
   function flush() {
+    while (microtasks.length) microtasks.shift()();
     let remaining = 20;
     while (pendingToggles.size) {
       assert(remaining-- > 0, "disclosure toggles settle");
@@ -190,8 +197,9 @@ function carousel({ reducedMotion = false } = {}) {
     callbacks.forEach((callback) => callback(now));
   }
   return {
-    stage,
     toggle,
+    outside,
+    stage,
     items,
     details,
     summaries,
@@ -199,12 +207,10 @@ function carousel({ reducedMotion = false } = {}) {
     previous,
     counter,
     status,
-    ring,
-    playIcon,
-    pauseIcon,
     advance,
     frameBeforeToggle,
     running: () => frames.size > 0,
+    focused: () => document.activeElement,
     flush,
     active: () => items.findIndex((item) => item.classList.contains("reviews__item--active")),
     visible(value) {
@@ -218,8 +224,8 @@ function carousel({ reducedMotion = false } = {}) {
       element.focusVisible = true;
       element.focus();
     },
-    reduceMotion() {
-      preference.matches = true;
+    reduceMotion(value = true) {
+      preference.matches = value;
       preference.dispatch("change");
     },
   };
@@ -254,7 +260,6 @@ const tests = [
       page.items[0].click();
       page.advance(5040);
       assert.equal(page.active(), 1);
-      assert.equal(page.toggle.getAttribute("aria-label"), "Pause the reviews");
     },
   ],
   [
@@ -290,21 +295,188 @@ const tests = [
     },
   ],
   [
-    "explicit pause survives navigation until play is requested",
+    "two stationary touches cannot navigate in either release order",
+    () => {
+      for (const releaseOrder of [
+        [1, 2],
+        [2, 1],
+      ]) {
+        const page = carousel();
+        page.visible(true);
+        page.stage.dispatch("pointerdown", {
+          pointerType: "touch",
+          pointerId: 1,
+          isPrimary: true,
+          clientX: 200,
+          clientY: 100,
+        });
+        page.stage.dispatch("pointerdown", {
+          pointerType: "touch",
+          pointerId: 2,
+          isPrimary: false,
+          clientX: 100,
+          clientY: 100,
+        });
+        for (const pointerId of releaseOrder) {
+          page.stage.dispatch("pointerup", {
+            pointerType: "touch",
+            pointerId,
+            isPrimary: pointerId === 1,
+            clientX: pointerId === 1 ? 200 : 100,
+            clientY: 100,
+          });
+          assert.equal(page.active(), 0);
+        }
+        page.stage.dispatch("pointerdown", { pointerType: "touch", clientX: 200, clientY: 100 });
+        page.stage.dispatch("pointerup", { pointerType: "touch", clientX: 100, clientY: 100 });
+        assert.equal(page.active(), 1, "single-finger swipes work after multitouch ends");
+      }
+    },
+  ],
+  [
+    "a secondary touch entering the stage cannot start a swipe",
     () => {
       const page = carousel();
       page.visible(true);
-      assert(page.pauseIcon.classList.contains("reviews__pause--active"));
-      assert(page.playIcon.classList.contains("reviews__play--hidden"));
-      page.toggle.click();
-      assert.equal(page.toggle.getAttribute("aria-label"), "Play the reviews");
-      assert(!page.playIcon.classList.contains("reviews__play--hidden"));
-      page.next.click();
-      page.advance(10000);
+      page.stage.dispatch("pointerdown", {
+        pointerType: "touch",
+        pointerId: 2,
+        isPrimary: false,
+        clientX: 200,
+        clientY: 100,
+      });
+      page.stage.dispatch("pointerup", {
+        pointerType: "touch",
+        pointerId: 2,
+        isPrimary: false,
+        clientX: 100,
+        clientY: 100,
+      });
+      assert.equal(page.active(), 0);
+    },
+  ],
+  [
+    "only the pointer that started a swipe can finish it",
+    () => {
+      const page = carousel();
+      page.visible(true);
+      page.stage.dispatch("pointerdown", { pointerType: "touch", clientX: 200, clientY: 100 });
+      page.stage.dispatch("pointerup", {
+        pointerType: "touch",
+        pointerId: 2,
+        isPrimary: false,
+        clientX: 100,
+        clientY: 100,
+      });
+      assert.equal(page.active(), 0);
+      page.stage.dispatch("pointerup", { pointerType: "touch", clientX: 100, clientY: 100 });
       assert.equal(page.active(), 1);
-      page.toggle.click();
+    },
+  ],
+  [
+    "a cancelled swipe cannot navigate or block the next swipe",
+    () => {
+      const page = carousel();
+      page.visible(true);
+      page.stage.dispatch("pointerdown", { pointerType: "touch", clientX: 200, clientY: 100 });
+      page.stage.dispatch("pointercancel", { pointerType: "touch" });
+      page.stage.dispatch("pointerup", { pointerType: "touch", clientX: 100, clientY: 100 });
+      assert.equal(page.active(), 0);
+      page.stage.dispatch("pointerdown", { pointerType: "touch", clientX: 200, clientY: 100 });
+      page.stage.dispatch("pointerup", { pointerType: "touch", clientX: 100, clientY: 100 });
+      assert.equal(page.active(), 1);
+    },
+  ],
+  [
+    "a swipe follow-up click cannot open the old review or undo navigation",
+    () => {
+      const page = carousel();
+      page.visible(true);
+      page.stage.dispatch("pointerdown", { pointerType: "touch", clientX: 200, clientY: 100 });
+      page.stage.dispatch("pointerup", { pointerType: "touch", clientX: 100, clientY: 100 });
+      assert.equal(page.active(), 1);
+      page.summaries[0].click();
+      page.flush();
+      assert.equal(page.details[0].open, false);
+      assert.equal(page.active(), 1);
       page.advance(5040);
       assert.equal(page.active(), 2);
+    },
+  ],
+  [
+    "a new touch after a swipe can open the selected review immediately",
+    () => {
+      const page = carousel();
+      page.visible(true);
+      page.stage.dispatch("pointerdown", { pointerType: "touch", clientX: 200, clientY: 100 });
+      page.stage.dispatch("pointerup", { pointerType: "touch", clientX: 100, clientY: 100 });
+      page.stage.dispatch("pointerdown", { pointerType: "touch", clientX: 150, clientY: 100 });
+      page.stage.dispatch("pointerup", { pointerType: "touch", clientX: 150, clientY: 100 });
+      page.summaries[1].click();
+      page.advance(10000);
+      assert.equal(page.details[1].open, true);
+      assert.equal(page.active(), 1);
+      assert.equal(page.running(), false);
+    },
+  ],
+  [
+    "swipe click suppression expires if the browser does not send a follow-up click",
+    () => {
+      const page = carousel();
+      page.visible(true);
+      page.stage.dispatch("pointerdown", { pointerType: "touch", clientX: 200, clientY: 100 });
+      page.stage.dispatch("pointerup", { pointerType: "touch", clientX: 100, clientY: 100 });
+      page.advance(500);
+      page.summaries[1].click();
+      page.flush();
+      assert.equal(page.details[1].open, true);
+      assert.equal(page.running(), false);
+    },
+  ],
+  [
+    "keyboard focus pauses rotation until explicitly resumed without moving focus",
+    () => {
+      const page = carousel();
+      page.visible(true);
+      page.advance(3000);
+      page.keyboardFocus(page.summaries[0]);
+      page.advance(10000);
+      assert.equal(page.active(), 0);
+      assert.equal(page.focused(), page.summaries[0]);
+      assert.equal(page.running(), false);
+      page.keyboardFocus(page.next);
+      page.advance(10000);
+      assert.equal(page.active(), 0);
+      assert.equal(page.focused(), page.next);
+      page.keyboardFocus(page.outside);
+      page.advance(10000);
+      assert.equal(page.active(), 0, "leaving the carousel does not resume rotation");
+      page.keyboardFocus(page.toggle);
+      page.toggle.click();
+      page.advance(5040);
+      assert.equal(page.active(), 1);
+      assert.equal(page.focused(), page.toggle);
+    },
+  ],
+  [
+    "pointer focus keeps the review active until focus leaves and restarts the countdown",
+    () => {
+      const page = carousel();
+      page.visible(true);
+      page.advance(4980);
+      page.summaries[0].focus();
+      page.advance(10000);
+      assert.equal(page.active(), 0);
+      assert.equal(page.focused(), page.summaries[0]);
+      assert.equal(page.items[0].getAttribute("aria-hidden"), "false");
+      assert.equal(page.running(), false);
+      page.next.focus();
+      page.advance(3000);
+      assert.equal(page.active(), 0);
+      page.advance(2040);
+      assert.equal(page.active(), 1);
+      assert.equal(page.focused(), page.next);
+      assert.equal(page.running(), true);
     },
   ],
   [
@@ -315,7 +487,6 @@ const tests = [
       page.advance(3000);
       page.summaries[0].click();
       page.flush();
-      assert.equal(page.toggle.getAttribute("aria-label"), "Play the reviews");
       page.advance(10000);
       assert.equal(page.active(), 0);
       page.summaries[0].click();
@@ -327,7 +498,7 @@ const tests = [
     },
   ],
   [
-    "opening a full review synchronizes playback before the queued toggle event",
+    "opening a full review stops autoplay before the queued toggle event",
     () => {
       const page = carousel();
       page.visible(true);
@@ -335,19 +506,17 @@ const tests = [
       page.summaries[0].click();
       page.frameBeforeToggle();
       assert.equal(page.running(), false);
-      assert.equal(page.toggle.getAttribute("aria-label"), "Play the reviews");
       assert.equal(page.active(), 0);
       page.flush();
       page.summaries[0].click();
       page.flush();
       assert.equal(page.running(), true);
-      assert.equal(page.toggle.getAttribute("aria-label"), "Pause the reviews");
       page.advance(5040);
       assert.equal(page.active(), 1);
     },
   ],
   [
-    "closing a full review keeps the control paused until the carousel is visible",
+    "closing a full review resumes autoplay once the carousel is visible",
     () => {
       const page = carousel();
       page.visible(true);
@@ -357,24 +526,45 @@ const tests = [
       page.summaries[0].click();
       page.flush();
       assert.equal(page.running(), false);
-      assert.equal(page.toggle.getAttribute("aria-label"), "Play the reviews");
       page.visible(true);
       assert.equal(page.running(), true);
-      assert.equal(page.toggle.getAttribute("aria-label"), "Pause the reviews");
       page.advance(5040);
       assert.equal(page.active(), 1);
     },
   ],
   [
-    "keyboard interaction pauses until the visitor presses play",
+    "closing a full review does not clear a keyboard pause",
     () => {
       const page = carousel();
       page.visible(true);
-      page.keyboardFocus(page.next);
-      page.next.click();
+      page.keyboardFocus(page.summaries[0]);
+      page.summaries[0].click();
       page.advance(10000);
+      assert.equal(page.active(), 0);
+      assert.equal(page.running(), false);
+      page.summaries[0].click();
+      page.advance(10000);
+      assert.equal(page.details[0].open, false);
+      assert.equal(page.active(), 0);
+      assert.equal(page.focused(), page.summaries[0]);
+      page.keyboardFocus(page.next);
+      page.advance(5040);
+      assert.equal(page.active(), 0);
+      assert.equal(page.running(), false);
+      assert.equal(page.focused(), page.next);
+    },
+  ],
+  [
+    "navigating away from an expanded review closes it and resumes autoplay",
+    () => {
+      const page = carousel();
+      page.visible(true);
+      page.summaries[0].click();
+      page.advance(10000);
+      page.next.click();
+      page.flush();
+      assert.equal(page.details[0].open, false);
       assert.equal(page.active(), 1);
-      page.toggle.click();
       page.advance(5040);
       assert.equal(page.active(), 2);
     },
@@ -409,18 +599,173 @@ const tests = [
     },
   ],
   [
-    "reduced motion stays paused until explicit play, including preference changes",
+    "a swipe spanning the autoplay deadline advances exactly one review",
+    () => {
+      const page = carousel();
+      page.visible(true);
+      page.advance(4980);
+      page.stage.dispatch("pointerdown", { pointerType: "touch", clientX: 200, clientY: 100 });
+      page.advance(10000);
+      assert.equal(page.active(), 0, "the held gesture pauses autoplay");
+      assert.equal(page.running(), false);
+      page.stage.dispatch("pointerup", { pointerType: "touch", clientX: 100, clientY: 100 });
+      assert.equal(page.active(), 1);
+      page.advance(3000);
+      assert.equal(page.active(), 1, "the new review gets a fresh countdown");
+      page.advance(2040);
+      assert.equal(page.active(), 2);
+    },
+  ],
+  [
+    "taps, vertical gestures and cancellation resume a fresh countdown",
+    () => {
+      for (const [type, clientX, clientY] of [
+        ["pointerup", 200, 100],
+        ["pointerup", 190, 200],
+        ["pointercancel", 100, 100],
+      ]) {
+        const page = carousel();
+        page.visible(true);
+        page.advance(4980);
+        page.stage.dispatch("pointerdown", { pointerType: "touch", clientX: 200, clientY: 100 });
+        page.advance(10000);
+        assert.equal(page.active(), 0);
+        page.stage.dispatch(type, { pointerType: "touch", clientX, clientY });
+        assert.equal(page.running(), true);
+        page.advance(3000);
+        assert.equal(page.active(), 0);
+        page.advance(2040);
+        assert.equal(page.active(), 1);
+      }
+    },
+  ],
+  [
+    "multitouch holds autoplay until every touch has ended",
+    () => {
+      for (const releaseOrder of [
+        [1, 2],
+        [2, 1],
+      ]) {
+        const page = carousel();
+        page.visible(true);
+        page.advance(4980);
+        page.stage.dispatch("pointerdown", {
+          pointerType: "touch",
+          pointerId: 1,
+          clientX: 200,
+          clientY: 100,
+        });
+        page.stage.dispatch("pointerdown", {
+          pointerType: "touch",
+          pointerId: 2,
+          isPrimary: false,
+          clientX: 100,
+          clientY: 100,
+        });
+        page.advance(10000);
+        assert.equal(page.active(), 0);
+        page.stage.dispatch("pointerup", { pointerType: "touch", pointerId: releaseOrder[0] });
+        page.advance(10000);
+        assert.equal(page.active(), 0);
+        assert.equal(page.running(), false);
+        page.stage.dispatch("pointercancel", { pointerType: "touch", pointerId: releaseOrder[1] });
+        page.advance(5040);
+        assert.equal(page.active(), 1);
+      }
+    },
+  ],
+  [
+    "keyboard focus on either arrow or the rotation control stops autoplay",
+    () => {
+      for (const control of ["previous", "next", "toggle"]) {
+        const page = carousel();
+        page.visible(true);
+        page.advance(4980);
+        page.keyboardFocus(page[control]);
+        page.advance(10000);
+        assert.equal(page.active(), 0);
+        assert.equal(page.running(), false);
+        assert.equal(page.toggle.textContent, "Resume reviews");
+        if (control !== "toggle") {
+          page[control].click();
+          assert.equal(page.active(), control === "next" ? 1 : 2);
+          page.advance(10000);
+          assert.equal(page.active(), control === "next" ? 1 : 2);
+        }
+        page.keyboardFocus(page.outside);
+        page.advance(10000);
+        assert.equal(page.running(), false);
+      }
+    },
+  ],
+  [
+    "the pause control persists through navigation and visibility changes until resumed",
+    () => {
+      const page = carousel();
+      page.visible(true);
+      assert.equal(page.toggle.hidden, false);
+      assert.equal(page.toggle.textContent, "Pause reviews");
+      page.advance(4980);
+      page.toggle.focus();
+      page.toggle.click();
+      assert.equal(page.toggle.textContent, "Resume reviews");
+      page.advance(10000);
+      assert.equal(page.active(), 0);
+      page.next.click();
+      page.stage.dispatch("pointerdown", { pointerType: "touch", clientX: 200, clientY: 100 });
+      page.stage.dispatch("pointerup", { pointerType: "touch", clientX: 100, clientY: 100 });
+      page.hidden(true);
+      page.visible(false);
+      page.advance(10000);
+      page.hidden(false);
+      page.visible(true);
+      page.advance(10000);
+      assert.equal(page.active(), 2);
+      assert.equal(page.running(), false);
+      page.toggle.click();
+      assert.equal(page.toggle.textContent, "Pause reviews");
+      page.advance(3000);
+      assert.equal(page.active(), 2);
+      page.advance(2040);
+      assert.equal(page.active(), 0);
+    },
+  ],
+  [
+    "resuming an expanded review closes it and starts a fresh countdown",
+    () => {
+      const page = carousel();
+      page.visible(true);
+      page.summaries[0].click();
+      page.flush();
+      assert.equal(page.toggle.textContent, "Resume reviews");
+      page.toggle.focus();
+      page.toggle.click();
+      page.flush();
+      assert.equal(page.details[0].open, false);
+      assert.equal(page.toggle.textContent, "Pause reviews");
+      page.advance(5040);
+      assert.equal(page.active(), 1);
+    },
+  ],
+  [
+    "reduced motion disables autoplay and responds to preference changes",
     () => {
       const page = carousel({ reducedMotion: true });
       page.visible(true);
+      assert.equal(page.toggle.disabled, true);
+      assert.equal(page.toggle.textContent, "Automatic rotation off");
+      page.toggle.click();
       page.advance(10000);
       assert.equal(page.active(), 0);
-      page.toggle.click();
-      page.advance(5040);
+      page.next.click();
       assert.equal(page.active(), 1);
+      page.reduceMotion(false);
+      assert.equal(page.toggle.disabled, false);
+      page.advance(5040);
+      assert.equal(page.active(), 2);
       page.reduceMotion();
       page.advance(10000);
-      assert.equal(page.active(), 1);
+      assert.equal(page.active(), 2);
     },
   ],
 ];

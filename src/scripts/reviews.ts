@@ -1,72 +1,64 @@
 // Homepage carousel: the active review is full size, flanked by smaller previews.
-// Rotate every 5 seconds while visible. Pause for the pause button, keyboard
-// navigation, or an expanded review. Pointer navigation restarts the countdown.
+// Rotate every 5 seconds while visible. Opening a full review pauses rotation;
+// closing it or navigating to another review starts a fresh countdown.
+// Keyboard focus anywhere in the carousel pauses until explicitly resumed.
+// Touch gestures pause rotation until they finish or are cancelled.
 // Used by src/components/home/HomeReviews.astro.
 import { gsap } from "gsap";
 
-const stage = document.querySelector(".reviews__stage");
-const reviewItems = Array.from(document.querySelectorAll(".reviews__item"));
+const stage = document.querySelector<HTMLDivElement>(".reviews__stage");
+const carousel = stage?.closest<HTMLDivElement>(".reviews");
+const toggle = carousel?.querySelector<HTMLButtonElement>(".reviews__toggle");
+const reviewItems = Array.from(document.querySelectorAll<HTMLDivElement>(".reviews__item"));
 const disclosures = reviewItems.map((item) => item.querySelector("details"));
-const toggle = document.querySelector(".reviews__toggle");
-const playIcon = document.querySelector(".reviews__play");
-const pauseIcon = document.querySelector(".reviews__pause");
-const ring = document.querySelector(".reviews__play-ring");
-const controls = document.querySelector(".reviews__controls");
-const counter = document.querySelector(".reviews__count");
-const statusRegion = document.querySelector(".reviews__status");
+const controls = document.querySelector<HTMLDivElement>(".reviews__controls");
+const counter = document.querySelector<HTMLSpanElement>(".reviews__count");
+const statusRegion = document.querySelector<HTMLParagraphElement>(".reviews__status");
 
-if (stage && toggle && playIcon && pauseIcon && reviewItems.length > 1) {
+if (stage && carousel && toggle && reviewItems.length > 1) {
   /** How long each review shows, in milliseconds */
   const DURATION = 5000;
 
   let currentReview = 0;
   /** How long the current review has been showing while the reviews were rotating */
   let elapsed = 0;
-  let frameId = null;
-  let lastFrameTime = null;
-  /** @type {gsap.core.Timeline | null} */
-  let carouselMotion = null;
-  /** @type {{ x: number, y: number } | null} */
-  let swipeStart = null;
+  let frameId: number | null = null;
+  let lastFrameTime: number | null = null;
+  let carouselMotion: gsap.core.Timeline | null = null;
+  let swipeStart: { pointerId: number; x: number; y: number } | null = null;
+  const touchPointers = new Set<number>();
   let ignoreClickUntil = 0;
+  let isPaused = false;
 
-  // Reduced motion: the reviews start paused. Pressing the button plays them.
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let isPaused = reducedMotion.matches;
-  let isKeyboardPaused = false;
   let isOnScreen = false;
 
-  // The buttons are in the page from the start, and shown once they work.
-  // The ring can only be measured once its button is shown.
-  toggle.hidden = false;
   if (controls) controls.hidden = false;
+  toggle.hidden = false;
 
-  const ringLength = ring ? ring.getTotalLength() : 0;
-  if (ring) ring.style.strokeDasharray = `${ringLength} ${ringLength}`;
-
-  function drawRing() {
-    if (ring) ring.style.strokeDashoffset = ringLength * (1 - elapsed / DURATION);
+  function isPlaying(): boolean {
+    return !isPaused && !reducedMotion.matches && !disclosures[currentReview]?.open;
   }
 
-  function isPlaying() {
-    return !isPaused && !isKeyboardPaused && !disclosures[currentReview]?.open;
+  function canAdvance(): boolean {
+    const focused = document.activeElement;
+    const hasReviewFocus = reviewItems.some((item) => item.contains(focused));
+    return (
+      isPlaying() && !hasReviewFocus && touchPointers.size === 0 && isOnScreen && !document.hidden
+    );
   }
 
-  function canAdvance() {
-    return isPlaying() && isOnScreen && !document.hidden;
-  }
-
-  function resetProgress() {
+  function resetProgress(): void {
     elapsed = 0;
     lastFrameTime = null;
-    drawRing();
   }
 
-  /** @param {boolean} animate whether to animate into the new positions */
-  function positionReviews(animate) {
+  /** Place reviews instantly or animate into the new positions. */
+  function positionReviews(animate: boolean): void {
     carouselMotion?.kill();
     const duration = animate && !reducedMotion.matches ? 0.75 : 0;
-    carouselMotion = gsap.timeline({ defaults: { duration, ease: "power3.inOut" } });
+    const motion = gsap.timeline({ defaults: { duration, ease: "power3.inOut" } });
+    carouselMotion = motion;
 
     reviewItems.forEach((item, index) => {
       const offset = (index - currentReview + reviewItems.length) % reviewItems.length;
@@ -107,7 +99,7 @@ if (stage && toggle && playIcon && pauseIcon && reviewItems.length > 1) {
       } else if (isWrapping) {
         // The returning card travels behind the other two, rather than
         // sliding across the foreground as it changes sides.
-        carouselMotion
+        motion
           .to(
             item,
             {
@@ -123,23 +115,22 @@ if (stage && toggle && playIcon && pauseIcon && reviewItems.length > 1) {
           .to(item, { ...target, duration: duration / 2 }, duration / 2)
           .set(item, { zIndex: 1 }, duration);
       } else {
-        carouselMotion.to(item, target, 0);
+        motion.to(item, target, 0);
       }
     });
   }
 
   /**
-   * @param {number} index the review to show
-   * @param {boolean} announce true when the visitor asked for it: screen readers are told which review it is
+   * Show a review, announcing the position only when the visitor requested it.
    */
-  function showReview(index, announce = false) {
+  function showReview(index: number, announce = false): void {
     const focusWasInReview = reviewItems[currentReview].contains(document.activeElement);
     disclosures.forEach((details) => {
       if (details) details.open = false;
     });
     currentReview = (index + reviewItems.length) % reviewItems.length;
     positionReviews(true);
-    if (focusWasInReview) {
+    if (announce && focusWasInReview) {
       const focusTarget = reviewItems[currentReview].querySelector("summary");
       focusTarget?.focus({ preventScroll: true });
     }
@@ -153,7 +144,7 @@ if (stage && toggle && playIcon && pauseIcon && reviewItems.length > 1) {
     }
   }
 
-  function frame(time) {
+  function frame(time: DOMHighResTimeStamp): void {
     frameId = null;
     if (!canAdvance()) return;
     // Visibility changes stop this loop and reset its timestamp on resume.
@@ -162,21 +153,20 @@ if (stage && toggle && playIcon && pauseIcon && reviewItems.length > 1) {
     lastFrameTime = time;
 
     if (elapsed >= DURATION) showReview(currentReview + 1);
-    drawRing();
     if (canAdvance()) frameId = requestAnimationFrame(frame);
   }
 
-  /** Start or stop the rotation, and show the icon and label that match */
-  function update() {
-    const playing = isPlaying();
-
-    playIcon.classList.toggle("reviews__play--hidden", playing);
-    pauseIcon.classList.toggle("reviews__pause--active", playing);
-    toggle.setAttribute(
-      "aria-label",
-      (playing ? toggle.dataset.labelPause : toggle.dataset.labelPlay) || "",
-    );
-
+  /** Start or stop autoplay as the review and page visibility change. */
+  function update(): void {
+    if (toggle) {
+      toggle.disabled = reducedMotion.matches;
+      toggle.textContent =
+        (reducedMotion.matches
+          ? toggle.dataset.labelReduced
+          : isPlaying()
+            ? toggle.dataset.labelPause
+            : toggle.dataset.labelPlay) || "";
+    }
     // Nothing runs while the reviews are off screen
     if (canAdvance()) {
       if (frameId === null) {
@@ -189,32 +179,23 @@ if (stage && toggle && playIcon && pauseIcon && reviewItems.length > 1) {
     }
   }
 
-  /** @param {number} index the review requested by the visitor */
-  function selectReview(index) {
+  /** Show the review requested by the visitor. */
+  function selectReview(index: number): void {
     showReview(index, true);
     update();
   }
 
-  // Side cards come forward when selected. Only the dedicated rotation
-  // button changes the explicit pause state; clicking the central card does not.
+  // Side cards come forward when selected; clicking the central card does not pause rotation.
   stage.addEventListener("click", (event) => {
     if (performance.now() < ignoreClickUntil) {
+      event.preventDefault();
       ignoreClickUntil = 0;
       return;
     }
-    if (event.target instanceof Element && event.target.closest(".reviews__toggle")) {
-      const startPlaying = !isPlaying();
-      isPaused = !startPlaying;
-      isKeyboardPaused = false;
-      if (startPlaying) {
-        disclosures.forEach((details) => {
-          if (details) details.open = false;
-        });
-      }
-      update();
-      return;
-    }
-    const item = event.target instanceof Element ? event.target.closest(".reviews__item") : null;
+    const item =
+      event.target instanceof Element
+        ? event.target.closest<HTMLDivElement>(".reviews__item")
+        : null;
     const index = item ? reviewItems.indexOf(item) : -1;
     if (index >= 0 && index !== currentReview) {
       event.preventDefault();
@@ -222,42 +203,79 @@ if (stage && toggle && playIcon && pauseIcon && reviewItems.length > 1) {
     }
   });
 
-  controls?.querySelectorAll("[data-reviews-step]").forEach((button) => {
+  controls?.querySelectorAll<HTMLButtonElement>("[data-reviews-step]").forEach((button) => {
     button.addEventListener("click", () => {
       selectReview(currentReview + Number(button.dataset.reviewsStep));
     });
   });
 
-  stage.closest(".reviews")?.addEventListener("focusin", (event) => {
-    if (!(event.target instanceof Element) || !event.target.matches(":focus-visible")) return;
-    isKeyboardPaused = true;
+  toggle.addEventListener("click", () => {
+    if (reducedMotion.matches) return;
+    const resume = !isPlaying();
+    isPaused = !resume;
+    if (resume) {
+      disclosures.forEach((details) => {
+        if (details) details.open = false;
+      });
+      resetProgress();
+    }
     update();
+  });
+
+  carousel.addEventListener("focusin", (event) => {
+    if (event.target instanceof Element && event.target.matches(":focus-visible")) {
+      isPaused = true;
+    }
+    resetProgress();
+    update();
+  });
+  carousel.addEventListener("focusout", () => {
+    // Let the browser finish moving focus before deciding whether to resume.
+    queueMicrotask(update);
   });
 
   stage.addEventListener("pointerdown", (event) => {
     ignoreClickUntil = 0;
     if (event.pointerType === "mouse") return;
-    swipeStart = { x: event.clientX, y: event.clientY };
+    touchPointers.add(event.pointerId);
+    // A second touch cancels the gesture so pinching cannot select a review.
+    if (!event.isPrimary || touchPointers.size > 1) {
+      swipeStart = null;
+      resetProgress();
+      update();
+      return;
+    }
+    swipeStart = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+    update();
   });
   stage.addEventListener("pointerup", (event) => {
-    if (!swipeStart) return;
+    const wasTouch = touchPointers.delete(event.pointerId);
+    if (!swipeStart || event.pointerId !== swipeStart.pointerId) {
+      if (wasTouch) {
+        resetProgress();
+        update();
+      }
+      return;
+    }
     const dx = event.clientX - swipeStart.x;
     const dy = event.clientY - swipeStart.y;
     swipeStart = null;
+    resetProgress();
+    update();
     if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy) * 1.2) return;
     ignoreClickUntil = performance.now() + 400;
     selectReview(currentReview + (dx < 0 ? 1 : -1));
   });
-  stage.addEventListener("pointercancel", () => {
-    swipeStart = null;
+  stage.addEventListener("pointercancel", (event) => {
+    touchPointers.delete(event.pointerId);
+    if (swipeStart?.pointerId === event.pointerId) swipeStart = null;
+    resetProgress();
+    update();
   });
 
   reducedMotion.addEventListener("change", () => {
-    if (reducedMotion.matches) {
-      isPaused = true;
-      positionReviews(false);
-      update();
-    }
+    positionReviews(false);
+    update();
   });
   document.addEventListener("visibilitychange", update);
 
@@ -278,6 +296,5 @@ if (stage && toggle && playIcon && pauseIcon && reviewItems.length > 1) {
   }).observe(stage);
 
   positionReviews(false);
-  drawRing();
   update();
 }

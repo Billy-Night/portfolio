@@ -28,7 +28,7 @@ const t = {
 }[lang];
 ---
 
-<ContactCta id="contact" heading={t.heading} intro={t.intro} socialLinks>
+<ContactCta id="contact" heading={t.heading} intro={t.intro} socialLinks reveal={false}>
   <Button variant="primary" href={company.emailLink}>{t.emailButton}</Button>
   <Button variant="secondary" href={r("about")}>{t.aboutButton}</Button>
 </ContactCta>

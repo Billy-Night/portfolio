@@ -34,10 +34,10 @@ Add `500 900` to each `interact.sh` call for mobile width. Several runs are need
 
 ## Review carousel autoplay
 
-`reviews_test.mjs` runs the carousel script with a fake DOM and clock. It checks automatic rotation, pointer and keyboard navigation, swipes, full-review expansion, pause/play, visibility changes, low frame rates and reduced motion. GSAP drawing is stubbed, so this checks playback behaviour rather than rendered layout.
+`reviews_test.mjs` runs the carousel script with a fake DOM and clock. It checks automatic rotation, navigation, swipes spanning the autoplay deadline and their follow-up clicks, multitouch and cancelled gestures, pausing while a full review is open, persistent keyboard and explicit pauses, resuming through the rotation control, visibility changes, low frame rates and reduced motion. GSAP drawing is stubbed, so this checks playback behaviour rather than rendered layout.
 
 ```bash
-node scripts/dev/reviews_test.mjs      # must end with "10 passed, 0 failed"
+node scripts/dev/reviews_test.mjs      # must end with "27 passed, 0 failed"
 ```
 
 ## The contact form backend

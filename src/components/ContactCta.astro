@@ -20,12 +20,14 @@ interface Props {
   socialLinks?: boolean;
   /** An id for the section, when the menu or a button links to it */
   id?: string;
+  /** Reveal the section when it scrolls into view */
+  reveal?: boolean;
 }
 
-const { heading, intro, introClass, socialLinks = false, id } = Astro.props;
+const { heading, intro, introClass, socialLinks = false, id, reveal = true } = Astro.props;
 ---
 
-<section class="sections" id={id}>
+<section class="sections" id={id} data-reveal={reveal ? undefined : "false"}>
   <div class="contact-cta">
     <h2>{heading}</h2>
     <p class={introClass}>{intro}</p>

@@ -18,11 +18,12 @@ const t = {
   en: {
     heading: "TRUSTED BY MY CLIENTS",
     intro: "Feedback from my clients",
-    pause: "Pause the reviews",
-    play: "Play the reviews",
     previous: "Previous review",
     next: "Next review",
-    // {n} and {total} are filled in by reviews.js
+    pause: "Pause reviews",
+    play: "Resume reviews",
+    reducedMotion: "Automatic rotation off",
+    // {n} and {total} are filled in by reviews.ts
     position: "Review {n} of {total}",
     stars: "Five stars",
     carousel: "carousel",
@@ -33,10 +34,11 @@ const t = {
   fr: {
     heading: "Ils m’ont fait confiance",
     intro: "Retour d’expérience sur des projets récent",
-    pause: "Mettre les avis en pause",
-    play: "Faire défiler les avis",
     previous: "Avis précédent",
     next: "Avis suivant",
+    pause: "Mettre les avis en pause",
+    play: "Reprendre les avis",
+    reducedMotion: "Défilement automatique désactivé",
     position: "Avis {n} sur {total}",
     stars: "Cinq étoiles",
     carousel: "carrousel",
@@ -59,26 +61,18 @@ const excerpt = (text: string) =>
   <div class="reviews">
     <h2 id="reviews-heading">{t.heading}</h2>
     <p>{t.intro}</p>
+    {/* First in the tab order so rotation can be stopped before reading. */}
+    <button
+      type="button"
+      class="reviews__toggle"
+      data-label-pause={t.pause}
+      data-label-play={t.play}
+      data-label-reduced={t.reducedMotion}
+      hidden
+    >
+      {t.pause}
+    </button>
     <div class="reviews__stage">
-      {/* Pause while rotating, play while stopped, with a ring for the five-second countdown. */}
-      <button
-        type="button"
-        class="reviews__toggle"
-        aria-label={t.pause}
-        data-label-pause={t.pause}
-        data-label-play={t.play}
-        hidden
-      >
-        <svg class="reviews__icon" aria-hidden="true" viewBox="0 0 48 48">
-          <circle class="reviews__ring-track" cx="24" cy="24" r="21" />
-          <circle class="reviews__play-ring" cx="24" cy="24" r="21" />
-          <path class="reviews__play" d="M19 14 34 24 19 34Z" />
-          <g class="reviews__pause">
-            <rect x="17" y="15" width="5" height="18" rx="1" />
-            <rect x="26" y="15" width="5" height="18" rx="1" />
-          </g>
-        </svg>
-      </button>
       {reviews.map((review, index) => <div
         class:list={["reviews__item", index === 0 && "reviews__item--active"]}
         role="group"
@@ -124,7 +118,7 @@ const excerpt = (text: string) =>
         </div>
       </div>)}
     </div>
-    {/* Shown by reviews.js, which makes them work */}
+    {/* Shown by reviews.ts, which makes them work */}
     <div class="reviews__controls" hidden>
       <ArrowButton tone="dark" direction="left" data-reviews-step="-1" label={t.previous} />
       <span class="reviews__count" aria-hidden="true">1 / {reviews.length}</span>
@@ -152,7 +146,7 @@ const excerpt = (text: string) =>
 </section>
 
 <script>
-  import "../../scripts/reviews.js";
+  import "../../scripts/reviews.ts";
 </script>
 
 <!-- This component's own styles. They apply only to this component's elements; a selector in :global(...) also
@@ -316,68 +310,6 @@ const excerpt = (text: string) =>
     display: inline;
   }
 
-  /* The pause and play button sits on the top right corner of the review's
-     panel. It is larger than its icon, so it is easy to press. */
-  .reviews__toggle {
-    --toggle-size: 2.75rem;
-    position: absolute;
-    z-index: 4;
-    top: calc(
-      var(--review-panel-top) + var(--space-3) - (var(--toggle-size) - var(--icon-size-md)) / 2
-    );
-    right: calc(var(--space-3) - (var(--toggle-size) - var(--icon-size-md)) / 2);
-    width: var(--toggle-size);
-    height: var(--toggle-size);
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: none;
-    color: var(--body-colour);
-    cursor: pointer;
-  }
-
-  .reviews__icon {
-    width: var(--icon-size-md);
-    height: var(--icon-size-md);
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    fill: currentColor;
-  }
-
-  .reviews__play {
-    opacity: 1;
-  }
-
-  .reviews__play.reviews__play--hidden {
-    opacity: 0;
-  }
-
-  .reviews__ring-track,
-  .reviews__play-ring {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 3;
-  }
-
-  .reviews__ring-track {
-    opacity: 0.25;
-  }
-
-  .reviews__play-ring {
-    stroke-linecap: round;
-    transform: rotate(-90deg);
-    transform-origin: 24px 24px;
-  }
-
-  .reviews__pause {
-    opacity: 0;
-  }
-
-  .reviews__pause.reviews__pause--active {
-    opacity: 1;
-  }
-
   .reviews__rating {
     padding: 0px;
   }
@@ -394,7 +326,34 @@ const excerpt = (text: string) =>
     margin-top: var(--space-5);
   }
 
-  /* display: flex above would otherwise show the controls before reviews.js is ready */
+  .reviews__toggle {
+    margin-block-start: var(--space-4);
+    min-block-size: 44px;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid currentColor;
+    border-radius: var(--corner-rad);
+    background: transparent;
+    color: var(--brown-dark);
+    font: inherit;
+    font-size: var(--text-base);
+    cursor: pointer;
+  }
+
+  .reviews__toggle:enabled:hover {
+    background-color: var(--navy-dark);
+    color: var(--cream);
+  }
+
+  .reviews__toggle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 5px;
+  }
+
+  .reviews__toggle:disabled {
+    cursor: default;
+  }
+
+  /* display: flex above would otherwise show the controls before reviews.ts is ready */
   .reviews__controls[hidden] {
     display: none;
   }

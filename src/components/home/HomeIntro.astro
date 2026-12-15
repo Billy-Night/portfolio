@@ -398,11 +398,14 @@ const wordCount = titleWords.length + textWords.length;
     }
   }
 
-  /* A word before its turn. It ends as the styles above describe it, at full
-     strength, so only the start is given. */
+  /* Give the reveal both endpoints so the filled state is explicitly fully
+     opaque, including when Safari composites the scrolling text. */
   @keyframes home-intro-word {
     from {
       opacity: var(--word-faint);
+    }
+    to {
+      opacity: 1;
     }
   }
 
