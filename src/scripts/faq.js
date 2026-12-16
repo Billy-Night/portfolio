@@ -1,35 +1,64 @@
-// Homepage FAQ: one selected question on the left, its answer on the right.
+// Homepage FAQ: answers sit beside the questions on desktop and below them on mobile.
 // Used by src/components/home/HomeFaq.astro in both languages.
 
 document.querySelectorAll(".faq").forEach((faq) => {
   const questions = faq.querySelector(".faq__questions");
+  const answerContainer = faq.querySelector(".faq__answers");
   const buttons = [...faq.querySelectorAll(".faq__button")];
   const answers = [...faq.querySelectorAll(".faq__answer")];
+  const mobile = window.matchMedia("(max-width: 800px)");
+  let selectedButton = buttons.find((button) => button.getAttribute("aria-selected") === "true");
 
   function select(button) {
+    selectedButton = button;
     buttons.forEach((item, index) => {
       const selected = item === button;
-      item.setAttribute("aria-selected", String(selected));
-      item.tabIndex = selected ? 0 : -1;
+      item.setAttribute(mobile.matches ? "aria-expanded" : "aria-selected", String(selected));
+      item.tabIndex = mobile.matches || selected ? 0 : -1;
       if (selected) {
         answers[index].removeAttribute("hidden");
         answers[index].tabIndex = 0;
       } else {
-        answers[index].setAttribute("hidden", "until-found");
+        answers[index].setAttribute("hidden", mobile.matches ? "" : "until-found");
         answers[index].removeAttribute("tabindex");
       }
     });
   }
+
+  function updateLayout() {
+    questions.setAttribute("role", mobile.matches ? "group" : "tablist");
+    if (mobile.matches) {
+      questions.removeAttribute("aria-orientation");
+    } else {
+      questions.setAttribute("aria-orientation", "vertical");
+    }
+
+    buttons.forEach((button, index) => {
+      button.removeAttribute(mobile.matches ? "aria-selected" : "aria-expanded");
+      if (mobile.matches) {
+        button.removeAttribute("role");
+        button.after(answers[index]);
+      } else {
+        button.setAttribute("role", "tab");
+        answerContainer.append(answers[index]);
+      }
+      answers[index].setAttribute("role", mobile.matches ? "region" : "tabpanel");
+    });
+    select(selectedButton);
+  }
+
+  updateLayout();
+  mobile.addEventListener("change", updateLayout);
 
   questions.addEventListener("click", (event) => {
     const button = event.target.closest(".faq__button");
     if (button) select(button);
   });
 
-  // Selection follows keyboard focus; Tab then reaches the visible answer.
+  // Desktop tabs select on focus; mobile buttons open on activation.
   questions.addEventListener("focusin", (event) => {
     const button = event.target.closest(".faq__button");
-    if (button) select(button);
+    if (button && !mobile.matches) select(button);
   });
 
   questions.addEventListener("keydown", (event) => {

@@ -119,11 +119,10 @@ const wordCount = titleWords.length + textWords.length;
      and grows if its content needs more. Its content sits in the middle,
      across and down, with the same space around it as the hero's. */
   .home-intro__stage {
-    /* The first line is for browsers that do not know "svh": the screen's
-       height while a phone's address bar is showing, so the stage does not
-       change size when the bar slides away */
+    /* Follow the visible screen as a phone's browser controls slide away.
+       The first line is the fallback for browsers without dynamic viewport units. */
     min-height: 100vh;
-    min-height: 100svh;
+    min-height: 100dvh;
     padding: var(--padding-hor-section) var(--page-gutter);
     display: grid;
     place-items: center;
@@ -243,8 +242,9 @@ const wordCount = titleWords.length + textWords.length;
 
         /* The pin and the way across.
            - --pin-length is how far the page is scrolled while the screen
-             stays as it is: 100svh is one screen's height. Longer, and the
-             way across is slower.
+             stays as it is. Keep this at 100svh so browser controls do not
+             change the scroll distance; the visible panels use dvh to fill
+             the current screen. Longer, and the way across is slower.
            - --across-hold is the part of that at the start during which the
              edge has not started yet, so the text can be read: 0.2 is a
              fifth. */
@@ -357,7 +357,7 @@ const wordCount = titleWords.length + textWords.length;
       .home-intro__next {
         position: relative;
         grid-area: 1 / 1;
-        min-height: 100svh;
+        min-height: 100dvh;
         display: grid;
         align-content: start;
         background-color: var(--page-background);
@@ -372,7 +372,7 @@ const wordCount = titleWords.length + textWords.length;
          If taller than the viewport, move their bottom into view during
          the hold, just as the intro does before its own transition. */
       .home-intro--featured .home-intro__services-fit {
-        min-height: 100svh;
+        min-height: 100dvh;
         display: grid;
         align-content: center;
         animation: home-intro-fit linear both;
@@ -390,7 +390,7 @@ const wordCount = titleWords.length + textWords.length;
         position: relative;
         grid-area: 1 / 1;
         min-inline-size: 0;
-        min-height: 100svh;
+        min-height: 100dvh;
         animation: home-intro-rise linear backwards;
         animation-timeline: --home-intro;
         animation-range: contain var(--featured-start) contain var(--track-length);
@@ -419,11 +419,11 @@ const wordCount = titleWords.length + textWords.length;
   }
 
   /* A stage taller than the screen, moved up by what it has too much:
-     "100svh - 100%" is the screen's height less its own. For a stage that
+     "100dvh - 100%" is the visible screen's height less its own. For a stage that
      fits, that is not below zero, and min() leaves it where it is. */
   @keyframes home-intro-fit {
     to {
-      translate: 0 min(0px, 100svh - 100%);
+      translate: 0 min(0px, 100dvh - 100%);
     }
   }
 
@@ -439,7 +439,7 @@ const wordCount = titleWords.length + textWords.length;
 
   @keyframes home-intro-leave-up {
     to {
-      translate: 0 calc(-59svh - 59%);
+      translate: 0 calc(-59dvh - 59%);
     }
   }
 
@@ -458,21 +458,21 @@ const wordCount = titleWords.length + textWords.length;
   /* The oval the next section is seen through. ellipse() takes its two
      half-sizes, across and down, then where its centre is.
      - The half-sizes are the shape of the bulge. It is 150vw across. The
-       second, 110svh, is how flat it is: at that size its middle runs about
+       second, 110dvh, is how flat it is: at that size its middle runs about
        a sixth of the screen's width ahead of its top and bottom. Smaller
-       (never under 60svh), and the bulge is rounder and deeper; larger, and
+       (never under 60dvh), and the bulge is rounder and deeper; larger, and
        the edge is flatter.
-     - The centre is level with the middle of the screen (50svh). It starts
+     - The centre is level with the middle of the screen (50dvh). It starts
        far enough to the right for the oval's left end to be just off the
        screen (the section's right side, "100%", and the oval's half-size),
        and ends 118vw to the left of that: 100 for its middle to cross the
        screen, and the rest for its top and bottom to follow. */
   @keyframes home-intro-across {
     from {
-      clip-path: ellipse(150vw 110svh at calc(100% + 150vw) 50svh);
+      clip-path: ellipse(150vw 110dvh at calc(100% + 150vw) 50dvh);
     }
     to {
-      clip-path: ellipse(150vw 110svh at calc(100% + 32vw) 50svh);
+      clip-path: ellipse(150vw 110dvh at calc(100% + 32vw) 50dvh);
     }
   }
 </style>

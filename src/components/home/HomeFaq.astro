@@ -40,6 +40,7 @@ const t = {
         role="tab"
         class="faq__button"
         id={`faq-question-${index}`}
+        aria-controls={`faq-answer-${index}`}
         data-index={index}
         aria-selected={index === 0 ? "true" : "false"}
         tabindex={index === 0 ? 0 : -1}
@@ -141,16 +142,9 @@ const t = {
     opacity: 75%;
   }
 
-  .faq__button[aria-selected="true"] {
+  .faq__button[aria-selected="true"],
+  .faq__button[aria-expanded="true"] {
     opacity: 100%;
-  }
-
-  /* A border keeps selection visible in forced-colour themes as well. */
-  .faq__button[aria-selected="true"]::before {
-    content: "";
-    position: absolute;
-    inset: var(--space-5) auto var(--space-5) 0;
-    border-left: 3px solid currentColor;
   }
 
   .faq__button:focus-visible,
@@ -218,11 +212,19 @@ const t = {
 
     .faq__button {
       padding-block: var(--space-4);
+      padding-inline: 0;
       font-size: var(--title-5);
     }
 
+    .faq__answers:empty {
+      display: none;
+    }
+
     .faq__answer {
+      grid-area: auto;
+      align-self: stretch;
       position: static;
+      margin-bottom: var(--space-4);
     }
 
     .faq__answer-box {
