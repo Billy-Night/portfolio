@@ -1,0 +1,181 @@
+---
+import type { Lang } from "../../i18n/routes";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const labels = {
+  en: { pause: "Pause background animation", resume: "Resume background animation" },
+  fr: { pause: "Mettre l’animation en pause", resume: "Reprendre l’animation" },
+}[lang];
+---
+
+<svg
+  class="contact-sonar"
+  data-contact-sonar
+  viewBox="0 0 1000 1000"
+  preserveAspectRatio="xMidYMid slice"
+  aria-hidden="true"
+  focusable="false"
+>
+  {Array.from({ length: 6 }, (_, index) => (
+    <circle
+      class="contact-sonar__ring"
+      cx="500"
+      cy="500"
+      r="700"
+      vector-effect="non-scaling-stroke"
+      style={`--ring-index: ${index}; --rest-scale: ${(index + 1) / 7}`}
+    />
+  ))}
+</svg>
+<button
+  class="contact-sonar__toggle"
+  type="button"
+  data-sonar-toggle
+  data-paused="false"
+  data-pause-label={labels.pause}
+  data-resume-label={labels.resume}
+  aria-label={labels.pause}
+  title={labels.pause}
+>
+  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path
+      class="contact-sonar__pause"
+      d="M8 5v14M16 5v14"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+    />
+    <path class="contact-sonar__play" d="m8 5 11 7-11 7Z" fill="currentColor" />
+  </svg>
+</button>
+
+<script>
+  document.querySelectorAll<SVGSVGElement>("[data-contact-sonar]").forEach((sonar) => {
+    const section = sonar.parentElement;
+    const toggle = section?.querySelector<HTMLButtonElement>("[data-sonar-toggle]");
+    if (!section || !toggle) return;
+
+    let paused = false;
+    let visible = false;
+    const updatePlayback = () => {
+      sonar.dataset.playing = String(visible && !paused && !document.hidden);
+    };
+
+    const visibleSections = new Set<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) visibleSections.add(entry.target);
+        else visibleSections.delete(entry.target);
+      });
+      visible = visibleSections.size > 0;
+      updatePlayback();
+    });
+    observer.observe(section);
+    const footer = document.getElementById("footer");
+    if (footer) observer.observe(footer);
+    document.addEventListener("visibilitychange", updatePlayback);
+
+    toggle.addEventListener("click", () => {
+      paused = !paused;
+      toggle.dataset.paused = String(paused);
+      const label = (paused ? toggle.dataset.resumeLabel : toggle.dataset.pauseLabel)!;
+      toggle.setAttribute("aria-label", label);
+      toggle.title = label;
+      updatePlayback();
+    });
+    sonar.dataset.ready = "true";
+  });
+</script>
+
+<style>
+  .contact-sonar {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    /* Keep the origin in contact, but let the rings continue down behind
+       the footer. Clip the top and sides so they stay inside the page. */
+    overflow: visible;
+    clip-path: inset(0 0 -100vmax);
+    z-index: -1;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 1;
+  }
+
+  .contact-sonar__ring {
+    transform-box: view-box;
+    transform-origin: center;
+    scale: var(--rest-scale);
+    opacity: 0.18;
+  }
+
+  .contact-sonar__toggle {
+    position: absolute;
+    inset-block-end: var(--space-4);
+    inset-inline-end: var(--page-gutter);
+    z-index: 1;
+    display: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+    border-radius: 50%;
+    background: var(--page-background);
+    color: var(--gold);
+    cursor: pointer;
+  }
+
+  .contact-sonar__toggle:hover {
+    border-color: currentColor;
+  }
+
+  .contact-sonar__toggle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .contact-sonar__toggle[data-paused="false"] .contact-sonar__play,
+  .contact-sonar__toggle[data-paused="true"] .contact-sonar__pause {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .contact-sonar[data-ready="true"] .contact-sonar__ring {
+      animation: contact-sonar-pulse 14.4s linear infinite;
+      animation-delay: calc(var(--ring-index) * -2.4s);
+      animation-play-state: paused;
+    }
+
+    .contact-sonar[data-playing="true"] .contact-sonar__ring {
+      animation-play-state: running;
+    }
+
+    .contact-sonar[data-ready="true"] + .contact-sonar__toggle {
+      display: grid;
+    }
+  }
+
+  @keyframes contact-sonar-pulse {
+    0% {
+      scale: 0;
+      opacity: 0;
+    }
+    8% {
+      opacity: 0.5;
+    }
+    65% {
+      opacity: 0.22;
+    }
+    100% {
+      scale: 1;
+      opacity: 0;
+    }
+  }
+</style>

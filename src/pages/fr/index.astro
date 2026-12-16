@@ -8,8 +8,7 @@ import HomeServices from "../../components/home/HomeServices.astro";
 import HomeFeaturedProjects from "../../components/home/HomeFeaturedProjects.astro";
 import HomeProcess from "../../components/home/HomeProcess.astro";
 import HomeReviews from "../../components/home/HomeReviews.astro";
-import HomeContact from "../../components/home/HomeContact.astro";
-import HomeFaq from "../../components/home/HomeFaq.astro";
+import HomeFaqContact from "../../components/home/HomeFaqContact.astro";
 import Footer from "../../components/Footer.astro";
 
 const jsonLd = [website("fr"), business("fr"), person("fr"), service("fr")];
@@ -42,10 +41,7 @@ const jsonLd = [website("fr"), business("fr"), person("fr"), service("fr")];
     </HomeIntro>
     <HomeProcess lang="fr" />
     <HomeReviews lang="fr" />
-    <HomeFaq lang="fr" />
-    <div class="gradient"></div>
-    <HomeContact lang="fr" />
+    <HomeFaqContact lang="fr" />
   </main>
-  <div class="gradient"></div>
   <Footer lang="fr" />
 </BaseLayout>
