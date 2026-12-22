@@ -171,7 +171,7 @@ const t = {
   }
 
   .footer__info-container h2 {
-    font-size: var(--title-4);
+    font-size: var(--title-5);
     margin-bottom: var(--space-3);
   }
 
@@ -181,7 +181,7 @@ const t = {
     margin-top: 0px;
     margin-bottom: var(--space-7);
     font-weight: 400;
-    font-size: var(--title-6);
+    font-size: var(--text-m);
     line-height: var(--leading-title);
     font-family: var(--sub-heading);
     letter-spacing: 3%;
@@ -193,9 +193,13 @@ const t = {
     margin-top: 0px;
     margin-bottom: var(--space-3);
     font-weight: 400;
-    font-size: var(--text-m);
     line-height: var(--leading-title);
     color: var(--sub-heading-colour);
+  }
+
+  .footer__contact-title,
+  .footer__address {
+    font-size: clamp(0.9375rem, 0.917rem + 0.104vw, 1rem);
   }
 
   .footer__address {
@@ -243,7 +247,7 @@ const t = {
   .footer__nav-link {
     display: inline-block;
     font-family: var(--mono);
-    font-size: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+    font-size: var(--title-5);
     line-height: var(--leading-title);
     text-transform: uppercase;
     color: var(--bright-gold);
