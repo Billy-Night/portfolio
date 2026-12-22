@@ -1,0 +1,127 @@
+---
+import type { Lang } from "../../i18n/routes";
+import HomeFaq from "./HomeFaq.astro";
+import HomeContact from "./HomeContact.astro";
+import HomeContactSonar from "./HomeContactSonar.astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<div class="home-faq-contact">
+  <div class="home-faq-contact__screen">
+    <div class="home-faq-contact__faq">
+      <div class="home-faq-contact__fit">
+        <div class="home-faq-contact__content">
+          <HomeFaq lang={lang} />
+        </div>
+      </div>
+    </div>
+    <div class="home-faq-contact__contact">
+      <HomeContactSonar lang={lang} />
+      <HomeContact lang={lang} />
+    </div>
+  </div>
+</div>
+
+<style>
+  .home-faq-contact__contact {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--page-background);
+  }
+
+  /* Mirror the services-to-projects curve: the light FAQ retreats upward,
+     uncovering the dark contact section already in place underneath it.
+     Without motion or timeline support, both sections stay in normal flow. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      .home-faq-contact {
+        --pin-length: 100svh;
+        --curve-start: calc(var(--pin-length) * 0.2);
+        view-timeline-name: --home-faq-contact;
+        view-timeline-inset: 0px;
+      }
+
+      .home-faq-contact::after {
+        content: "";
+        display: block;
+        height: var(--pin-length);
+      }
+
+      .home-faq-contact__screen {
+        position: sticky;
+        top: 0;
+      }
+
+      .home-faq-contact__contact {
+        min-height: 100svh;
+        display: grid;
+        align-content: center;
+      }
+
+      .home-faq-contact__faq {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        overflow: clip;
+        background-color: var(--news-paper-gray);
+        animation: home-faq-contact-retreat linear both;
+        animation-timeline: --home-faq-contact;
+        animation-range: contain var(--curve-start) contain var(--pin-length);
+      }
+
+      /* Keyboard focus and direct links must uncover contact immediately. */
+      .home-faq-contact__screen:has(
+          .home-faq-contact__contact:focus-within,
+          .home-faq-contact__contact :target
+        )
+        .home-faq-contact__faq {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* Bring the bottom of a tall FAQ into view before the curve starts,
+         matching the services' reading pause on smaller screens. */
+      .home-faq-contact__fit {
+        min-height: 100svh;
+        display: grid;
+        align-content: center;
+        animation: home-faq-contact-fit linear both;
+        animation-timeline: --home-faq-contact;
+        animation-range: contain 0px contain var(--curve-start);
+      }
+
+      .home-faq-contact__content {
+        animation: home-faq-contact-leave linear both;
+        animation-timeline: --home-faq-contact;
+        animation-range: contain var(--curve-start) contain var(--pin-length);
+      }
+    }
+  }
+
+  @keyframes home-faq-contact-fit {
+    to {
+      translate: 0 min(0px, 100svh - 100%);
+    }
+  }
+
+  @keyframes home-faq-contact-leave {
+    to {
+      translate: 0 calc(-59svh - 59%);
+    }
+  }
+
+  @keyframes home-faq-contact-retreat {
+    from {
+      clip-path: ellipse(110% 150% at 50% -32%);
+    }
+    to {
+      clip-path: ellipse(110% 150% at 50% -150%);
+      visibility: hidden;
+    }
+  }
+</style>

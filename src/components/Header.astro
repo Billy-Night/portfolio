@@ -216,7 +216,7 @@ const linkedIn =
     margin: calc(-1px - var(--panel-padding));
     border: var(--glass-border-faint);
     border-radius: var(--corner-rad);
-    background: var(--glass-bg-dark);
+    background: var(--nav-background);
     -webkit-backdrop-filter: var(--glass-blur-rich);
     backdrop-filter: var(--glass-blur-rich);
     pointer-events: auto;
@@ -240,8 +240,7 @@ const linkedIn =
   /* max-width, margin and padding are set here, at their "no effect" values, so that
      .small-nav below has something to animate from */
   .header {
-    /* How far the menu's bottom sections sit from the sides of the screen. Phones use a
-       smaller value, and line the logo and the menu button up with it (see the end). */
+    /* Keep the menu's bottom sections aligned with the shared page gutters. */
     --menu-edge: var(--page-gutter);
     /* The space between the logo or the buttons and the edge of their glass panel */
     --panel-padding: 0.5rem;
@@ -547,27 +546,21 @@ const linkedIn =
     height: 24px;
   }
 
+  @media (max-width: 800px) {
+    /* Keep the logo and menu button aligned with page content, including after scrolling. */
+    .header {
+      padding-inline: 0;
+    }
+
+    .nav__list-full {
+      padding-inline: var(--page-gutter);
+    }
+  }
+
   /* Phones */
   @media (max-width: 600px) {
-    /* Smaller panels: the logo and the button are close to the screen's edges here */
     .header {
-      --menu-edge: 0.75rem;
       --panel-padding: 0.375rem;
-    }
-
-    /* The logo and the menu button sit the same distance from the screen's edges as the
-       menu's two bottom sections, to within a pixel. */
-    .nav__list-full {
-      padding-left: calc(var(--menu-edge) - 1px);
-      padding-right: calc(var(--menu-edge) - 1px);
-    }
-
-    /* The floating bar is itself one page gutter in from the edges, which puts its logo
-       and button further in. A menu opened from it moves its bottom sections in to
-       match, so that the logo and button need not move. */
-    .small-nav .menu {
-      padding-left: calc(var(--page-gutter) + var(--menu-edge));
-      padding-right: calc(var(--page-gutter) + var(--menu-edge));
     }
 
     /* A smaller address, so it sits comfortably beside "Reach out" */

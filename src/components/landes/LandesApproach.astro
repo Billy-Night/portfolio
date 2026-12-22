@@ -1,5 +1,6 @@
 ---
 // Shared by the English and French pages. Text that differs is in the table below.
+import Button from "../Button.astro";
 import { routes, type Lang, type RouteKey } from "../../i18n/routes";
 
 interface Props {
@@ -148,8 +149,8 @@ const t = {
       {t.supportText}
     </p>
     <div class="cta-container">
-      <a class="btn__primary btn__prim--light" href={r("services")}>SERVICES</a>
-      <a class="btn__second btn__second--light" href={r("projects")}>{t.projectsButton}</a>
+      <Button variant="primary" href={r("services")}>SERVICES</Button>
+      <Button variant="secondary" href={r("projects")}>{t.projectsButton}</Button>
     </div>
   </div>
 </section>

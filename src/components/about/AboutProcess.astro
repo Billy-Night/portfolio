@@ -1,5 +1,6 @@
 ---
 // Shared by the English and French pages. Text that differs is in the table below.
+import Button from "../Button.astro";
 import type { Lang } from "../../i18n/routes";
 
 interface Props {
@@ -113,15 +114,16 @@ const t = {
           </svg>
         </div>
       </div>
-      <button
+      <Button
         type="button"
-        class="process__toggle btn__second btn__second--light"
+        variant="secondary"
+        class="process__toggle"
         aria-expanded="false"
         aria-controls="phase-1-content"
         aria-describedby="phase-1-title"
       >
         {t.expand}
-      </button>
+      </Button>
     </div>
     <div class="process__phase process__phase--closed glass__back">
       <h3 id="phase-2-title">PHASE 2</h3>
@@ -197,15 +199,16 @@ const t = {
           </svg>
         </div>
       </div>
-      <button
+      <Button
         type="button"
-        class="process__toggle btn__second btn__second--light"
+        variant="secondary"
+        class="process__toggle"
         aria-expanded="false"
         aria-controls="phase-2-content"
         aria-describedby="phase-2-title"
       >
         {t.expand}
-      </button>
+      </Button>
     </div>
     <div class="process__phase process__phase--closed glass__back">
       <h3 id="phase-3-title">PHASE 3</h3>
@@ -261,15 +264,16 @@ const t = {
           </svg>
         </div>
       </div>
-      <button
+      <Button
         type="button"
-        class="process__toggle btn__second btn__second--light"
+        variant="secondary"
+        class="process__toggle"
         aria-expanded="false"
         aria-controls="phase-3-content"
         aria-describedby="phase-3-title"
       >
         {t.expand}
-      </button>
+      </Button>
     </div>
     <div class="process__phase process__phase--closed glass__back">
       <h3 id="phase-4-title">PHASE 4</h3>
@@ -501,15 +505,16 @@ const t = {
           </svg>
         </div>
       </div>
-      <button
+      <Button
         type="button"
-        class="process__toggle btn__second btn__second--light"
+        variant="secondary"
+        class="process__toggle"
         aria-expanded="false"
         aria-controls="phase-4-content"
         aria-describedby="phase-4-title"
       >
         {t.expand}
-      </button>
+      </Button>
     </div>
   </div>
 </section>

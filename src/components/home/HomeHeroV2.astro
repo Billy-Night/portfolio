@@ -4,8 +4,8 @@
 // large line that is typed out and changes ("Websites that win customers", then two
 // others: see "The typed line" in the styles below), the page title under it,
 // as a small line, and a button to the contact page under the title. In its
-// bottom right corner, on the land, a line says who the site is by: it is
-// typed out when the page opens (see "The typewriter" in the styles below).
+// bottom right corner, on the land, a line says who the site is by. On
+// phones, this line is centred along the bottom.
 // When the page is scrolled down, the typed line, the title and the button
 // float up and off the top of the screen, ahead of the rest of the hero: see
 // "The float" in the styles below.
@@ -43,6 +43,7 @@
 // About page also uses): its words, portrait and buttons are there to copy
 // from. To put it back, change <HomeHeroV2> to <HomeHero> in
 // src/pages/index.astro and src/pages/fr/index.astro.
+import Button from "../Button.astro";
 import GoufMap from "../../assets/art/gouf-de-capbreton-lines.svg";
 import { routes, type Lang } from "../../i18n/routes";
 
@@ -155,12 +156,8 @@ const mapBottom = 990;
   </div>
   {/* The button's look is the site's secondary button (src/styles/05-buttons.css).
       Its word is the same in English and French. */}
-  <a class="btn__second btn__second--light hero__button" href={routes.contact[lang]}>Contact</a>
-  {/* --chars is how many characters the line has: the typewriter in the styles
-      types one at a time, and needs to know how many there are. */}
-  <p class="hero__byline" style={`--chars:${t.byline.length}`}>
-    <span class="hero__byline-text">{t.byline}</span>
-  </p>
+  <Button variant="secondary" class="hero__button" href={routes.contact[lang]}>Contact</Button>
+  <p class="hero__byline">{t.byline}</p>
 </section>
 
 <script>
@@ -299,7 +296,7 @@ const mapBottom = 990;
 
   .hero__headline-start[data-cursor="blink"]::after,
   .hero__headline-ending[data-cursor="blink"]::after {
-    animation: hero-byline-blink 0.8s steps(1) infinite;
+    animation: hero-headline-blink 0.8s steps(1) infinite;
   }
 
   /* The title (the page's h1), as a small line under the typed line: its
@@ -373,8 +370,7 @@ const mapBottom = 990;
 
   /* Who the site is by: one line in the hero's bottom right corner, on the
      land, in the dark brown made for text on it. It is in the site's
-     typewriter font, in which every character has the same width: the
-     typewriter below depends on that.
+     typewriter font and is visible as soon as the page opens.
      It stays on one line. On a phone the site's text size is too large for
      the line to fit across the screen, so there the size follows the screen's
      width: 4vw, which is smaller than the text size on screens narrower than
@@ -395,62 +391,11 @@ const mapBottom = 990;
     white-space: nowrap;
   }
 
-  /* The text is a block of its own inside the line, as wide as its characters */
-  .hero__byline-text {
-    display: block;
-  }
-
-  /* The typewriter's cursor: a thin bar as tall as the line, at its left end.
-     It shows only while the typewriter runs (below). */
-  .hero__byline::after {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 2px;
-    background-color: currentColor;
-    opacity: 0;
-  }
-
-  /* The typewriter. When the page opens the line is typed out, one character
-     at a time from the left, behind a cursor. The cursor then blinks three
-     times and goes. It needs no script.
-     - --type-start is how long after the page opens the typing starts: long
-       enough for the title to have been revealed first.
-     - --type-speed is the time each character takes, and --type-duration the
-       time for the whole line (--chars, how many characters it has, is
-       written in the page).
-     How it works. The text is in its place from the start, and what shows of
-     it is cut off on the right ("clip-path", as for the title). "steps" makes
-     that cut move in jumps and not smoothly: as many jumps as there are
-     characters, and so one character's width at a time, as every character
-     is as wide as the next. The cursor moves in the same jumps: "1ch" is the
-     width of one character.
-     The cursor has three animations: it moves with the typing and shows
-     for as long, then it blinks. When the last has ended it is hidden again,
-     as its own rule above leaves it.
-     Only for visitors who have not asked for reduced motion: everyone else
-     sees the whole line at once, with no cursor. */
-  @media (prefers-reduced-motion: no-preference) {
+  /* Phones: centre the byline across the hero, between the page gutters. */
+  @media (max-width: 600px) {
     .hero__byline {
-      --type-start: 1.2s;
-      --type-speed: 0.07s;
-      --type-duration: calc(var(--chars) * var(--type-speed));
-    }
-
-    /* "backwards" keeps the text cut off while it waits for its start */
-    .hero__byline-text {
-      animation: hero-byline-type var(--type-duration) steps(var(--chars)) var(--type-start)
-        backwards;
-    }
-
-    /* "forwards" leaves the cursor at the end of the line once it has moved
-       there. The "3" is how many times it blinks, and 0.8s how long one blink
-       takes. */
-    .hero__byline::after {
-      animation:
-        hero-byline-cursor var(--type-duration) steps(var(--chars)) var(--type-start) forwards,
-        hero-byline-cursor-show var(--type-duration) var(--type-start),
-        hero-byline-blink 0.8s steps(1) calc(var(--type-start) + var(--type-duration)) 3;
+      left: var(--page-gutter);
+      text-align: center;
     }
   }
 
@@ -672,37 +617,8 @@ const mapBottom = 990;
     }
   }
 
-  /* The typewriter: the text from nothing showing to all of it. The second
-     number is how much is cut off on the right. */
-  @keyframes hero-byline-type {
-    from {
-      clip-path: inset(0% 100% 0% 0%);
-    }
-    to {
-      clip-path: inset(0% 0% 0% 0%);
-    }
-  }
-
-  /* The cursor from the start of the line to its end */
-  @keyframes hero-byline-cursor {
-    from {
-      translate: 0;
-    }
-    to {
-      translate: calc(var(--chars) * 1ch);
-    }
-  }
-
-  /* The cursor showing, for as long as this runs */
-  @keyframes hero-byline-cursor-show {
-    from,
-    to {
-      opacity: 1;
-    }
-  }
-
   /* One blink: the cursor shows for the first half and is hidden for the second */
-  @keyframes hero-byline-blink {
+  @keyframes hero-headline-blink {
     0% {
       opacity: 1;
     }

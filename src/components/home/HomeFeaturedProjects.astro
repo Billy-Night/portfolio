@@ -2,6 +2,8 @@
 // A GSAP-driven fan of projects. Native scrolling and links remain available
 // without JavaScript; Draggable adds dragging, momentum, and continuous looping.
 import { Image } from "astro:assets";
+import ArrowButton from "../ArrowButton.astro";
+import Button from "../Button.astro";
 import { clientProjects, webApps } from "../../data/projects";
 import { projectPaths, routes, type Lang } from "../../i18n/routes";
 
@@ -104,16 +106,7 @@ const initial = 2;
   </header>
 
   <div class="featured-projects__controls" data-gallery-controls hidden>
-    <button
-      type="button"
-      class="featured-projects__arrow"
-      data-gallery-previous
-      aria-label={t.previous}
-    >
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M19 12H5m6-6-6 6 6 6" />
-      </svg>
-    </button>
+    <ArrowButton direction="left" data-gallery-previous="" label={t.previous} />
     <nav class="featured-projects__markers" aria-label={t.choose}>
       {projects.map((project, index) => <button
         type="button"
@@ -125,11 +118,7 @@ const initial = 2;
         <span></span>
       </button>)}
     </nav>
-    <button type="button" class="featured-projects__arrow" data-gallery-next aria-label={t.next}>
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M5 12h14m-6-6 6 6-6 6" />
-      </svg>
-    </button>
+    <ArrowButton data-gallery-next="" label={t.next} />
   </div>
 
   <div class="featured-projects__track" data-gallery-track role="group" aria-label={t.heading}>
@@ -160,10 +149,10 @@ const initial = 2;
     {projects.map((project, index) => <div data-gallery-detail hidden={index !== initial}>
       <h3>{project.name}</h3>
       <p>{project.result}</p>
-      <a class="featured-projects__link" href={project.href}>
-        {project.link}<span class="visually-hidden">: {project.name}</span>
+      <Button variant="secondary" tone="dark" class="featured-projects__link" href={project.href}>
+        {project.link}<span class="visually-hidden">: {project.name}</span>{" "}
         <span aria-hidden="true">↗</span>
-      </a>
+      </Button>
     </div>)}
   </div>
   <p
@@ -322,19 +311,8 @@ const initial = 2;
     align-items: center;
     justify-content: center;
     gap: var(--space-5);
-    min-block-size: 3.25rem;
-    padding: var(--space-3) var(--space-5);
-    border: 1px solid currentColor;
-    border-radius: var(--corner-rad);
-    color: var(--brown-dark);
-    font-weight: 600;
+    max-width: none;
     pointer-events: auto;
-  }
-
-  .featured-projects__link:hover {
-    background-color: var(--navy-dark);
-    border-color: var(--navy-dark);
-    color: var(--cream);
   }
 
   .featured-projects__controls {
@@ -351,30 +329,6 @@ const initial = 2;
   .featured-projects__controls[hidden],
   .featured-projects__details [hidden] {
     display: none;
-  }
-
-  .featured-projects__arrow {
-    display: grid;
-    place-items: center;
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
-    padding: var(--space-2);
-    border: 1px solid currentColor;
-    border-radius: var(--corner-rad);
-    background: transparent;
-    color: var(--brown-dark);
-    cursor: pointer;
-  }
-
-  .featured-projects__arrow svg {
-    inline-size: 1.25rem;
-    stroke: currentColor;
-    stroke-width: 1.5;
-  }
-
-  .featured-projects__arrow:hover {
-    background-color: var(--navy-dark);
-    color: var(--cream);
   }
 
   .featured-projects__markers {
@@ -410,7 +364,7 @@ const initial = 2;
     background: currentColor;
   }
 
-  .home-featured-projects :is(a, button):focus-visible {
+  .home-featured-projects :global(:is(a, button):focus-visible) {
     outline: 2px solid var(--navy-dark);
     outline-offset: 5px;
   }
@@ -441,15 +395,6 @@ const initial = 2;
 
     .featured-projects__details p {
       min-block-size: 4.05em;
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .featured-projects__link,
-    .featured-projects__arrow {
-      transition:
-        background-color 160ms ease,
-        color 160ms ease;
     }
   }
 </style>

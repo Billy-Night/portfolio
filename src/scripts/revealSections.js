@@ -1,7 +1,7 @@
-// Fade each .sections element in the first time it scrolls into view.
+// Fade .sections elements in on scroll, except for reviews and sections that opt out.
 // Loaded on every page by src/layouts/BaseLayout.astro.
 
-const allSelections = document.querySelectorAll(".sections");
+const allSelections = document.querySelectorAll('.sections:not(#reviews, [data-reveal="false"])');
 
 const revealSection = function (entries, observer) {
   // console.log(entries)

@@ -175,9 +175,6 @@
   max-width: var(--sec-width);
   margin: 0 auto;
   padding: var(--padding-hor-section) var(--page-gutter);
-  transition:
-    transform 1s,
-    opacity 2s;
 }
 
 .sections-large {

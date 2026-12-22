@@ -1,5 +1,6 @@
 ---
 // Shared by the English and French pages. Text that differs is in the table below.
+import Button from "../Button.astro";
 import Hero from "../Hero.astro";
 import { Image } from "astro:assets";
 import imgBillyNightingaleWebDesignerCapbreton from "../../assets/images/portraits/billy_nightingale_web_designer_capbreton.webp";
@@ -61,7 +62,7 @@ const t = {
   </p>
   <p>{t.ctaText}</p>
   <div class="cta-container">
-    <a class="btn__primary btn__prim--light" href="#about__timeline-section">{t.learnMoreButton}</a>
-    <a class="btn__second btn__second--light" href={r("projects")}>{t.projectsButton}</a>
+    <Button variant="primary" href="#about__timeline-section">{t.learnMoreButton}</Button>
+    <Button variant="secondary" href={r("projects")}>{t.projectsButton}</Button>
   </div>
 </Hero>

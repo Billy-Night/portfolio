@@ -4,6 +4,7 @@
 // by its height, so it needs to be half as wide again as the frame: 270px,
 // and 540px for sharp screens.
 import { Image } from "astro:assets";
+import ArrowButton from "../ArrowButton.astro";
 import type { Lang } from "../../i18n/routes";
 import { reviews } from "../../data/reviews";
 
@@ -17,90 +18,68 @@ const t = {
   en: {
     heading: "TRUSTED BY MY CLIENTS",
     intro: "Feedback from my clients",
-    pause: "Pause the reviews",
-    play: "Play the reviews",
     previous: "Previous review",
     next: "Next review",
-    // {n} and {total} are filled in by reviews.js
+    pause: "Pause reviews",
+    play: "Resume reviews",
+    reducedMotion: "Automatic rotation off",
+    // {n} and {total} are filled in by reviews.ts
     position: "Review {n} of {total}",
     stars: "Five stars",
+    carousel: "carousel",
+    slide: "slide",
+    readMore: "Read full review",
+    readLess: "Show less",
   },
   fr: {
     heading: "Ils m’ont fait confiance",
     intro: "Retour d’expérience sur des projets récent",
-    pause: "Mettre les avis en pause",
-    play: "Faire défiler les avis",
     previous: "Avis précédent",
     next: "Avis suivant",
+    pause: "Mettre les avis en pause",
+    play: "Reprendre les avis",
+    reducedMotion: "Défilement automatique désactivé",
     position: "Avis {n} sur {total}",
     stars: "Cinq étoiles",
+    carousel: "carrousel",
+    slide: "diapositive",
+    readMore: "Lire l’avis complet",
+    readLess: "Voir moins",
   },
 }[lang];
+
+const excerpt = (text: string) =>
+  text.length > 110 ? `${text.slice(0, 110).replace(/\s+\S*$/, "")}…` : text;
 ---
 
-<section class="sections" id="reviews">
+<section
+  class="sections reviews-section"
+  id="reviews"
+  aria-labelledby="reviews-heading"
+  aria-roledescription={t.carousel}
+>
   <div class="reviews">
-    <h2>{t.heading}</h2>
+    <h2 id="reviews-heading">{t.heading}</h2>
     <p>{t.intro}</p>
+    {/* First in the tab order so rotation can be stopped before reading. */}
+    <button
+      type="button"
+      class="reviews__toggle"
+      data-label-pause={t.pause}
+      data-label-play={t.play}
+      data-label-reduced={t.reducedMotion}
+      hidden
+    >
+      {t.pause}
+    </button>
     <div class="reviews__stage">
-      {/* One button for all the reviews: it shows the play icon and its ring while they rotate, and the pause icon while they are stopped */}
-      <button
-        type="button"
-        class="reviews__toggle"
-        aria-label={t.pause}
-        data-label-pause={t.pause}
-        data-label-play={t.play}
-        hidden
-      >
-        <svg
-          class="reviews__play"
-          aria-hidden="true"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 485 485"
-          fill="currentColor"
-        >
-          <path
-            d="M413.974,71.026C368.171,25.225,307.274,0,242.5,0S116.829,25.225,71.026,71.026C25.225,116.829,0,177.726,0,242.5
-  s25.225,125.671,71.026,171.474C116.829,459.775,177.726,485,242.5,485s125.671-25.225,171.474-71.026
-  C459.775,368.171,485,307.274,485,242.5S459.775,116.829,413.974,71.026z M242.5,455C125.327,455,30,359.673,30,242.5
-  S125.327,30,242.5,30S455,125.327,455,242.5S359.673,455,242.5,455z"
-          />
-          <circle class="reviews__play-ring" cx="242.5" cy="242.5" r="227.5" />
-          <polygon points="181.062,336.575 343.938,242.5 181.062,148.425" />
-        </svg>
-        <svg
-          class="reviews__pause"
-          aria-hidden="true"
-          version="1.1"
-          xmlns="http://www.w3.org/2000/svg"
-          xmlns:xlink="http://www.w3.org/1999/xlink"
-          x="0px"
-          y="0px"
-          viewBox="0 0 271.953 271.953"
-          style="enable-background: new 0 0 271.953 271.953"
-          xml:space="preserve"
-        >
-          <g>
-            <g>
-              <path
-                d="M135.977,271.953c75.097,0,135.977-60.879,135.977-135.977S211.074,0,135.977,0S0,60.879,0,135.977
-			S60.879,271.953,135.977,271.953z M135.977,21.756c62.979,0,114.22,51.241,114.22,114.22s-51.241,114.22-114.22,114.22
-			s-114.22-51.241-114.22-114.22S72.992,21.756,135.977,21.756z"
-              />
-              <path
-                d="M110.707,200.114c7.511,0,13.598-6.086,13.598-13.598V83.174c0-7.511-6.086-13.598-13.598-13.598
-			c-7.511,0-13.598,6.086-13.598,13.598v103.342C97.109,194.028,103.195,200.114,110.707,200.114z"
-              />
-              <path
-                d="M165.097,200.114c7.511,0,13.598-6.086,13.598-13.598V83.174c0-7.511-6.086-13.598-13.598-13.598
-			S151.5,75.663,151.5,83.174v103.342C151.5,194.028,157.586,200.114,165.097,200.114z"
-              />
-            </g>
-          </g>
-        </svg>
-      </button>
       {reviews.map((review, index) => <div
         class:list={["reviews__item", index === 0 && "reviews__item--active"]}
+        role="group"
+        aria-roledescription={t.slide}
+        aria-label={t.position
+          .replace("{n}", String(index + 1))
+          .replace("{total}", String(reviews.length))}
       >
         <div class="reviews__avatar">
           <Image
@@ -115,7 +94,16 @@ const t = {
           />
         </div>
         <div class="reviews__text">
-          {review.paragraphs[lang].map((paragraph) => <p class="max-txt-width">{paragraph}</p>)}
+          <p class="reviews__excerpt">{excerpt(review.paragraphs[lang][0])}</p>
+          <details class="reviews__disclosure">
+            <summary>
+              <span class="reviews__read-more">{t.readMore}</span>
+              <span class="reviews__read-less">{t.readLess}</span>
+            </summary>
+            <div class="reviews__full-text">
+              {review.paragraphs[lang].map((paragraph) => <p class="max-txt-width">{paragraph}</p>)}
+            </div>
+          </details>
           <p>{review.author}</p>
           <div class="reviews__rating">
             <img
@@ -130,15 +118,11 @@ const t = {
         </div>
       </div>)}
     </div>
-    {/* Shown by reviews.js, which makes them work */}
+    {/* Shown by reviews.ts, which makes them work */}
     <div class="reviews__controls" hidden>
-      <button type="button" class="reviews__step" data-reviews-step="-1" aria-label={t.previous}>
-        <span aria-hidden="true">←</span>
-      </button>
+      <ArrowButton tone="dark" direction="left" data-reviews-step="-1" label={t.previous} />
       <span class="reviews__count" aria-hidden="true">1 / {reviews.length}</span>
-      <button type="button" class="reviews__step" data-reviews-step="1" aria-label={t.next}>
-        <span aria-hidden="true">→</span>
-      </button>
+      <ArrowButton tone="dark" data-reviews-step="1" label={t.next} />
     </div>
     {/* Read out by screen readers when the visitor changes review with the buttons */}
     <p class="reviews__status visually-hidden" role="status" data-template={t.position}></p>
@@ -148,6 +132,8 @@ const t = {
     <style is:inline>
       .reviews__stage {
         display: block;
+        width: 100%;
+        max-width: 900px;
       }
       .reviews__item {
         opacity: 1;
@@ -160,13 +146,24 @@ const t = {
 </section>
 
 <script>
-  import "../../scripts/reviews.js";
+  import "../../scripts/reviews.ts";
 </script>
 
 <!-- This component's own styles. They apply only to this component's elements; a selector in :global(...) also
      reaches elements written elsewhere. How styles are organised: src/styles/README.md -->
 <style>
+  .reviews-section {
+    --sub-heading-colour: var(--brown-dark);
+    max-width: none;
+    background-color: var(--news-paper-gray);
+    color: var(--brown-dark);
+    color-scheme: light;
+    overflow: clip;
+  }
+
   .reviews {
+    max-width: calc(var(--sec-width) - 2 * var(--page-gutter));
+    margin-inline: auto;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -176,10 +173,18 @@ const t = {
   /* The reviews share one grid cell, so the stage is always as tall as the
      longest one and nothing can run over the section below. */
   .reviews__stage {
+    --review-avatar-size: 140px;
+    --review-cutout-gap: 10px;
+    --review-cutout-radius: calc(var(--review-avatar-size) / 2 + var(--review-cutout-gap));
+    --review-panel-top: calc(var(--review-avatar-size) / 2);
+    --review-panel-padding: var(--space-5);
     position: relative;
     display: grid;
-    width: 100%;
-    max-width: 900px;
+    width: 60%;
+    max-width: 760px;
+    margin-block-start: var(--space-6);
+    perspective: 1400px;
+    touch-action: pan-y pinch-zoom;
   }
 
   .reviews__stage:hover {
@@ -189,110 +194,129 @@ const t = {
   .reviews__item {
     grid-area: 1 / 1;
     position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    min-block-size: calc(2 * var(--review-cutout-radius) + 2 * var(--space-6));
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    padding-top: var(--space-11);
-    padding-left: var(--space-11);
-    transition:
-      opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1),
-      visibility 0s linear 0.8s;
+    padding: var(--review-panel-padding);
+    padding-block-start: calc(
+      var(--review-avatar-size) + var(--review-cutout-gap) + var(--review-panel-padding)
+    );
+    padding-block-end: var(--review-panel-padding);
+    color: var(--body-colour);
+    color-scheme: dark;
+  }
+
+  /* Only the decorative panel is masked, leaving the photo and text intact.
+     Its edge passes through the photo's centre, with 10px of clearance. */
+  .reviews__item::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    inset-block-start: var(--review-panel-top);
+    background-color: var(--navy-dark);
+    border: var(--glass-border);
+    border-radius: var(--corner-rad);
+    box-shadow: var(--glass-shadow);
+    mask-image: radial-gradient(
+      circle at 50% 0,
+      transparent var(--review-cutout-radius),
+      #000 calc(var(--review-cutout-radius) + 0.5px)
+    );
+    pointer-events: none;
   }
 
   .reviews__item.reviews__item--active {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 3;
   }
 
   .reviews__avatar {
-    z-index: 1;
-    width: 180px;
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-start: 0;
+    translate: -50% 0;
+    width: var(--review-avatar-size);
     aspect-ratio: 1 / 1;
     border-radius: 50%;
     overflow: hidden;
-    position: absolute;
-    top: 0;
-    left: 0;
     box-shadow: var(--glass-shadow);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
   }
 
   .reviews__text {
-    position: relative;
-    z-index: 2;
-    transition: var(--transition-lift);
-    background-color: var(--glass-bg-light);
-    border: var(--glass-border);
-    border-radius: var(--corner-rad);
-    box-shadow: var(--glass-shadow);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
+    flex: 1;
+    min-inline-size: 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     text-align: center;
-    padding: var(--space-6);
   }
 
-  /* The pause and play button sits on the top right corner of the review's
-     panel. It is larger than its icon, so it is easy to press. */
-  .reviews__toggle {
-    --toggle-size: 2.75rem;
-    position: absolute;
-    z-index: 3;
-    top: calc(var(--space-11) + var(--space-3) - (var(--toggle-size) - var(--icon-size-md)) / 2);
-    right: calc(var(--space-3) - (var(--toggle-size) - var(--icon-size-md)) / 2);
-    width: var(--toggle-size);
-    height: var(--toggle-size);
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: none;
-    color: inherit;
+  .reviews__text p {
+    margin-block: var(--space-2);
+  }
+
+  .reviews__read-less {
+    display: none;
+  }
+
+  .reviews__text:has(.reviews__disclosure[open]) .reviews__excerpt {
+    display: none;
+  }
+
+  .reviews__disclosure {
+    width: 100%;
+  }
+
+  .reviews__disclosure summary {
+    display: list-item;
+    list-style-position: inside;
+    min-block-size: 44px;
+    padding-block: var(--space-3);
+    font: inherit;
+    font-size: var(--text-base);
+    line-height: 1.5;
+    color: var(--gold);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
     cursor: pointer;
   }
 
-  .reviews__play,
-  .reviews__pause {
-    width: var(--icon-size-md);
-    height: var(--icon-size-md);
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    fill: var(--body-colour);
+  .reviews__disclosure summary:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
   }
 
-  .reviews__play {
-    opacity: 1;
+  .reviews__full-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 
-  .reviews__play.reviews__play--hidden {
-    opacity: 0;
+  .reviews__disclosure[open] .reviews__read-more {
+    display: none;
   }
 
-  .reviews__play-ring {
-    fill: none;
-    stroke: var(--bright-gold);
-    stroke-width: 30;
-    stroke-linecap: round;
-    transform: rotate(-90deg);
-    transform-origin: 242.5px 242.5px;
-  }
-
-  .reviews__pause {
-    opacity: 0;
-  }
-
-  .reviews__pause.reviews__pause--active {
-    opacity: 1;
+  .reviews__disclosure[open] .reviews__read-less {
+    display: inline;
   }
 
   .reviews__rating {
     padding: 0px;
+  }
+
+  .reviews__rating img {
+    width: 40px;
+    height: 40px;
   }
 
   .reviews__controls {
@@ -302,27 +326,36 @@ const t = {
     margin-top: var(--space-5);
   }
 
-  /* display: flex above would otherwise show the controls before reviews.js is ready */
-  .reviews__controls[hidden] {
-    display: none;
-  }
-
-  .reviews__step {
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    border: var(--glass-border);
-    border-radius: 50%;
-    background-color: var(--glass-bg-light);
-    color: var(--body-colour);
-    font-family: var(--mono);
-    font-size: var(--text-m);
+  .reviews__toggle {
+    margin-block-start: var(--space-4);
+    min-block-size: 44px;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid currentColor;
+    border-radius: var(--corner-rad);
+    background: transparent;
+    color: var(--brown-dark);
+    font: inherit;
+    font-size: var(--text-base);
     cursor: pointer;
   }
 
-  .reviews__step:hover {
-    border-color: var(--bright-gold);
-    color: var(--bright-gold);
+  .reviews__toggle:enabled:hover {
+    background-color: var(--navy-dark);
+    color: var(--cream);
+  }
+
+  .reviews__toggle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 5px;
+  }
+
+  .reviews__toggle:disabled {
+    cursor: default;
+  }
+
+  /* display: flex above would otherwise show the controls before reviews.ts is ready */
+  .reviews__controls[hidden] {
+    display: none;
   }
 
   .reviews__count {
@@ -331,19 +364,25 @@ const t = {
   }
 
   @media screen and (max-width: 700px) {
-    .reviews__avatar {
-      width: 150px;
-      left: 50%;
-      transform: translate(-50%);
+    .reviews__stage {
+      --review-avatar-size: clamp(96px, 18vw, 120px);
+      --review-panel-padding: var(--space-4);
+      width: 80%;
     }
 
-    .reviews__item {
-      padding-top: var(--space-11);
-      padding-left: 0;
+    .reviews__text p {
+      font-size: 0.875rem;
+      line-height: 1.5;
+      margin-block: var(--space-2);
     }
 
-    .reviews__text {
-      padding: var(--space-5);
+    .reviews__disclosure summary {
+      font-size: 0.875rem;
+    }
+
+    .reviews__rating img {
+      width: 32px;
+      height: 32px;
     }
 
     .reviews :global(h2) {

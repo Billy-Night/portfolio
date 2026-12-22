@@ -195,43 +195,28 @@ A structured process designed to deliver a fast, effective website that supports
 
 ### How much does a website cost?
 
-Every project is different, but most websites start from around **€1,500**, but starter option can start from **700€**. The final cost depends on the number of pages, functionality, content requirements and integrations such as online booking or e-commerce.
-
-### How long does it take to build a website?
-
-Most websites take **4–8 weeks** from discovery to launch, depending on project complexity and how quickly content and feedback are provided.
-
-### Do you work with businesses outside Capbreton and Hossegor?
-
-Yes. While I'm based in Capbreton, I work with businesses throughout France and internationally.
-
-### Will my website appear on Google?
-
-Every website is built with SEO best practices in mind, including performance, accessibility, technical SEO and clear site structure. SEO is a long-term process, but the website is set up with a strong foundation.
+Most business website projects start from around **€1,500**, with one-page starter sites available from **€700**. The final price depends on the number of pages, content and features you need, such as online booking or an online shop. After discussing your project, I’ll provide a tailored quote.
 
 ### Can you redesign my existing website?
 
 Yes. I can help modernise a website through a visual refresh, improved performance, better SEO or new functionality.
 
+### How long does it take to build a website?
+
+Most projects take around **4–8 weeks** from our first discussion to launch. Smaller websites can be completed sooner, while more complex projects may take longer. The timeline also depends on having your content and feedback ready.
+
+### Will my website appear on Google?
+
+Every website is built with SEO best practices in mind, including performance, accessibility, technical SEO and clear site structure. SEO is a long-term process, but the website is set up with a strong foundation.
+
 ### Do you provide maintenance?
 
 Yes. Ongoing maintenance plans are available and can include updates, backups, security monitoring, performance checks and technical support.
-
-### Can you add online booking or e-commerce?
-
-Yes. I can integrate online booking systems, e-commerce platforms and third-party tools to meet business needs.
 
 ### Do I own my website?
 
 Yes. Once the project is complete and paid for, you own the website and its content, and receive access to the tools needed to manage it.
 
-### What do you need from me to get started?
-
-An initial discussion about your business goals, any existing branding or content, and what you want your website to achieve.
-
-### Can you help improve an existing website's SEO?
-
-Yes. I can audit an existing website, identify opportunities and implement improvements to help increase visibility and attract more qualified traffic.
 
 ## Contact
 

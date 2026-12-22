@@ -1,6 +1,7 @@
 ---
 // One website package card on the services page. The text comes from
 // src/data/pricing.ts; the labels shared by every card are in the table below.
+import Button from "../Button.astro";
 import { routes, type Lang } from "../../i18n/routes";
 import type { Package } from "../../data/pricing";
 import PackageFeatures from "./PackageFeatures.astro";
@@ -58,24 +59,12 @@ const t = {
   <h4>{t.deliveryLabel}</h4>
   <p>{pkg.delivery[lang]}</p>
   <div class="package-card__actions">
-    <a class="btn__primary btn__prim--light" href={routes.contact[lang]}>
-      {t.callButton} <span aria-hidden="true">→</span>
-    </a>
-    <a class="btn__third" href="#pricing-table">
+    <Button variant="primary" href={routes.contact[lang]}>
+      {t.callButton}{" "}<span aria-hidden="true">→</span>
+    </Button>
+    <Button variant="secondary" class="package-card__pricing-link" href="#pricing-table">
       {t.pricingButton}
-      <span class="price-btn-arrow" aria-hidden="true"><svg
-          width="15"
-          height="15"
-          viewBox="0 0 21 15"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M20.7071 8.07088C21.0976 7.68035 21.0976 7.04719 20.7071 6.65666L14.3431 0.292702C13.9526 -0.0978227 13.3195 -0.0978227 12.9289 0.292702C12.5384 0.683226 12.5384 1.31639 12.9289 1.70692L18.5858 7.36377L12.9289 13.0206C12.5384 13.4111 12.5384 14.0443 12.9289 14.4348C13.3195 14.8254 13.9526 14.8254 14.3431 14.4348L20.7071 8.07088ZM0 7.36377V8.36377H20V7.36377V6.36377H0V7.36377Z"
-            fill="white"
-          />
-        </svg>
-      </span>
-    </a>
+    </Button>
   </div>
   {large && <div class="package-card__pattern" aria-hidden="true" />}
 </article>
@@ -185,9 +174,8 @@ const t = {
     padding-top: var(--gap-sm);
   }
 
-  .price-btn-arrow {
-    display: flex;
-    align-items: center;
+  .package-card__actions :global(.package-card__pricing-link) {
+    max-width: none;
   }
 
   .package-card__pattern {

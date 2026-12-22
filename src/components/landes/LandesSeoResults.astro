@@ -1,5 +1,6 @@
 ---
 // Shared by the English and French pages. Text that differs is in the table below.
+import Button from "../Button.astro";
 import ImageTextRow from "../ImageTextRow.astro";
 import ImageTextRows from "../ImageTextRows.astro";
 // Each photo's `sizes` follows the layout in ImageTextRows.astro: half the
@@ -77,8 +78,8 @@ const t = {
       {t.monkeyMoodText2}
     </p>
     <div class="image-row__buttons">
-      <a class="btn__primary btn__prim--dark" href={r("services")}>SERVICES</a>
-      <a class="btn__second btn__second--dark" href={r("projects")}>{t.projectsButton}</a>
+      <Button variant="primary" tone="dark" href={r("services")}>SERVICES</Button>
+      <Button variant="secondary" tone="dark" href={r("projects")}>{t.projectsButton}</Button>
     </div>
   </ImageTextRow>
 
@@ -101,8 +102,8 @@ const t = {
       {t.pacificCoastText2}
     </p>
     <div class="image-row__buttons">
-      <a class="btn__primary btn__prim--dark" href={r("services")}>SERVICES</a>
-      <a class="btn__second btn__second--dark" href={r("projects")}>{t.projectsButton}</a>
+      <Button variant="primary" tone="dark" href={r("services")}>SERVICES</Button>
+      <Button variant="secondary" tone="dark" href={r("projects")}>{t.projectsButton}</Button>
     </div>
   </ImageTextRow>
 </ImageTextRows>

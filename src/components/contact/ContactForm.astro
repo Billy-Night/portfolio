@@ -7,6 +7,7 @@
 // the Make scenario read, so they are the same in both languages. Only the
 // visible text changes. A length limit here must match TEXT_FIELDS in the function.
 // Shared by src/pages/contact.astro and src/pages/fr/contact.astro.
+import Button from "../Button.astro";
 import { routes, type Lang } from "../../i18n/routes";
 import { company } from "../../data/company-info";
 
@@ -281,7 +282,7 @@ const t = {
         ></textarea>
       </div>
 
-      <button type="submit" class="btn btn-form-submit">{t.submit}</button>
+      <Button type="submit" variant="primary" class="btn-form-submit">{t.submit}</Button>
       <p class="form-privacy-note">
         {t.privacyNote}{" "}<a href={routes.privacy[lang]}>{t.privacyLink}</a>
       </p>

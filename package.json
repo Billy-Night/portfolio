@@ -4,7 +4,6 @@
   "description": "This is my personal web development portfolio, where my most relevant work can be found.",
   "scripts": {
     "dev": "astro dev",
-    "build": "npm run check && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "typecheck": "astro check",
@@ -13,6 +12,7 @@
     "lint": "astro sync && eslint . --max-warnings 0",
     "lint:fix": "astro sync && eslint . --fix",
     "check": "npm run format:check && npm run lint && npm run typecheck",
+    "build": "npm run check && astro build",
     "validate": "npm run build",
     "check:deps": "npm ci --dry-run --ignore-scripts --strict-peer-deps --engine-strict",
     "check:security": "npm audit",

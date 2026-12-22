@@ -1,0 +1,24 @@
+---
+// The featured-project gallery's arrow control, reusable wherever a previous
+// or next action is needed. A label is required for the icon-only button.
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"button"> & {
+  label: string;
+  direction?: "left" | "right";
+  tone?: "light" | "dark";
+};
+
+const { label, direction = "right", tone = "dark", class: className, ...attributes } = Astro.props;
+---
+
+<button
+  {...attributes}
+  type={attributes.type ?? "button"}
+  class:list={["btn__arrow", `btn__arrow--${tone}`, className]}
+  aria-label={label}
+>
+  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d={direction === "left" ? "M19 12H5m6-6-6 6 6 6" : "M5 12h14m-6-6 6 6-6 6"} />
+  </svg>
+</button>

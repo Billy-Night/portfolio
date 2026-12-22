@@ -104,7 +104,8 @@ The real tools run only on the live site, so after a change that touches them, c
 5. **Adapt what belongs to this site** in [CookieConsent.astro](CookieConsent.astro):
    - the banner's text and languages;
    - the link to the privacy policy, which comes from this site's `src/i18n/routes.ts`;
-   - the styles, which use this site's design tokens (`--space-4`, `--page-gutter`, `--corner-rad`, `--white`) and shared classes (`dark__glass-back`, `btn__primary`, `btn__prim--light`, `btn__second`, `btn__second--light`, `cta-container`).
+   - the shared [Button component](../Button.astro), used for the Primary Accept and Secondary Deny controls;
+   - the styles, which use this site's design tokens (`--space-4`, `--page-gutter`, `--corner-rad`, `--white`) and shared classes (`dark__glass-back`, `cta-container`).
 6. **Allow the tools in the Content Security Policy,** if the site has one.
 7. **Write the privacy policy** to match.
 

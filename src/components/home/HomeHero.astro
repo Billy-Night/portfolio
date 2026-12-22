@@ -1,5 +1,6 @@
 ---
 // Shared by the English and French pages. Text that differs is in the table below.
+import Button from "../Button.astro";
 import Hero from "../Hero.astro";
 // The portrait's `sizes` repeats its width in Hero.astro (.hero__photo--home):
 // 375px at most, 310px at most on phones. Change one, change the other.
@@ -78,7 +79,7 @@ const t = {
     {t.ctaText}
   </p>
   <div class="cta-container">
-    <a class="btn__primary btn__prim--light" href={r("contact")}>Contact</a>
-    <a class="btn__second btn__second--light" href={r("projects")}>{t.projectsButton}</a>
+    <Button variant="primary" href={r("contact")}>Contact</Button>
+    <Button variant="secondary" href={r("projects")}>{t.projectsButton}</Button>
   </div>
 </Hero>

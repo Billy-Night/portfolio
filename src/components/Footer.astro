@@ -42,7 +42,7 @@ const t = {
 }[lang];
 ---
 
-<footer class="sections" id="footer">
+<footer class="sections footer" id="footer">
   <div class="footer__container">
     <div class="footer__info-container">
       <h2 class="h3-style">{t.heading}</h2>
@@ -147,17 +147,31 @@ const t = {
 
 <!-- This component's own styles. They apply only to this component's elements. How styles are organised: src/styles/README.md -->
 <style>
+  /* Match the navbar's outer edges without the shared section width cap. */
+  .footer.sections {
+    /* Keep footer content above the homepage's overflowing sonar rings. */
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: none;
+    padding-inline: calc(1rem + 1px);
+    padding-block-end: var(--space-5);
+  }
+
   .footer__container {
     display: flex;
     flex-direction: row;
+    align-items: flex-end;
+    gap: var(--gap-lg);
   }
 
   .footer__info-container {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
   }
 
   .footer__info-container h2 {
-    font-size: var(--title-4);
+    font-size: var(--title-5);
     margin-bottom: var(--space-3);
   }
 
@@ -167,7 +181,7 @@ const t = {
     margin-top: 0px;
     margin-bottom: var(--space-7);
     font-weight: 400;
-    font-size: var(--title-6);
+    font-size: var(--text-m);
     line-height: var(--leading-title);
     font-family: var(--sub-heading);
     letter-spacing: 3%;
@@ -179,13 +193,18 @@ const t = {
     margin-top: 0px;
     margin-bottom: var(--space-3);
     font-weight: 400;
-    font-size: var(--text-m);
     line-height: var(--leading-title);
     color: var(--sub-heading-colour);
   }
 
+  .footer__contact-title,
+  .footer__address {
+    font-size: clamp(0.9375rem, 0.917rem + 0.104vw, 1rem);
+  }
+
   .footer__address {
     font-style: normal;
+    overflow-wrap: anywhere;
   }
 
   .footer__address a {
@@ -202,7 +221,7 @@ const t = {
     display: flex;
     flex-flow: row wrap;
     gap: 2rem;
-    margin-top: var(--space-5);
+    margin: var(--space-5) 0 0;
   }
 
   .footer__icon {
@@ -212,45 +231,64 @@ const t = {
   }
 
   .footer__nav-container {
-    display: flex;
-    flex-direction: column;
-    justify-content: end;
-    width: 100%;
-    align-items: end;
+    flex-shrink: 0;
   }
 
   .footer__nav {
     list-style: none;
-  }
-
-  .footer__nav li {
-    margin-bottom: var(--space-2);
-    text-transform: uppercase;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-2);
   }
 
   .footer__nav-link {
+    display: inline-block;
     font-family: var(--mono);
+    font-size: var(--title-5);
+    line-height: var(--leading-title);
+    text-transform: uppercase;
+    color: var(--bright-gold);
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .footer__nav-link:hover {
+    color: var(--bright-gold);
+  }
+
+  .footer__nav:has(.footer__nav-link:hover) .footer__nav-link:not(:hover) {
+    opacity: 0.6;
+  }
+
+  .footer__nav-link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
   }
 
   .footer__legal {
-    margin-top: var(--space-5);
+    margin-top: var(--space-6);
     display: flex;
     flex-direction: row;
-    /* On a narrow screen the two links move to a line of their own */
     flex-wrap: wrap;
-    row-gap: var(--space-2);
-    justify-content: center;
+    gap: var(--space-2) var(--space-5);
     align-items: center;
   }
 
   .footer__legal a,
   .footer__legal button {
     margin: 0;
-    margin-left: var(--space-3);
+    font-family: var(--mono);
+    font-size: 0.875rem;
+    text-transform: uppercase;
   }
 
   .footer__legal p {
     margin: 0;
+    margin-inline-end: auto;
+    font-size: 0.875rem;
   }
 
   /* Touch screens: the four icons are easier to press at 45px. The negative
@@ -264,13 +302,35 @@ const t = {
   }
 
   @media screen and (max-width: 767px) {
-    .footer__nav-container {
-      display: none;
+    .footer__container {
+      flex-direction: column;
+      align-items: stretch;
     }
 
-    .footer__legal a,
-    .footer__legal button {
-      text-align: right;
+    .footer__nav-container {
+      width: 100%;
+    }
+
+    .footer__nav {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3) var(--space-4);
+    }
+
+    .footer__legal p {
+      flex-basis: 100%;
+    }
+  }
+
+  @media screen and (max-width: 600px) {
+    .footer.sections {
+      padding-inline: calc(0.75rem - 1px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .footer__nav-link {
+      transition: none;
     }
   }
 
